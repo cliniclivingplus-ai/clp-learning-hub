@@ -13,7 +13,7 @@ import ResourceList, { type Resource } from "@/components/ResourceList";
 import CourseThumbnail from "@/components/CourseThumbnail";
 
 type Lesson = { id: string; title: string; slug: string; order: number; youtube_video_id: string; drive_file_id: string | null };
-type Module = { id: string; title: string; order: number; resources: Resource[]; lessons: Lesson[] };
+type Module = { id: string; title: string; order: number; drip_days: number; resources: Resource[]; lessons: Lesson[] };
 
 export default function LessonsPage({ params }: { params: Promise<{ courseId: string }> }) {
   const { courseId } = use(params);
@@ -52,10 +52,11 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
     }
     const { data: modulesData } = await supabase
       .from("modules")
-      .select("id, title, order, resources(id, url, name, order_index), lessons(id, title, slug, order, youtube_video_id, drive_file_id)")
+      .select("id, title, order, drip_days, resources(id, url, name, order_index), lessons(id, title, slug, order, youtube_video_id, drive_file_id)")
       .eq("course_id", courseId).order("order");
     const sorted = (modulesData || []).map((m: any) => ({
       ...m,
+      drip_days: m.drip_days ?? 0,
       lessons: (m.lessons || []).sort((a: any, b: any) => a.order - b.order),
       resources: (m.resources || []).sort((a: any, b: any) => a.order_index - b.order_index),
     }));
@@ -100,6 +101,21 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
 
   const handleModuleResourcesChange = (moduleId: string, resources: Resource[]) => {
     setModules(prev => prev.map(m => m.id === moduleId ? { ...m, resources } : m));
+  };
+
+  const handleDripDaysChange = async (moduleId: string, rawValue: string) => {
+    const parsed = Math.max(0, parseInt(rawValue || "0", 10) || 0);
+    setModules(prev => prev.map(m => m.id === moduleId ? { ...m, drip_days: parsed } : m));
+    const res = await fetch(`/api/modules/${moduleId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ drip_days: parsed }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.message || "Could not update drip schedule.");
+      fetchData();
+    }
   };
 
   const handleSaveSettings = async () => {
@@ -351,14 +367,30 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                         <span className="font-mono">{mod.lessons.length}</span> lesson{mod.lessons.length !== 1 ? "s" : ""}
                       </span>
                     </div>
-                    <button
-                      onClick={() => handleDeleteModule(mod.id)}
-                      aria-label={`Delete module ${mod.title}`}
-                      className="text-xs px-2 py-1.5 rounded-lg inline-flex items-center gap-1"
-                      style={{ color: "var(--danger)" }}
-                    >
-                      <Trash size={13} /> Delete
-                    </button>
+                    <div className="flex items-center gap-3 flex-shrink-0">
+                      <label className="inline-flex items-center gap-1.5 text-xs" style={{ color: "var(--foreground-secondary)" }}>
+                        <span>Drip (days):</span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={3650}
+                          value={mod.drip_days ?? 0}
+                          onChange={(e) => handleDripDaysChange(mod.id, e.target.value)}
+                          aria-label={`Drip release days for ${mod.title}`}
+                          title="0 = immediate access; N = unlocks N days after enrollment"
+                          className="w-16 px-2 py-1 rounded-lg border text-xs font-mono text-center"
+                          style={inputStyle}
+                        />
+                      </label>
+                      <button
+                        onClick={() => handleDeleteModule(mod.id)}
+                        aria-label={`Delete module ${mod.title}`}
+                        className="text-xs px-2 py-1.5 rounded-lg inline-flex items-center gap-1"
+                        style={{ color: "var(--danger)" }}
+                      >
+                        <Trash size={13} /> Delete
+                      </button>
+                    </div>
                   </div>
 
                   {hasLessons ? (

@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/server";
 import { getActor, isStaff } from "@/lib/auth";
 import { fetchDriveFile, driveConfigured } from "@/lib/googleDrive";
+import { getModuleDripStatus } from "@/lib/drip";
 import { NextResponse } from "next/server";
 
 // Streams bytes, so it cannot run on the edge runtime.
@@ -28,12 +29,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ less
 
   const { data: lesson } = await admin
     .from("lessons")
-    .select("audio_file_id, modules!lessons_module_id_fkey (course_id)")
+    .select("audio_file_id, modules!lessons_module_id_fkey (course_id, drip_days)")
     .eq("id", lessonId)
     .maybeSingle();
 
   const audioFileId = lesson?.audio_file_id;
   const courseId = (lesson?.modules as any)?.course_id;
+  const dripDays = (lesson?.modules as any)?.drip_days ?? 0;
   if (!audioFileId || !courseId) {
     return NextResponse.json({ message: "No audio for this lesson" }, { status: 404 });
   }
@@ -41,14 +43,23 @@ export async function GET(request: Request, { params }: { params: Promise<{ less
   if (!isStaff(actor)) {
     const { data: enrollment } = await admin
       .from("enrollments")
-      .select("id")
+      .select("id, status, enrolled_at")
       .eq("patient_id", actor.id)
       .eq("course_id", courseId)
       .in("status", ["active", "completed"])
+      .order("enrolled_at", { ascending: true })
       .limit(1)
       .maybeSingle();
 
     if (!enrollment) return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+
+    const drip = getModuleDripStatus(dripDays, enrollment.enrolled_at, enrollment.status === "completed");
+    if (drip.locked) {
+      return NextResponse.json(
+        { message: `This module unlocks in ${drip.daysRemaining} day${drip.daysRemaining === 1 ? "" : "s"}.` },
+        { status: 403 }
+      );
+    }
   }
 
   const range = request.headers.get("range");

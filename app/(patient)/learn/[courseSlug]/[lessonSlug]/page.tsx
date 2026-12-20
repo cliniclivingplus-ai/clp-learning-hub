@@ -1,8 +1,10 @@
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
+import { Lock, ArrowLeft } from "@phosphor-icons/react/ssr";
 import LessonPlayer from "./LessonPlayer";
 import LessonDiscussion from "@/components/LessonDiscussion";
+import { getModuleDripStatus, formatUnlockDate } from "@/lib/drip";
 
 export default async function LessonPage({ params }: { params: Promise<{ courseSlug: string; lessonSlug: string }> }) {
   const { courseSlug, lessonSlug } = await params;
@@ -24,12 +26,12 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
   // material they worked through. An active enrollment wins when both exist, so
   // progress keeps landing on the one still in flight.
   const { data: enrollments } = await supabase.from("enrollments")
-    .select("id, status")
+    .select("id, status, enrolled_at")
     .eq("patient_id", patient?.id).eq("course_id", courseRef.id)
     .in("status", ["active", "completed"])
     .order("enrolled_at", { ascending: true });
 
-  let enrollment: { id: string; status: string } | null =
+  let enrollment: { id: string; status: string; enrolled_at?: string | null } | null =
     (enrollments || []).find((e) => e.status === "active") ?? (enrollments || [])[0] ?? null;
 
   // Same as the course overview page: all_access needs its enrollment row
@@ -38,7 +40,7 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
   if (!enrollment && patient?.access_type === "all_access") {
     const { data: created } = await adminSupabase
       .from("enrollments").insert({ patient_id: patient!.id, course_id: courseRef.id, status: "active" })
-      .select("id, status").single();
+      .select("id, status, enrolled_at").single();
     enrollment = created ?? null;
   }
 
@@ -46,23 +48,49 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
   const isReviewing = enrollment.status === "completed";
 
   const { data: course } = await supabase.from("courses")
-    .select(`id, title, slug, modules (id, title, order, lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id, notes))`)
+    .select(`id, title, slug, modules (id, title, order, drip_days, lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id, notes))`)
     .eq("id", courseRef.id).single();
   if (!course) notFound();
 
   const modules = ((course.modules as any[]) || []).sort((a, b) => a.order - b.order);
   const allLessons: any[] = [];
   for (const mod of modules) {
+    const drip = getModuleDripStatus(mod.drip_days, enrollment.enrolled_at, isReviewing);
     const sorted = (mod.lessons || []).sort((a: any, b: any) => a.order - b.order);
-    for (const lesson of sorted) allLessons.push({ ...lesson, moduleName: mod.title });
+    for (const lesson of sorted) allLessons.push({ ...lesson, moduleName: mod.title, drip });
   }
 
   const currentIndex = allLessons.findIndex(l => l.slug === lessonSlug);
   if (currentIndex === -1) notFound();
 
   const lesson = allLessons[currentIndex];
-  const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
-  const nextLesson = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
+  if (lesson.drip.locked) {
+    return (
+      <div className="p-5 sm:p-8 max-w-2xl">
+        <Link href={`/learn/${courseSlug}`} className="text-sm mb-6 inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}>
+          <ArrowLeft size={14} weight="bold" /> Back to {course.title}
+        </Link>
+        <div className="card p-8 text-center">
+          <div className="w-12 h-12 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "var(--warning-light)", color: "var(--warning)" }}>
+            <Lock size={24} weight="duotone" />
+          </div>
+          <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--warning)" }}>{lesson.moduleName}</p>
+          <h1 className="text-xl font-bold mb-2" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
+          <p className="text-sm mb-6" style={{ color: "var(--foreground-secondary)" }}>
+            This module is on a drip schedule and unlocks in <strong>{lesson.drip.daysRemaining} day{lesson.drip.daysRemaining === 1 ? "" : "s"}</strong> ({formatUnlockDate(lesson.drip.unlockDate)}).
+          </p>
+          <Link href={`/learn/${courseSlug}`} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient">
+            <ArrowLeft size={14} weight="bold" /> Return to course outline
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const prevCandidate = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
+  const nextCandidate = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
+  const prevLesson = prevCandidate && !prevCandidate.drip.locked ? prevCandidate : null;
+  const nextLesson = nextCandidate && !nextCandidate.drip.locked ? nextCandidate : null;
 
   // Four independent lookups, all keyed off enrollment.id/lesson.id which are
   // already known - run together rather than one round trip after another.

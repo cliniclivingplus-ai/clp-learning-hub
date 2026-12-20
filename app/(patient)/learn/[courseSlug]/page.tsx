@@ -1,8 +1,9 @@
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { ArrowLeft, ArrowRight, Check, PlayCircle, FilePdf } from "@phosphor-icons/react/ssr";
+import { ArrowLeft, ArrowRight, Check, PlayCircle, FilePdf, Lock } from "@phosphor-icons/react/ssr";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import ModuleAssessmentWrapper from "./ModuleAssessmentWrapper";
+import { getModuleDripStatus, formatUnlockDate } from "@/lib/drip";
 
 export default async function LearnCoursePage({ params }: { params: Promise<{ courseSlug: string }> }) {
   const { courseSlug } = await params;
@@ -23,12 +24,12 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
   // material they worked through. An active enrollment wins when both exist, so
   // progress keeps landing on the one still in flight.
   const { data: enrollments } = await supabase.from("enrollments")
-    .select("id, status")
+    .select("id, status, enrolled_at")
     .eq("patient_id", patient?.id).eq("course_id", courseRef.id)
     .in("status", ["active", "completed"])
     .order("enrolled_at", { ascending: true });
 
-  let enrollment: { id: string; status: string } | null =
+  let enrollment: { id: string; status: string; enrolled_at?: string | null } | null =
     (enrollments || []).find((e) => e.status === "active") ?? (enrollments || [])[0] ?? null;
 
   // all_access means exactly that - there is nothing to request or be granted,
@@ -39,7 +40,7 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
     const admin = await createAdminClient();
     const { data: created } = await admin
       .from("enrollments").insert({ patient_id: patient!.id, course_id: courseRef.id, status: "active" })
-      .select("id, status").single();
+      .select("id, status, enrolled_at").single();
     enrollment = created ?? null;
   }
 
@@ -50,7 +51,7 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
   // trips in series when neither query needs the other's result.
   const [{ data: course }, { data: progress }] = await Promise.all([
     supabase.from("courses")
-      .select(`id, title, slug, modules (id, title, order, resources(id, url, name, order_index), lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id))`)
+      .select(`id, title, slug, modules (id, title, order, drip_days, resources(id, url, name, order_index), lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id))`)
       .eq("id", courseRef.id).single(),
     supabase.from("lesson_progress").select("lesson_id, completed").eq("enrollment_id", enrollment.id),
   ]);
@@ -59,6 +60,7 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
 
   const modules = ((course.modules as any[]) || []).sort((a, b) => a.order - b.order).map(m => ({
     ...m,
+    drip: getModuleDripStatus(m.drip_days, enrollment?.enrolled_at, isReviewing),
     lessons: (m.lessons || []).sort((a: any, b: any) => a.order - b.order),
     resources: (m.resources || []).sort((a: any, b: any) => a.order_index - b.order_index),
   }));
@@ -69,6 +71,7 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
 
   let firstIncomplete: any = null;
   for (const mod of modules) {
+    if (mod.drip.locked) continue;
     for (const lesson of mod.lessons) {
       if (!completedIds.has(lesson.id)) { firstIncomplete = lesson; break; }
     }
@@ -130,16 +133,29 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
           const lastAttempt = assessmentAttempts?.find(a => a.assessment_id === modAssessment?.id) || null;
           const allModLessonsComplete = mod.lessons.length > 0 && mod.lessons.every((l: any) => completedIds.has(l.id));
 
+          const isLocked = mod.drip.locked;
+
           return (
-            <div key={mod.id} className="card overflow-hidden">
-              <div className="px-5 py-4 border-b flex items-center gap-3" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>{mi + 1}</div>
+            <div key={mod.id} className="card overflow-hidden" style={{ opacity: isLocked ? 0.78 : 1 }}>
+              <div className="px-5 py-4 border-b flex items-center gap-3 flex-wrap" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0"
+                  style={{ background: isLocked ? "var(--warning-light)" : "var(--primary-light)", color: isLocked ? "var(--warning)" : "var(--primary)" }}>
+                  {isLocked ? <Lock size={14} weight="bold" /> : mi + 1}
+                </div>
                 <span className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>{mod.title}</span>
-                <span className="ml-auto text-xs" style={{ color: "var(--foreground-muted)" }}>
-                  {mod.lessons.filter((l: any) => completedIds.has(l.id)).length}/{mod.lessons.length}
-                </span>
+                {isLocked ? (
+                  <span className="ml-auto text-xs font-semibold px-2.5 py-1 rounded-full inline-flex items-center gap-1"
+                    style={{ background: "var(--warning-light)", color: "var(--warning)" }}>
+                    <Lock size={11} weight="bold" />
+                    Unlocks in {mod.drip.daysRemaining} day{mod.drip.daysRemaining === 1 ? "" : "s"} ({formatUnlockDate(mod.drip.unlockDate)})
+                  </span>
+                ) : (
+                  <span className="ml-auto text-xs" style={{ color: "var(--foreground-muted)" }}>
+                    {mod.lessons.filter((l: any) => completedIds.has(l.id)).length}/{mod.lessons.length}
+                  </span>
+                )}
               </div>
-              {mod.resources.map((r: any) => (
+              {!isLocked && mod.resources.map((r: any) => (
                 <a key={r.id} href={r.url} target="_blank" rel="noopener"
                   className="flex items-center gap-3 px-5 py-3 border-b"
                   style={{ borderColor: "var(--border-light)", color: "var(--primary)" }}>
@@ -149,6 +165,19 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
               ))}
               {mod.lessons.map((lesson: any, li: number) => {
                 const done = completedIds.has(lesson.id);
+                if (isLocked) {
+                  return (
+                    <div key={lesson.id}
+                      className="flex items-center gap-3 px-5 py-3 border-b last:border-b-0 cursor-not-allowed"
+                      style={{ borderColor: "var(--border-light)" }}>
+                      <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-xs"
+                        style={{ background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>
+                        <Lock size={11} weight="bold" />
+                      </div>
+                      <span className="text-sm flex-1" style={{ color: "var(--foreground-muted)" }}>{lesson.title}</span>
+                    </div>
+                  );
+                }
                 return (
                   <Link key={lesson.id} href={`/learn/${courseSlug}/${lesson.slug}`}
                     className="flex items-center gap-3 px-5 py-3 border-b last:border-b-0 transition-colors"
@@ -158,13 +187,13 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
                       {done ? <Check size={12} weight="bold" /> : li + 1}
                     </div>
                     <span className="text-sm flex-1" style={{ color: done ? "var(--foreground-secondary)" : "var(--foreground)" }}>{lesson.title}</span>
-                    {lesson.youtube_video_id && <PlayCircle size={14} style={{ color: "var(--foreground-muted)" }} />}
+                    {(lesson.drive_file_id || lesson.youtube_video_id) && <PlayCircle size={14} style={{ color: "var(--foreground-muted)" }} />}
                   </Link>
                 );
               })}
 
               {/* Module quiz */}
-              {modQuiz && allModLessonsComplete && (
+              {!isLocked && modQuiz && allModLessonsComplete && (
                 <div className="px-5 py-4 border-t" style={{ borderColor: "var(--border)" }}>
                   <ModuleAssessmentWrapper
                     type="quiz"
@@ -177,7 +206,7 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
               )}
 
               {/* Module assessment */}
-              {modAssessment && allModLessonsComplete && (
+              {!isLocked && modAssessment && allModLessonsComplete && (
                 <div className="px-5 py-4 border-t" style={{ borderColor: "var(--border)" }}>
                   <ModuleAssessmentWrapper
                     type="assessment"
