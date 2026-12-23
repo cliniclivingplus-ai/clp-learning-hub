@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Lock, ArrowLeft } from "@phosphor-icons/react/ssr";
 import LessonPlayer from "./LessonPlayer";
 import LessonDiscussion from "@/components/LessonDiscussion";
+import CourseOutlineSidebar, { type SidebarModule } from "@/components/CourseOutlineSidebar";
 import { getModuleDripStatus, formatUnlockDate } from "@/lib/drip";
 
 export default async function LessonPage({ params }: { params: Promise<{ courseSlug: string; lessonSlug: string }> }) {
@@ -92,10 +93,21 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
   const prevLesson = prevCandidate && !prevCandidate.drip.locked ? prevCandidate : null;
   const nextLesson = nextCandidate && !nextCandidate.drip.locked ? nextCandidate : null;
 
-  // Four independent lookups, all keyed off enrollment.id/lesson.id which are
-  // already known - run together rather than one round trip after another.
+  // Fetch progress with last_position_seconds (graceful fallback if migration 025 isn't applied yet)
+  const progressPromise = (async () => {
+    const withPos = await supabase
+      .from("lesson_progress")
+      .select("lesson_id, completed, last_position_seconds")
+      .eq("enrollment_id", enrollment.id);
+    if (!withPos.error) return withPos;
+    return supabase
+      .from("lesson_progress")
+      .select("lesson_id, completed")
+      .eq("enrollment_id", enrollment.id);
+  })();
+
   const [{ data: progress }, { data: quiz }, { data: assignment }, { data: comments }, { data: resources }] = await Promise.all([
-    supabase.from("lesson_progress").select("lesson_id, completed").eq("enrollment_id", enrollment.id),
+    progressPromise,
     adminSupabase.from("quizzes")
       .select("id, title, quiz_questions(id, question, question_type, options, correct_answer, image_path)")
       .eq("lesson_id", lesson.id).maybeSingle(),
@@ -111,6 +123,28 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
 
   const completedIds = new Set((progress || []).filter((p: any) => p.completed).map((p: any) => p.lesson_id));
   const isCompleted = completedIds.has(lesson.id);
+  const currentProgressRow = (progress || []).find((p: any) => p.lesson_id === lesson.id) as any;
+  const initialPositionSeconds = Number(currentProgressRow?.last_position_seconds || 0);
+
+  const sidebarModules: SidebarModule[] = modules.map((mod: any) => {
+    const drip = getModuleDripStatus(mod.drip_days, enrollment!.enrolled_at, isReviewing);
+    const sortedLessons = (mod.lessons || []).sort((a: any, b: any) => a.order - b.order);
+    return {
+      id: mod.id,
+      title: mod.title,
+      locked: drip.locked,
+      daysRemaining: drip.daysRemaining,
+      unlockDateLabel: formatUnlockDate(drip.unlockDate),
+      lessons: sortedLessons.map((l: any) => ({
+        id: l.id,
+        title: l.title,
+        slug: l.slug,
+        hasVideo: Boolean(l.drive_file_id || l.youtube_video_id),
+        hasAudio: Boolean(l.audio_file_id),
+        completed: completedIds.has(l.id),
+      })),
+    };
+  });
 
   let existingSubmission = null;
   if (assignment) {
@@ -121,43 +155,58 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
   }
 
   return (
-    <div className="p-5 sm:p-6 max-w-4xl">
-      <div className="flex items-center gap-2 text-xs mb-6" style={{ color: "var(--foreground-muted)" }}>
+    <div className="p-5 sm:p-6 max-w-7xl mx-auto">
+      <div className="flex items-center gap-2 text-xs mb-5 flex-wrap" style={{ color: "var(--foreground-muted)" }}>
         <Link href="/my-learning" style={{ color: "var(--foreground-secondary)" }}>My Learning</Link>
         <span>/</span>
         <Link href={`/learn/${courseSlug}`} style={{ color: "var(--foreground-secondary)" }}>{course.title}</Link>
         <span>/</span>
         <span style={{ color: "var(--foreground)" }}>{lesson.title}</span>
       </div>
-      <p className="text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: "var(--primary)" }}>{lesson.moduleName}</p>
-      <h1 className="text-2xl font-bold mb-6" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
-      <LessonPlayer
-        lessonId={lesson.id}
-        enrollmentId={enrollment.id}
-        patientId={patient?.id || ""}
-        youtubeVideoId={lesson.youtube_video_id}
-        driveFileId={lesson.drive_file_id}
-        audioFileId={lesson.audio_file_id}
-        notes={lesson.notes}
-        resources={resources || []}
-        isCompleted={isCompleted}
-        prevLesson={prevLesson ? { slug: prevLesson.slug, title: prevLesson.title } : null}
-        nextLesson={nextLesson ? { slug: nextLesson.slug, title: nextLesson.title } : null}
-        courseSlug={courseSlug}
-        totalLessons={allLessons.length}
-        currentIndex={currentIndex}
-        quiz={quiz ? { id: quiz.id, title: quiz.title, questions: (quiz.quiz_questions as any[]) || [] } : null}
-        assignment={assignment ? { id: assignment.id, title: assignment.title, prompt: assignment.prompt } : null}
-        existingSubmission={existingSubmission}
-        isReviewing={isReviewing}
-      />
 
-      <div className="mt-8">
-        <LessonDiscussion
-          lessonId={lesson.id}
-          comments={(comments as any[]) || []}
-          currentPatientId={patient?.id || ""}
-          canModerate={false}
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        <div className="flex-1 min-w-0 w-full">
+          <p className="text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: "var(--primary)" }}>{lesson.moduleName}</p>
+          <h1 className="text-2xl font-bold mb-5" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
+          <LessonPlayer
+            lessonId={lesson.id}
+            enrollmentId={enrollment.id}
+            patientId={patient?.id || ""}
+            youtubeVideoId={lesson.youtube_video_id}
+            driveFileId={lesson.drive_file_id}
+            audioFileId={lesson.audio_file_id}
+            notes={lesson.notes}
+            resources={resources || []}
+            isCompleted={isCompleted}
+            initialPositionSeconds={initialPositionSeconds}
+            prevLesson={prevLesson ? { slug: prevLesson.slug, title: prevLesson.title } : null}
+            nextLesson={nextLesson ? { slug: nextLesson.slug, title: nextLesson.title } : null}
+            courseSlug={courseSlug}
+            totalLessons={allLessons.length}
+            currentIndex={currentIndex}
+            quiz={quiz ? { id: quiz.id, title: quiz.title, questions: (quiz.quiz_questions as any[]) || [] } : null}
+            assignment={assignment ? { id: assignment.id, title: assignment.title, prompt: assignment.prompt } : null}
+            existingSubmission={existingSubmission}
+            isReviewing={isReviewing}
+          />
+
+          <div className="mt-8">
+            <LessonDiscussion
+              lessonId={lesson.id}
+              comments={(comments as any[]) || []}
+              currentPatientId={patient?.id || ""}
+              canModerate={false}
+            />
+          </div>
+        </div>
+
+        <CourseOutlineSidebar
+          courseTitle={course.title}
+          courseSlug={courseSlug}
+          currentLessonId={lesson.id}
+          modules={sidebarModules}
+          completedCount={completedIds.size}
+          totalLessons={allLessons.length}
         />
       </div>
     </div>

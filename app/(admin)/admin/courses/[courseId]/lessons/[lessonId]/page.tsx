@@ -10,6 +10,7 @@ import QuizBuilder from "@/components/QuizBuilder";
 import AssignmentBuilder from "@/components/AssignmentBuilder";
 import LessonPreview from "@/components/LessonPreview";
 import ResourceList, { type Resource } from "@/components/ResourceList";
+import DriveMediaPicker from "@/components/DriveMediaPicker";
 import { parseDriveFileId } from "@/lib/driveFileId";
 
 const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), { ssr: false });
@@ -120,9 +121,16 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
         </div>
 
         <div className="card p-6">
-          <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Google Drive video</label>
+          <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
+            <label className="block text-sm font-medium" style={{ color: "var(--foreground)" }}>Google Drive video</label>
+            <DriveMediaPicker
+              kind="video"
+              currentFileId={parseDriveFileId(driveInput) || ""}
+              onSelect={(fileId) => setDriveInput(fileId)}
+            />
+          </div>
           <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
-            Paste the Drive share link or the file id. The file stays private in Drive - the hub
+            Pick a video from Drive or paste a link / file id. The file stays private in Drive - the hub
             serves it only to learners enrolled in this course. Set this and it replaces YouTube for this lesson.
           </p>
           <input type="text" value={driveInput} onChange={(e) => setDriveInput(e.target.value)}
@@ -139,7 +147,14 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
         </div>
 
         <div className="card p-6">
-          <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Google Drive audio</label>
+          <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
+            <label className="block text-sm font-medium" style={{ color: "var(--foreground)" }}>Google Drive audio</label>
+            <DriveMediaPicker
+              kind="audio"
+              currentFileId={parseDriveFileId(audioDriveInput) || ""}
+              onSelect={(fileId) => setAudioDriveInput(fileId)}
+            />
+          </div>
           <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
             For lessons that are an audio recording instead of a video. Same private Drive proxy.
             Only shown to learners when there is no YouTube or Drive video set above.

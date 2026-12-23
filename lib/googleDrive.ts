@@ -98,3 +98,67 @@ export async function fetchDriveFile(fileId: string, range: string | null) {
     { headers }
   );
 }
+
+export interface DriveMediaItem {
+  id: string;
+  name: string;
+  folder: string;
+  mimeType: string;
+  sizeBytes: number;
+  durationMs: number;
+}
+
+let mediaCache: { items: DriveMediaItem[]; expiresAt: number } | null = null;
+
+/**
+ * Recursively lists all video & audio files inside the configured Drive folder
+ * so staff can pick media directly inside the lesson editor instead of copying
+ * Drive URLs by hand. Cached for 60s in module scope.
+ */
+export async function listDriveMediaFiles(forceRefresh = false): Promise<DriveMediaItem[]> {
+  if (!forceRefresh && mediaCache && mediaCache.expiresAt > Date.now()) {
+    return mediaCache.items;
+  }
+
+  const token = await accessToken();
+  const rootId = process.env.GOOGLE_DRIVE_VIDEO_FOLDER_ID || "1boFXbSm6VvaH0vq65ASN3f2uhtJnmmpI";
+  const results: DriveMediaItem[] = [];
+
+  async function walk(folderId: string, folderLabel: string) {
+    let pageToken: string | undefined;
+    do {
+      const url = new URL("https://www.googleapis.com/drive/v3/files");
+      url.searchParams.set("fields", "nextPageToken,files(id,name,mimeType,size,videoMediaMetadata)");
+      url.searchParams.set("pageSize", "200");
+      url.searchParams.set("q", `'${folderId}' in parents and trashed = false`);
+      url.searchParams.set("includeItemsFromAllDrives", "true");
+      url.searchParams.set("supportsAllDrives", "true");
+      if (pageToken) url.searchParams.set("pageToken", pageToken);
+
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) throw new Error(`Drive list failed: ${res.status}`);
+      const data = (await res.json()) as { nextPageToken?: string; files?: any[] };
+
+      for (const f of data.files || []) {
+        if (f.mimeType === "application/vnd.google-apps.folder") {
+          await walk(f.id, f.name);
+        } else if (f.mimeType?.startsWith("video/") || f.mimeType?.startsWith("audio/")) {
+          results.push({
+            id: f.id,
+            name: f.name,
+            folder: folderLabel,
+            mimeType: f.mimeType,
+            sizeBytes: Number(f.size || 0),
+            durationMs: Number(f.videoMediaMetadata?.durationMillis || 0),
+          });
+        }
+      }
+      pageToken = data.nextPageToken;
+    } while (pageToken);
+  }
+
+  await walk(rootId, "Root Folder");
+  results.sort((a, b) => a.folder.localeCompare(b.folder) || a.name.localeCompare(b.name));
+  mediaCache = { items: results, expiresAt: Date.now() + 60_000 };
+  return results;
+}

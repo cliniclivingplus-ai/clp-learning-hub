@@ -65,3 +65,64 @@ export async function POST(request: Request) {
 
   return NextResponse.json({ success: true, totalLessons, totalCompleted, certificateId });
 }
+
+export async function PATCH(request: Request) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+
+  const body = await request.json().catch(() => ({}));
+  const enrollmentId = body.enrollmentId;
+  const lessonId = body.lessonId;
+  const position = Math.max(0, Math.floor(Number(body.positionSeconds) || 0));
+
+  if (!enrollmentId || !lessonId) {
+    return NextResponse.json({ message: "Missing enrollmentId or lessonId" }, { status: 400 });
+  }
+
+  const { data: patient } = await supabase
+    .from("patients").select("id").eq("auth_user_id", user.id).single();
+
+  const { data: enrollment } = await supabase
+    .from("enrollments").select("id")
+    .eq("id", enrollmentId).eq("patient_id", patient?.id).single();
+
+  if (!enrollment) return NextResponse.json({ message: "Enrollment not found" }, { status: 404 });
+
+  // Upsert playback position without clobbering completed status.
+  const { data: existing } = await supabase
+    .from("lesson_progress")
+    .select("id")
+    .eq("enrollment_id", enrollmentId)
+    .eq("lesson_id", lessonId)
+    .maybeSingle();
+
+  let error: any = null;
+  if (existing) {
+    const res = await supabase
+      .from("lesson_progress")
+      .update({ last_position_seconds: position })
+      .eq("id", existing.id);
+    error = res.error;
+  } else {
+    const res = await supabase
+      .from("lesson_progress")
+      .insert({
+        enrollment_id: enrollmentId,
+        lesson_id: lessonId,
+        completed: false,
+        last_position_seconds: position,
+      });
+    error = res.error;
+  }
+
+  // Graceful fallback if migration 025 hasn't been run yet: never error out playback.
+  if (error) {
+    if (error.message?.includes("last_position_seconds")) {
+      return NextResponse.json({ success: false, migrationPending: true });
+    }
+    return NextResponse.json({ message: "Failed to save playback position" }, { status: 500 });
+  }
+
+  return NextResponse.json({ success: true, positionSeconds: position });
+}

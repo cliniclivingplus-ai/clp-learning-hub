@@ -4,6 +4,7 @@ import { useStaffBasePath } from "@/lib/useStaffBasePath";
 import {
   ArrowLeft, ArrowRight, Plus, Stack, PlayCircle, Notebook,
   CaretDown, CaretRight, Trash, CheckCircle, Eye,
+  DotsSixVertical, ArrowUp, ArrowDown, PencilSimple, Check, X,
 } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -39,6 +40,12 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   // Module quizzes stay closed until deliberately opened - they are the last
   // step, and an always-open builder drowns out adding lessons.
   const [openQuiz, setOpenQuiz] = useState<string | null>(null);
+  const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
+  const [editingModuleTitle, setEditingModuleTitle] = useState("");
+  const [quickLessonTitles, setQuickLessonTitles] = useState<Record<string, string>>({});
+  const [addingQuickLesson, setAddingQuickLesson] = useState<string | null>(null);
+  const [draggedModuleId, setDraggedModuleId] = useState<string | null>(null);
+  const [draggedLesson, setDraggedLesson] = useState<{ moduleId: string; lessonId: string } | null>(null);
 
   const fetchData = async () => {
     const { data: courseData } = await supabase
@@ -116,6 +123,82 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
       alert(data.message || "Could not update drip schedule.");
       fetchData();
     }
+  };
+
+  const handleRenameModule = async (moduleId: string) => {
+    const nextTitle = editingModuleTitle.trim();
+    if (!nextTitle) { setEditingModuleId(null); return; }
+    setModules(prev => prev.map(m => m.id === moduleId ? { ...m, title: nextTitle } : m));
+    setEditingModuleId(null);
+    const res = await fetch(`/api/modules/${moduleId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: nextTitle }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.message || "Could not rename module.");
+      fetchData();
+    }
+  };
+
+  const persistModuleOrder = async (nextModules: Module[]) => {
+    setModules(nextModules.map((m, idx) => ({ ...m, order: idx + 1 })));
+    const res = await fetch(`/api/courses/${courseId}/reorder`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "modules", orderedIds: nextModules.map(m => m.id) }),
+    });
+    if (!res.ok) fetchData();
+  };
+
+  const moveModule = (fromIdx: number, toIdx: number) => {
+    if (toIdx < 0 || toIdx >= modules.length || fromIdx === toIdx) return;
+    const next = [...modules];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    persistModuleOrder(next);
+  };
+
+  const persistLessonOrder = async (moduleId: string, nextLessons: Lesson[]) => {
+    setModules(prev => prev.map(m =>
+      m.id === moduleId ? { ...m, lessons: nextLessons.map((l, idx) => ({ ...l, order: idx + 1 })) } : m
+    ));
+    const res = await fetch(`/api/courses/${courseId}/reorder`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "lessons", moduleId, orderedIds: nextLessons.map(l => l.id) }),
+    });
+    if (!res.ok) fetchData();
+  };
+
+  const moveLesson = (moduleId: string, fromIdx: number, toIdx: number) => {
+    const mod = modules.find(m => m.id === moduleId);
+    if (!mod || toIdx < 0 || toIdx >= mod.lessons.length || fromIdx === toIdx) return;
+    const next = [...mod.lessons];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    persistLessonOrder(moduleId, next);
+  };
+
+  const handleQuickAddLesson = async (moduleId: string) => {
+    const title = (quickLessonTitles[moduleId] || "").trim();
+    if (!title || addingQuickLesson) return;
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `lesson-${Date.now()}`;
+    setAddingQuickLesson(moduleId);
+    const res = await fetch("/api/lessons", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ moduleId, title, slug }),
+    });
+    setAddingQuickLesson(null);
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.message || "Could not add lesson.");
+      return;
+    }
+    setQuickLessonTitles(prev => ({ ...prev, [moduleId]: "" }));
+    fetchData();
   };
 
   const handleSaveSettings = async () => {
@@ -348,28 +431,103 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
               const quizOpen = openQuiz === mod.id;
 
               return (
-                <div key={mod.id} className="card overflow-hidden">
+                <div
+                  key={mod.id}
+                  className="card overflow-hidden"
+                  draggable
+                  onDragStart={() => setDraggedModuleId(mod.id)}
+                  onDragOver={(e) => { if (draggedModuleId && draggedModuleId !== mod.id) e.preventDefault(); }}
+                  onDrop={() => {
+                    if (!draggedModuleId || draggedModuleId === mod.id) return;
+                    const fromIdx = modules.findIndex(m => m.id === draggedModuleId);
+                    if (fromIdx !== -1) moveModule(fromIdx, mi);
+                    setDraggedModuleId(null);
+                  }}
+                  onDragEnd={() => setDraggedModuleId(null)}
+                >
                   <div
                     className="flex items-center justify-between gap-3 px-5 py-4 flex-wrap"
                     style={{ borderBottom: "1px solid var(--border)", background: "var(--card-secondary)" }}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <span className="cursor-grab flex-shrink-0" style={{ color: "var(--foreground-muted)" }} title="Drag to reorder module">
+                        <DotsSixVertical size={16} weight="bold" />
+                      </span>
                       <div
                         className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0"
                         style={{ background: "var(--primary-light)", color: "var(--primary)" }}
                       >
                         {mi + 1}
                       </div>
-                      <span className="font-semibold text-sm truncate" style={{ color: "var(--foreground)" }}>
-                        {mod.title}
-                      </span>
+                      {editingModuleId === mod.id ? (
+                        <div className="flex items-center gap-1.5 flex-1 min-w-[160px]">
+                          <input
+                            type="text"
+                            value={editingModuleTitle}
+                            autoFocus
+                            onChange={(e) => setEditingModuleTitle(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") handleRenameModule(mod.id);
+                              if (e.key === "Escape") setEditingModuleId(null);
+                            }}
+                            className="flex-1 px-2.5 py-1 rounded-lg border text-sm font-semibold"
+                            style={inputStyle}
+                          />
+                          <button type="button" onClick={() => handleRenameModule(mod.id)} className="p-1.5 rounded-lg" style={{ color: "var(--success)" }} aria-label="Save module name">
+                            <Check size={14} weight="bold" />
+                          </button>
+                          <button type="button" onClick={() => setEditingModuleId(null)} className="p-1.5 rounded-lg" style={{ color: "var(--foreground-muted)" }} aria-label="Cancel rename">
+                            <X size={14} weight="bold" />
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <span className="font-semibold text-sm truncate" style={{ color: "var(--foreground)" }}>
+                            {mod.title}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => { setEditingModuleId(mod.id); setEditingModuleTitle(mod.title); }}
+                            aria-label={`Rename module ${mod.title}`}
+                            title="Rename module"
+                            className="p-1 rounded-md flex-shrink-0"
+                            style={{ color: "var(--foreground-muted)" }}
+                          >
+                            <PencilSimple size={13} />
+                          </button>
+                        </>
+                      )}
                       <span className="text-xs flex-shrink-0" style={{ color: "var(--foreground-muted)" }}>
                         <span className="font-mono">{mod.lessons.length}</span> lesson{mod.lessons.length !== 1 ? "s" : ""}
                       </span>
                     </div>
-                    <div className="flex items-center gap-3 flex-shrink-0">
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="inline-flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() => moveModule(mi, mi - 1)}
+                          disabled={mi === 0}
+                          aria-label={`Move module ${mod.title} up`}
+                          title="Move module up"
+                          className="p-1.5 rounded-lg disabled:opacity-30"
+                          style={{ color: "var(--foreground-secondary)" }}
+                        >
+                          <ArrowUp size={13} weight="bold" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveModule(mi, mi + 1)}
+                          disabled={mi === modules.length - 1}
+                          aria-label={`Move module ${mod.title} down`}
+                          title="Move module down"
+                          className="p-1.5 rounded-lg disabled:opacity-30"
+                          style={{ color: "var(--foreground-secondary)" }}
+                        >
+                          <ArrowDown size={13} weight="bold" />
+                        </button>
+                      </div>
                       <label className="inline-flex items-center gap-1.5 text-xs" style={{ color: "var(--foreground-secondary)" }}>
-                        <span>Drip (days):</span>
+                        <span>Drip (d):</span>
                         <input
                           type="number"
                           min={0}
@@ -378,7 +536,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                           onChange={(e) => handleDripDaysChange(mod.id, e.target.value)}
                           aria-label={`Drip release days for ${mod.title}`}
                           title="0 = immediate access; N = unlocks N days after enrollment"
-                          className="w-16 px-2 py-1 rounded-lg border text-xs font-mono text-center"
+                          className="w-14 px-2 py-1 rounded-lg border text-xs font-mono text-center"
                           style={inputStyle}
                         />
                       </label>
@@ -398,10 +556,29 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                       {mod.lessons.map((lesson, li) => (
                         <div
                           key={lesson.id}
+                          draggable
+                          onDragStart={(e) => { e.stopPropagation(); setDraggedLesson({ moduleId: mod.id, lessonId: lesson.id }); }}
+                          onDragOver={(e) => {
+                            if (draggedLesson && draggedLesson.moduleId === mod.id && draggedLesson.lessonId !== lesson.id) {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }
+                          }}
+                          onDrop={(e) => {
+                            e.stopPropagation();
+                            if (!draggedLesson || draggedLesson.moduleId !== mod.id || draggedLesson.lessonId === lesson.id) return;
+                            const fromIdx = mod.lessons.findIndex(l => l.id === draggedLesson.lessonId);
+                            if (fromIdx !== -1) moveLesson(mod.id, fromIdx, li);
+                            setDraggedLesson(null);
+                          }}
+                          onDragEnd={() => setDraggedLesson(null)}
                           className="flex items-center justify-between gap-3 px-5 py-3"
                           style={{ borderBottom: "1px solid var(--border-light)" }}
                         >
-                          <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="cursor-grab flex-shrink-0" style={{ color: "var(--foreground-muted)" }} title="Drag to reorder lesson">
+                              <DotsSixVertical size={14} />
+                            </span>
                             <span className="text-xs font-mono flex-shrink-0" style={{ color: "var(--foreground-muted)" }}>
                               {li + 1}
                             </span>
@@ -424,10 +601,30 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-3 flex-shrink-0">
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => moveLesson(mod.id, li, li - 1)}
+                              disabled={li === 0}
+                              aria-label={`Move lesson ${lesson.title} up`}
+                              className="p-1 rounded disabled:opacity-25"
+                              style={{ color: "var(--foreground-muted)" }}
+                            >
+                              <ArrowUp size={12} weight="bold" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveLesson(mod.id, li, li + 1)}
+                              disabled={li === mod.lessons.length - 1}
+                              aria-label={`Move lesson ${lesson.title} down`}
+                              className="p-1 rounded disabled:opacity-25"
+                              style={{ color: "var(--foreground-muted)" }}
+                            >
+                              <ArrowDown size={12} weight="bold" />
+                            </button>
                             <Link
                               href={`${base}/courses/${courseId}/lessons/${lesson.id}`}
-                              className="text-xs font-semibold"
+                              className="text-xs font-semibold ml-1"
                               style={{ color: "var(--primary)" }}
                             >
                               Edit
@@ -443,13 +640,30 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                         </div>
                       ))}
 
-                      <div className="px-5 py-3">
+                      <div className="px-5 py-3 flex items-center gap-2 flex-wrap">
+                        <input
+                          type="text"
+                          value={quickLessonTitles[mod.id] || ""}
+                          onChange={(e) => setQuickLessonTitles(prev => ({ ...prev, [mod.id]: e.target.value }))}
+                          onKeyDown={(e) => e.key === "Enter" && handleQuickAddLesson(mod.id)}
+                          placeholder="Quick-add lesson title (press Enter)…"
+                          className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border text-xs"
+                          style={inputStyle}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleQuickAddLesson(mod.id)}
+                          disabled={addingQuickLesson === mod.id || !(quickLessonTitles[mod.id] || "").trim()}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white primary-gradient disabled:opacity-40"
+                        >
+                          {addingQuickLesson === mod.id ? "Adding…" : "Quick add"}
+                        </button>
                         <Link
                           href={`${base}/courses/${courseId}/lessons/new?moduleId=${mod.id}`}
-                          className="text-sm font-semibold inline-flex items-center gap-1.5"
-                          style={{ color: "var(--primary)" }}
+                          className="text-xs font-semibold inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border"
+                          style={{ borderColor: "var(--border)", color: "var(--primary)" }}
                         >
-                          <Plus size={14} weight="bold" /> Add lesson
+                          <Plus size={12} weight="bold" /> Full editor
                         </Link>
                       </div>
                     </div>
