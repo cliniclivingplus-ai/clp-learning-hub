@@ -6,6 +6,7 @@ import LessonPlayer from "./LessonPlayer";
 import LessonDiscussion from "@/components/LessonDiscussion";
 import CourseOutlineSidebar, { type SidebarModule } from "@/components/CourseOutlineSidebar";
 import { getModuleDripStatus, formatUnlockDate } from "@/lib/drip";
+import { buildBunnyEmbedUrl } from "@/lib/bunnyStream";
 
 export default async function LessonPage({ params }: { params: Promise<{ courseSlug: string; lessonSlug: string }> }) {
   const { courseSlug, lessonSlug } = await params;
@@ -48,9 +49,15 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
   if (!enrollment) redirect("/my-learning");
   const isReviewing = enrollment.status === "completed";
 
-  const { data: course } = await supabase.from("courses")
-    .select(`id, title, slug, modules (id, title, order, drip_days, lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id, notes))`)
+  // Graceful fallback if migration 026 (bunny_video_id) hasn't been applied yet
+  const courseWithBunny = await supabase.from("courses")
+    .select(`id, title, slug, modules (id, title, order, drip_days, lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id, bunny_video_id, notes))`)
     .eq("id", courseRef.id).single();
+  const course = !courseWithBunny.error
+    ? courseWithBunny.data
+    : (await supabase.from("courses")
+        .select(`id, title, slug, modules (id, title, order, drip_days, lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id, notes))`)
+        .eq("id", courseRef.id).single()).data;
   if (!course) notFound();
 
   const modules = ((course.modules as any[]) || []).sort((a, b) => a.order - b.order);
@@ -139,7 +146,7 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
         id: l.id,
         title: l.title,
         slug: l.slug,
-        hasVideo: Boolean(l.drive_file_id || l.youtube_video_id),
+        hasVideo: Boolean(l.bunny_video_id || l.drive_file_id || l.youtube_video_id),
         hasAudio: Boolean(l.audio_file_id),
         completed: completedIds.has(l.id),
       })),
@@ -175,6 +182,7 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
             youtubeVideoId={lesson.youtube_video_id}
             driveFileId={lesson.drive_file_id}
             audioFileId={lesson.audio_file_id}
+            bunnyEmbedUrl={lesson.bunny_video_id ? buildBunnyEmbedUrl(lesson.bunny_video_id) : null}
             notes={lesson.notes}
             resources={resources || []}
             isCompleted={isCompleted}

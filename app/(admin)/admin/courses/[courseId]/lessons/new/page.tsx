@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { parseDriveFileId } from "@/lib/driveFileId";
 import LessonPreview from "@/components/LessonPreview";
 import DriveMediaPicker from "@/components/DriveMediaPicker";
+import BunnyVideoPicker from "@/components/BunnyVideoPicker";
 
 const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), { ssr: false });
 
@@ -25,6 +26,7 @@ export default function NewLessonPage({ params }: { params: Promise<{ courseId: 
   const [youtubeId, setYoutubeId] = useState("");
   const [driveInput, setDriveInput] = useState("");
   const [audioDriveInput, setAudioDriveInput] = useState("");
+  const [bunnyVideoId, setBunnyVideoId] = useState("");
   const [notes, setNotes] = useState("");
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -64,6 +66,7 @@ export default function NewLessonPage({ params }: { params: Promise<{ courseId: 
         moduleId, title, slug, youtube_video_id: extractYoutubeId(youtubeId),
         drive_file_id: parseDriveFileId(driveInput),
         audio_file_id: parseDriveFileId(audioDriveInput),
+        bunny_video_id: bunnyVideoId.trim() || null,
         notes,
       }),
     });
@@ -134,6 +137,24 @@ export default function NewLessonPage({ params }: { params: Promise<{ courseId: 
               </div>
             </div>
           )}
+        </div>
+
+        <div className="card p-6">
+          <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
+            <label className="block text-sm font-medium" style={{ color: "var(--foreground)" }}>Bunny Stream video (Recommended)</label>
+            <BunnyVideoPicker
+              currentVideoId={bunnyVideoId}
+              defaultTitle={title}
+              onSelect={(id) => setBunnyVideoId(id)}
+            />
+          </div>
+          <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
+            Fast adaptive HLS streaming with private signed URLs and zero Vercel bandwidth. When set, this wins over Google Drive and YouTube.
+          </p>
+          <input type="text" value={bunnyVideoId} onChange={(e) => setBunnyVideoId(e.target.value)}
+            placeholder="Bunny Video GUID (auto-filled when uploaded or picked)"
+            className="w-full px-4 py-2.5 rounded-xl border text-sm font-mono"
+            style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
         </div>
 
         <div className="card p-6">

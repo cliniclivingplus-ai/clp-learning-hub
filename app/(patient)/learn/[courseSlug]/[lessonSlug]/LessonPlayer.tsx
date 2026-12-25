@@ -35,6 +35,8 @@ interface LessonPlayerProps {
   driveFileId: string | null;
   /** An audio-only recording, served the same way. Shown only when there is no video. */
   audioFileId: string | null;
+  /** Signed Bunny Stream HLS embed URL. When set, wins over Google Drive & YouTube. */
+  bunnyEmbedUrl?: string | null;
   notes: string | null;
   resources: { id: string; url: string; name: string }[];
   isCompleted: boolean;
@@ -56,7 +58,7 @@ declare global {
 }
 
 export default function LessonPlayer({
-  lessonId, enrollmentId, patientId, youtubeVideoId, driveFileId, audioFileId, notes, resources,
+  lessonId, enrollmentId, patientId, youtubeVideoId, driveFileId, audioFileId, bunnyEmbedUrl = null, notes, resources,
   isCompleted, initialPositionSeconds = 0,
   prevLesson, nextLesson, courseSlug, totalLessons, currentIndex,
   quiz, assignment, existingSubmission, isReviewing = false,
@@ -78,7 +80,7 @@ export default function LessonPlayer({
   const [autoNextSeconds, setAutoNextSeconds] = useState<number | null>(null);
 
   const storageKey = `clp-pos:${lessonId}`;
-  const hasNativeMedia = Boolean(driveFileId || (!youtubeVideoId && audioFileId));
+  const hasNativeMedia = Boolean(!bunnyEmbedUrl && (driveFileId || (!youtubeVideoId && audioFileId)));
 
   // Load persisted playback speed preference
   useEffect(() => {
@@ -179,7 +181,7 @@ export default function LessonPlayer({
 
   // YouTube player setup with resume & speed
   useEffect(() => {
-    if (driveFileId || !youtubeVideoId) return;
+    if (bunnyEmbedUrl || driveFileId || !youtubeVideoId) return;
     const initPlayer = () => {
       if (!containerRef.current) return;
       const startAt = getResumePosition();
@@ -312,7 +314,7 @@ export default function LessonPlayer({
     if (el && el.currentTime > 3) persistPosition(el.currentTime, true);
   };
 
-  const hasAnyMedia = Boolean(driveFileId || youtubeVideoId || audioFileId);
+  const hasAnyMedia = Boolean(!bunnyEmbedUrl && (driveFileId || youtubeVideoId || audioFileId));
 
   return (
     <div>
@@ -343,7 +345,19 @@ export default function LessonPlayer({
         </div>
       )}
 
-      {driveFileId ? (
+      {bunnyEmbedUrl ? (
+        // Signed Bunny Stream adaptive HLS player (built-in speed, quality, captions, resume)
+        <div className="rounded-2xl overflow-hidden mb-5" style={{ aspectRatio: "16/9", background: "#000" }}>
+          <iframe
+            key={lessonId}
+            src={bunnyEmbedUrl}
+            loading="lazy"
+            className="w-full h-full border-0"
+            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+            allowFullScreen
+          />
+        </div>
+      ) : driveFileId ? (
         // Served from our own route, which checks the enrollment on every
         // request. controlsList hides the browser's download button - a
         // courtesy, not a control; the route is the actual gate.

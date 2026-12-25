@@ -11,6 +11,7 @@ import AssignmentBuilder from "@/components/AssignmentBuilder";
 import LessonPreview from "@/components/LessonPreview";
 import ResourceList, { type Resource } from "@/components/ResourceList";
 import DriveMediaPicker from "@/components/DriveMediaPicker";
+import BunnyVideoPicker from "@/components/BunnyVideoPicker";
 import { parseDriveFileId } from "@/lib/driveFileId";
 
 const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), { ssr: false });
@@ -26,6 +27,7 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
   const [youtubeId, setYoutubeId] = useState("");
   const [driveInput, setDriveInput] = useState("");
   const [audioDriveInput, setAudioDriveInput] = useState("");
+  const [bunnyVideoId, setBunnyVideoId] = useState("");
   const [notes, setNotes] = useState("");
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,7 +50,8 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
       if (data) {
         setTitle(data.title); setSlug(data.slug);
         setYoutubeId(data.youtube_video_id || ""); setDriveInput(data.drive_file_id || "");
-        setAudioDriveInput(data.audio_file_id || ""); setNotes(data.notes || "");
+        setAudioDriveInput(data.audio_file_id || ""); setBunnyVideoId((data as any).bunny_video_id || "");
+        setNotes(data.notes || "");
       }
       setResources(res || []);
       setLoading(false);
@@ -57,15 +60,17 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
 
   const handleSave = async () => {
     setSaving(true); setError(""); setSuccess(false);
+    const payload: Record<string, unknown> = {
+      title, slug, youtube_video_id: extractYoutubeId(youtubeId),
+      drive_file_id: parseDriveFileId(driveInput),
+      audio_file_id: parseDriveFileId(audioDriveInput),
+      notes,
+    };
+    if (bunnyVideoId.trim()) payload.bunny_video_id = bunnyVideoId.trim();
     const res = await fetch(`/api/lessons/${lessonId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title, slug, youtube_video_id: extractYoutubeId(youtubeId),
-        drive_file_id: parseDriveFileId(driveInput),
-        audio_file_id: parseDriveFileId(audioDriveInput),
-        notes,
-      }),
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
     setSaving(false);
@@ -118,6 +123,33 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
             </div>
           )}
+        </div>
+
+        <div className="card p-6">
+          <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
+            <label className="block text-sm font-medium" style={{ color: "var(--foreground)" }}>Bunny Stream video (Recommended)</label>
+            <BunnyVideoPicker
+              currentVideoId={bunnyVideoId}
+              defaultTitle={title}
+              onSelect={(id) => setBunnyVideoId(id)}
+            />
+          </div>
+          <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
+            Fast adaptive HLS streaming with private signed URLs and zero Vercel bandwidth. When set, this wins over Google Drive and YouTube.
+          </p>
+          <div className="flex items-center gap-2">
+            <input type="text" value={bunnyVideoId} onChange={(e) => setBunnyVideoId(e.target.value)}
+              placeholder="Bunny Video GUID (auto-filled when uploaded or picked)"
+              className="flex-1 px-4 py-2.5 rounded-xl border text-sm font-mono"
+              style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
+            {bunnyVideoId && (
+              <button type="button" onClick={() => setBunnyVideoId("")}
+                className="px-3 py-2.5 rounded-xl border text-xs font-semibold"
+                style={{ borderColor: "var(--border)", color: "var(--danger)" }}>
+                Clear
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="card p-6">

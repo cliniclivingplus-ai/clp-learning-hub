@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   const actor = await getActor();
   if (!actor) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 
-  const { moduleId, title, slug, youtube_video_id, drive_file_id, audio_file_id, notes } = await request.json();
+  const { moduleId, title, slug, youtube_video_id, drive_file_id, audio_file_id, bunny_video_id, notes } = await request.json();
   if (!moduleId || !title || !slug) {
     return NextResponse.json({ message: "moduleId, title and slug are required" }, { status: 400 });
   }
@@ -22,9 +22,21 @@ export async function POST(request: Request) {
   const { count } = await supabase
     .from("lessons").select("*", { count: "exact", head: true }).eq("module_id", moduleId);
 
+  const row: Record<string, unknown> = {
+    module_id: moduleId,
+    title,
+    slug,
+    youtube_video_id,
+    drive_file_id,
+    audio_file_id,
+    notes,
+    order: (count ?? 0) + 1,
+  };
+  if (bunny_video_id) row.bunny_video_id = bunny_video_id;
+
   const { data, error } = await supabase
     .from("lessons")
-    .insert({ module_id: moduleId, title, slug, youtube_video_id, drive_file_id, audio_file_id, notes, order: (count ?? 0) + 1 })
+    .insert(row)
     .select("id")
     .single();
 
