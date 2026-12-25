@@ -48,41 +48,41 @@ export default function NewTrainingLessonPage() {
   };
 
   return (
-    <div className="p-5 sm:p-8 max-w-3xl">
+    <div className="p-5 sm:p-8 max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-8">
-        <Link href={`${base}/training`} className="text-sm inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}><ArrowLeft size={14} weight="bold" /> Staff Training</Link>
+        <Link href={`${base}/training`} className="text-[15px] inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}><ArrowLeft size={14} weight="bold" /> Staff Training</Link>
         <span style={{ color: "var(--foreground-muted)" }}>/</span>
-        <span className="text-sm font-medium" style={{ color: "var(--foreground)" }}>New Lesson</span>
+        <span className="text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>New Lesson</span>
       </div>
 
       {moduleTitle && (
-        <div className="mb-4 text-sm px-3 py-2 rounded-lg" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
+        <div className="mb-4 text-[15px] px-3 py-2 rounded-lg" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
           Adding to module: <strong>{moduleTitle}</strong>
         </div>
       )}
 
-      <h1 className="text-2xl font-bold mb-8" style={{ color: "var(--foreground)" }}>Add New Lesson</h1>
+      <h1 className="text-2xl md:text-3xl mb-8" style={{ color: "var(--foreground)" }}>Add New Lesson</h1>
 
       <div className="space-y-6">
         <div className="card p-6">
-          <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>Lesson Title *</label>
+          <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Lesson Title *</label>
           <input type="text" value={title} onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Adding a new client"
-            className="w-full px-4 py-2.5 rounded-xl border text-sm"
+            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
         </div>
 
         <div className="card p-6">
-          <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Google Drive video</label>
-          <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
+          <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Google Drive video</label>
+          <p className="text-[13px] mb-3" style={{ color: "var(--foreground-muted)" }}>
             Paste the Drive share link or the file id. Optional - leave blank if there is no recording yet.
           </p>
           <input type="text" value={driveInput} onChange={(e) => setDriveInput(e.target.value)}
             placeholder="https://drive.google.com/file/d/.../view"
-            className="w-full px-4 py-2.5 rounded-xl border text-sm"
+            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           {driveInput.trim() && (
-            <p className="text-xs mt-2" style={{ color: parseDriveFileId(driveInput) ? "var(--success)" : "var(--danger)" }}>
+            <p className="text-[13px] mt-2" style={{ color: parseDriveFileId(driveInput) ? "var(--success)" : "var(--danger)" }}>
               {parseDriveFileId(driveInput)
                 ? `File id: ${parseDriveFileId(driveInput)}`
                 : "That does not look like a Drive link or file id."}
@@ -91,21 +91,21 @@ export default function NewTrainingLessonPage() {
         </div>
 
         <div className="card p-6">
-          <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Lesson Notes</label>
-          <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
+          <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Lesson Notes</label>
+          <p className="text-[13px] mb-3" style={{ color: "var(--foreground-muted)" }}>
             Use the toolbar to format content. Shown below the video.
           </p>
           <RichTextEditor value={notes} onChange={setNotes} placeholder="Steps, gotchas, or anything worth writing down alongside the recording..." />
         </div>
 
-        {error && <p className="text-xs" style={{ color: "var(--danger)" }}>{error}</p>}
+        {error && <p className="text-[13px]" style={{ color: "var(--danger)" }}>{error}</p>}
 
         <div className="flex items-center gap-3">
           <button onClick={handleCreate} disabled={loading || !title || !moduleId}
-            className="px-6 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient disabled:opacity-60 disabled:cursor-not-allowed">
+            className="px-6 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60 disabled:cursor-not-allowed">
             {loading ? "Saving..." : "Save Lesson"}
           </button>
-          <Link href={`${base}/training`} className="px-6 py-2.5 rounded-xl text-sm font-semibold border" style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
+          <Link href={`${base}/training`} className="px-6 py-2.5 rounded-xl text-[15px] font-bold border" style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
             Cancel
           </Link>
         </div>

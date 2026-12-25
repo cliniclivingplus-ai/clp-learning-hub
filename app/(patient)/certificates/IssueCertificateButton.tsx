@@ -29,12 +29,11 @@ export default function IssueCertificateButton({ enrollmentId }: { enrollmentId:
       <button
         onClick={issue}
         disabled={loading}
-        className="text-sm font-semibold px-4 py-2 rounded-xl  disabled:opacity-60"
-        style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+        className="text-[15px] font-bold px-4 py-2 rounded-xl disabled:opacity-60 primary-gradient"
       >
         {loading ? "Issuing…" : "Issue Certificate"}
       </button>
-      {error && <p className="text-xs" style={{ color: "var(--danger)" }}>{error}</p>}
+      {error && <p className="text-[13px]" style={{ color: "var(--danger)" }}>{error}</p>}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getActor, isStaff } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
-const EDITABLE_FIELDS = ["title", "drive_file_id", "notes", "order"] as const;
+const EDITABLE_FIELDS = ["title", "drive_file_id", "bunny_video_id", "notes", "order"] as const;
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ lessonId: string }> }) {
   const { lessonId } = await params;

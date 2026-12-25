@@ -78,7 +78,7 @@ export default function RequestList({ requests }: { requests: Request[] }) {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by learner or course"
           aria-label="Search requests"
-          className="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm border"
+          className="w-full pl-10 pr-9 py-2.5 rounded-xl text-[15px] border"
           style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
         />
         {search && (
@@ -101,7 +101,7 @@ export default function RequestList({ requests }: { requests: Request[] }) {
               key={f.value}
               onClick={() => setStatus(f.value)}
               aria-pressed={active}
-              className="text-xs font-semibold px-3 py-1.5 rounded-full border inline-flex items-center gap-1.5"
+              className="text-[13px] font-bold px-3 py-1.5 rounded-full border inline-flex items-center gap-1.5"
               style={
                 active
                   ? { background: "var(--primary)", borderColor: "var(--primary)", color: "var(--on-primary)" }
@@ -120,7 +120,7 @@ export default function RequestList({ requests }: { requests: Request[] }) {
           <button
             onClick={() => setCategory("all")}
             aria-pressed={category === "all"}
-            className="text-[11px] font-semibold px-2.5 py-1 rounded-full border"
+            className="text-[13px] font-bold px-2.5 py-1 rounded-full border"
             style={
               category === "all"
                 ? { background: "var(--foreground)", borderColor: "var(--foreground)", color: "var(--background)" }
@@ -137,7 +137,7 @@ export default function RequestList({ requests }: { requests: Request[] }) {
                 key={c}
                 onClick={() => setCategory(active ? "all" : c)}
                 aria-pressed={active}
-                className="text-[11px] font-semibold px-2.5 py-1 rounded-full border"
+                className="text-[13px] font-bold px-2.5 py-1 rounded-full border"
                 style={active ? { ...pill, borderColor: "transparent" } : { background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground-muted)" }}
               >
                 {c}
@@ -149,13 +149,13 @@ export default function RequestList({ requests }: { requests: Request[] }) {
 
       {visible.length === 0 ? (
         term ? (
-          <p className="text-sm py-8 text-center" style={{ color: "var(--foreground-muted)" }}>
+          <p className="text-[15px] py-8 text-center" style={{ color: "var(--foreground-muted)" }}>
             Nothing matches &quot;{search.trim()}&quot; in {FILTERS.find((f) => f.value === status)!.label.toLowerCase()}.
           </p>
         ) : (
           <div className="text-center py-16 rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
-            <h3 className="font-semibold mb-2" style={{ color: "var(--foreground)" }}>{EMPTY[status].title}</h3>
-            <p className="text-sm" style={{ color: "var(--foreground-secondary)" }}>{EMPTY[status].body}</p>
+            <h3 className="font-bold mb-2" style={{ color: "var(--foreground)" }}>{EMPTY[status].title}</h3>
+            <p className="text-[15px]" style={{ color: "var(--foreground-secondary)" }}>{EMPTY[status].body}</p>
           </div>
         )
       ) : (
@@ -166,21 +166,21 @@ export default function RequestList({ requests }: { requests: Request[] }) {
                 <div className="flex-1 min-w-[240px]">
                   <div className="flex items-center gap-2 flex-wrap">
                     <div
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-bold flex-shrink-0"
                       style={{ background: "var(--primary)", color: "var(--on-primary)" }}
                     >
                       {(req.patients?.name || req.patients?.email || "P")[0].toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <p className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>
+                      <p className="font-bold text-[15px]" style={{ color: "var(--foreground)" }}>
                         {req.patients?.name || "Unknown"}
                       </p>
-                      <p className="text-xs truncate" style={{ color: "var(--foreground-muted)" }}>
+                      <p className="text-[13px] truncate" style={{ color: "var(--foreground-muted)" }}>
                         {req.patients?.email}
                       </p>
                     </div>
                     <span
-                      className="text-[11px] font-semibold px-2 py-1 rounded-full leading-none"
+                      className="text-[13px] font-bold px-2 py-1 rounded-full leading-none"
                       style={
                         req.patients?.access_type === "all_access"
                           ? { background: "var(--accent-indigo-light)", color: "var(--accent-indigo)" }
@@ -198,19 +198,19 @@ export default function RequestList({ requests }: { requests: Request[] }) {
                   </div>
 
                   <div className="mt-2.5 ml-9">
-                    <p className="text-sm flex items-center gap-2 flex-wrap" style={{ color: "var(--foreground-secondary)" }}>
+                    <p className="text-[15px] flex items-center gap-2 flex-wrap" style={{ color: "var(--foreground-secondary)" }}>
                       Requested{" "}
                       <strong style={{ color: "var(--foreground)" }}>{req.courses?.title}</strong>
                       {req.courses?.category && (
                         <span
-                          className="text-[11px] font-semibold px-2 py-1 rounded-full leading-none"
+                          className="text-[13px] font-bold px-2 py-1 rounded-full leading-none"
                           style={categoryPillStyle(req.courses.category)}
                         >
                           {req.courses.category}
                         </span>
                       )}
                     </p>
-                    <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>
+                    <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                       {new Date(req.requested_at).toLocaleDateString("en-IN", {
                         day: "numeric", month: "short", year: "numeric",
                         hour: "2-digit", minute: "2-digit",
@@ -223,7 +223,7 @@ export default function RequestList({ requests }: { requests: Request[] }) {
                   <EnrollmentActions id={req.id} />
                 ) : (
                   <span
-                    className="text-[11px] font-semibold px-3 py-1.5 rounded-full flex-shrink-0"
+                    className="text-[13px] font-bold px-3 py-1.5 rounded-full flex-shrink-0"
                     style={
                       req.status === "approved"
                         ? { background: "var(--success-light)", color: "var(--success)" }

@@ -8,6 +8,7 @@ import Link from "next/link";
 import QuizBuilder from "@/components/QuizBuilder";
 import AssessmentBuilder from "@/components/AssessmentBuilder";
 import ResourceList, { type Resource } from "@/components/ResourceList";
+import PublishButton from "@/components/PublishButton";
 import CourseThumbnail from "@/components/CourseThumbnail";
 
 type Lesson = { id: string; title: string; slug: string; order: number; youtube_video_id: string };
@@ -24,7 +25,6 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   const [newModuleTitle, setNewModuleTitle] = useState("");
   const [addingModule, setAddingModule] = useState(false);
   const [expandedModule, setExpandedModule] = useState<string | null>(null);
-  const [publishing, setPublishing] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [settingsTitle, setSettingsTitle] = useState("");
   const [settingsSlug, setSettingsSlug] = useState("");
@@ -78,20 +78,6 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
     setModules(prev => prev.map(m => m.id === moduleId ? { ...m, resources } : m));
   };
 
-  const handleTogglePublish = async () => {
-    if (!course) return;
-    const nextPublished = !course.published;
-    setPublishing(true);
-    const res = await fetch(`/api/courses/${courseId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ published: nextPublished }),
-    });
-    setPublishing(false);
-    if (!res.ok) { const data = await res.json().catch(() => ({})); alert(data.message || "Could not update the course."); return; }
-    setCourse((prev: any) => ({ ...prev, published: nextPublished }));
-  };
-
   const handleSaveSettings = async () => {
     if (!settingsTitle.trim() || !settingsSlug.trim()) return;
     setSavingSettings(true);
@@ -133,14 +119,14 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
     router.refresh();
   };
 
-  if (loading) return <div className="p-8 text-sm" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
+  if (loading) return <div className="p-8 text-[15px]" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
 
   return (
-    <div className="p-5 sm:p-8 max-w-3xl">
+    <div className="p-5 sm:p-8 max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-2">
-        <Link href={`${base}/courses`} className="text-sm inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}><ArrowLeft size={14} weight="bold" /> Courses</Link>
+        <Link href={`${base}/courses`} className="text-[15px] inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}><ArrowLeft size={14} weight="bold" /> Courses</Link>
         <span style={{ color: "var(--foreground-muted)" }}>/</span>
-        <span className="text-sm font-medium truncate" style={{ color: "var(--foreground)" }}>{course?.title}</span>
+        <span className="text-[15px] font-semibold truncate" style={{ color: "var(--foreground)" }}>{course?.title}</span>
       </div>
       <div className="flex items-center justify-between mb-8 mt-4">
         <div className="flex items-center gap-4">
@@ -150,34 +136,30 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
             onChange={(url) => setCourse((prev: any) => ({ ...prev, thumbnail_url: url }))}
           />
           <div>
-            <h1 className="text-2xl font-bold" style={{ color: "var(--foreground)" }}>Lessons</h1>
-            <p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>Add modules, lessons, quizzes and assessments</p>
+            <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>Lessons</h1>
+            <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>Add modules, lessons, quizzes and assessments</p>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className="px-4 py-2 rounded-xl text-sm font-semibold border"
+            className="px-4 py-2 rounded-xl text-[15px] font-bold border"
             style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
           >
             {showSettings ? "Hide settings" : "Course settings"}
           </button>
           {course && (
-            <button
-              onClick={handleTogglePublish}
-              disabled={publishing}
-              className="px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-60"
-              style={course.published
-                ? { border: "1px solid var(--border)", color: "var(--foreground-secondary)" }
-                : { background: "var(--primary)", color: "var(--on-primary)" }}
-            >
-              {publishing ? "Saving..." : course.published ? "Unpublish" : "Publish course"}
-            </button>
+            <PublishButton
+                courseId={courseId}
+                title={course.title}
+                published={course.published}
+                onChange={(published) => setCourse((prev: any) => ({ ...prev, published }))}
+              />
           )}
           {modules.some(m => m.lessons.length > 0) && (
             <Link
               href={`${base}/courses/${courseId}/preview`}
-              className="px-4 py-2 rounded-xl text-sm font-semibold text-white primary-gradient inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl text-[15px] font-bold text-white primary-gradient inline-flex items-center gap-1.5"
             >
               <Eye size={15} weight="bold" /> Preview course
             </Link>
@@ -187,44 +169,44 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
 
       {showSettings && (
         <div className="card p-6 mb-6 space-y-4">
-          <h3 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>Course settings</h3>
+          <h3 className="font-bold text-[15px]" style={{ color: "var(--foreground)" }}>Course settings</h3>
           <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Course Title</label>
+            <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Course Title</label>
             <input type="text" value={settingsTitle} onChange={e => setSettingsTitle(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>URL Slug</label>
+            <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>URL Slug</label>
             <div className="flex items-center gap-2">
-              <span className="text-sm px-3 py-2.5 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>/courses/</span>
+              <span className="text-[15px] px-3 py-2.5 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>/courses/</span>
               <input type="text" value={settingsSlug} onChange={e => setSettingsSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""))}
-                className="flex-1 px-4 py-2.5 rounded-xl border text-sm"
+                className="flex-1 px-4 py-2.5 rounded-xl border-2 text-[15px]"
                 style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Description</label>
+            <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Description</label>
             <textarea value={settingsDescription} onChange={e => setSettingsDescription(e.target.value)} rows={3}
-              className="w-full px-4 py-2.5 rounded-xl border text-sm resize-none"
+              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px] resize-none"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Category</label>
+            <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Category</label>
             <input type="text" value={settingsCategory} onChange={e => setSettingsCategory(e.target.value)}
               placeholder="e.g. Heart Health"
-              className="w-full px-4 py-2.5 rounded-xl border text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
-          {settingsError && <p className="text-xs" style={{ color: "var(--danger)" }}>{settingsError}</p>}
+          {settingsError && <p className="text-[13px]" style={{ color: "var(--danger)" }}>{settingsError}</p>}
           <div className="flex items-center justify-between gap-3 pt-2">
             <button onClick={handleSaveSettings} disabled={savingSettings || !settingsTitle.trim() || !settingsSlug.trim()}
-              className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient disabled:opacity-60">
+              className="px-5 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60">
               {savingSettings ? "Saving..." : "Save changes"}
             </button>
             {base === "/admin" && (
               <button onClick={handleDeleteCourse} disabled={deleting}
-                className="px-4 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+                className="px-4 py-2.5 rounded-xl text-[15px] font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
                 style={{ color: "var(--danger)" }}>
                 <Trash size={15} weight="bold" /> {deleting ? "Deleting..." : "Delete course"}
               </button>
@@ -238,22 +220,22 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
           <div key={mod.id} className="card overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
               <div className="flex items-center gap-3">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>{mi + 1}</div>
-                <span className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>{mod.title}</span>
-                <span className="text-xs" style={{ color: "var(--foreground-muted)" }}>{mod.lessons.length} lesson{mod.lessons.length !== 1 ? "s" : ""}</span>
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-[13px] font-bold" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>{mi + 1}</div>
+                <span className="font-bold text-[15px]" style={{ color: "var(--foreground)" }}>{mod.title}</span>
+                <span className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>{mod.lessons.length} lesson{mod.lessons.length !== 1 ? "s" : ""}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Link href={`${base}/courses/${courseId}/lessons/new?moduleId=${mod.id}`}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-lg"
+                  className="text-[13px] font-bold px-3 py-1.5 rounded-lg"
                   style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
                   + Add Lesson
                 </Link>
                 <button onClick={() => setExpandedModule(expandedModule === mod.id ? null : mod.id)}
-                  className="text-xs px-2 py-1.5 rounded-lg border"
+                  className="text-[13px] px-2 py-1.5 rounded-lg border"
                   style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
                   {expandedModule === mod.id ? "Hide" : "Quiz/Assessment"}
                 </button>
-                <button onClick={() => handleDeleteModule(mod.id)} className="text-xs px-2 py-1.5 rounded-lg" style={{ color: "var(--danger)" }}>Delete</button>
+                <button onClick={() => handleDeleteModule(mod.id)} className="text-[13px] px-2 py-1.5 rounded-lg" style={{ color: "var(--danger)" }}>Delete</button>
               </div>
             </div>
 
@@ -263,19 +245,19 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                   <div key={lesson.id} className="flex items-center justify-between px-5 py-3 border-b last:border-b-0"
                     style={{ borderColor: "var(--border-light)" }}>
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-xs flex-shrink-0" style={{ color: "var(--foreground-muted)" }}>{li + 1}</span>
-                      <span className="text-sm font-medium truncate" style={{ color: "var(--foreground)" }}>{lesson.title}</span>
-                      {lesson.youtube_video_id && <span className="text-xs px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: "var(--danger-light)", color: "var(--danger)" }}>Video</span>}
+                      <span className="text-[13px] flex-shrink-0" style={{ color: "var(--foreground-muted)" }}>{li + 1}</span>
+                      <span className="text-[15px] font-semibold truncate" style={{ color: "var(--foreground)" }}>{lesson.title}</span>
+                      {lesson.youtube_video_id && <span className="text-[13px] px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: "var(--danger-light)", color: "var(--danger)" }}>Video</span>}
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
-                      <Link href={`${base}/courses/${courseId}/lessons/${lesson.id}`} className="text-xs font-semibold" style={{ color: "var(--primary)" }}>Edit</Link>
-                      <button onClick={() => handleDeleteLesson(lesson.id)} className="text-xs" style={{ color: "var(--danger)" }}>Delete</button>
+                      <Link href={`${base}/courses/${courseId}/lessons/${lesson.id}`} className="text-[13px] font-bold" style={{ color: "var(--primary)" }}>Edit</Link>
+                      <button onClick={() => handleDeleteLesson(lesson.id)} className="text-[13px]" style={{ color: "var(--danger)" }}>Delete</button>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="px-5 py-4 text-sm" style={{ color: "var(--foreground-muted)" }}>No lessons yet.</div>
+              <div className="px-5 py-4 text-[15px]" style={{ color: "var(--foreground-muted)" }}>No lessons yet.</div>
             )}
 
             <div className="px-5 py-4 border-t" style={{ borderColor: "var(--border)" }}>
@@ -299,15 +281,15 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
       </div>
 
       <div className="card p-5">
-        <h3 className="font-semibold text-sm mb-3" style={{ color: "var(--foreground)" }}>+ Add New Module</h3>
+        <h3 className="font-bold text-[15px] mb-3" style={{ color: "var(--foreground)" }}>+ Add New Module</h3>
         <div className="flex gap-3">
           <input type="text" value={newModuleTitle} onChange={e => setNewModuleTitle(e.target.value)}
             onKeyDown={e => e.key === "Enter" && handleAddModule()}
             placeholder="e.g. Introduction to the Gut Microbiome"
-            className="flex-1 px-4 py-2.5 rounded-xl border text-sm"
+            className="flex-1 px-4 py-2.5 rounded-xl border-2 text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           <button onClick={handleAddModule} disabled={addingModule || !newModuleTitle.trim()}
-            className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient disabled:opacity-60">
+            className="px-5 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60">
             {addingModule ? "Adding..." : "Add Module"}
           </button>
         </div>

@@ -17,7 +17,7 @@ export default function CopyVerifyLink({ url }: { url: string }) {
   return (
     <button
       onClick={copy}
-      className="text-sm font-semibold px-4 py-2 rounded-xl border"
+      className="text-[15px] font-bold px-4 py-2 rounded-xl border"
       style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)", background: "var(--card)" }}
     >
       {copied ? "Link copied" : "Copy verify link"}

@@ -40,19 +40,19 @@ export default async function ProfilePage() {
   const selected = patient?.access_type === "selected_courses";
 
   const stats = [
-    { label: "Active courses", value: active, icon: <BookOpen size={18} weight="duotone" />, accent: "blue" as const },
-    { label: "Completed", value: completed, icon: <CheckCircle size={18} weight="duotone" />, accent: "teal" as const },
-    { label: "Lessons finished", value: lessonsDone, icon: <PlayCircle size={18} weight="duotone" />, accent: "purple" as const },
-    { label: "Certificates", value: certificateCount ?? 0, icon: <Certificate size={18} weight="duotone" />, accent: "amber" as const },
+    { label: "Active courses", value: active, icon: <BookOpen size={26} weight="fill" />, accent: "blue" as const },
+    { label: "Completed", value: completed, icon: <CheckCircle size={26} weight="fill" />, accent: "teal" as const },
+    { label: "Lessons finished", value: lessonsDone, icon: <PlayCircle size={26} weight="fill" />, accent: "purple" as const },
+    { label: "Certificates", value: certificateCount ?? 0, icon: <Certificate size={26} weight="fill" />, accent: "amber" as const },
   ];
 
   return (
-    <div className="p-5 sm:p-6 md:p-10 max-w-5xl">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-14">
       <header className="mb-8">
-        <h1 className="text-2xl md:text-3xl font-semibold tracking-tight" style={{ color: "var(--foreground)" }}>
+        <h1 className="text-2xl md:text-4xl md:text-5xl tracking-tight" style={{ color: "var(--foreground)" }}>
           Profile
         </h1>
-        <p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>
+        <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
           Your account, and how the hub looks to you.
         </p>
       </header>
@@ -69,15 +69,15 @@ export default async function ProfilePage() {
               {(patient?.name || patient?.email || "P")[0].toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="font-semibold" style={{ color: "var(--foreground)" }}>
+              <p className="font-bold" style={{ color: "var(--foreground)" }}>
                 {patient?.name || "Learner"}
               </p>
-              <p className="text-sm truncate" style={{ color: "var(--foreground-secondary)" }}>
+              <p className="text-[15px] truncate" style={{ color: "var(--foreground-secondary)" }}>
                 {patient?.email}
               </p>
               <div className="flex items-center gap-2 mt-2 flex-wrap">
                 <span
-                  className="text-[11px] font-semibold px-2 py-1 rounded-full leading-none"
+                  className="text-[13px] font-bold px-2 py-1 rounded-full leading-none"
                   style={
                     allAccess
                       ? { background: "var(--accent-indigo-light)", color: "var(--accent-indigo)" }
@@ -89,7 +89,7 @@ export default async function ProfilePage() {
                   {allAccess ? "All Access" : selected ? "Selected Courses" : "Single Course"}
                 </span>
                 {patient?.created_at && (
-                  <span className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+                  <span className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                     Member since {new Date(patient.created_at).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
                   </span>
                 )}
@@ -103,7 +103,7 @@ export default async function ProfilePage() {
 
         <aside className="space-y-6">
           <div className="card p-6">
-            <h2 className="font-semibold mb-4" style={{ color: "var(--foreground)" }}>Your learning</h2>
+            <h2 className="font-bold mb-4" style={{ color: "var(--foreground)" }}>Your learning</h2>
             <div className="grid grid-cols-2 gap-3">
               {stats.map((stat) => (
                 <StatCard key={stat.label} label={stat.label} value={stat.value} icon={stat.icon} accent={stat.accent} />
@@ -113,10 +113,10 @@ export default async function ProfilePage() {
               className="flex items-center gap-4 mt-5 pt-4 flex-wrap"
               style={{ borderTop: "1px solid var(--border-light)" }}
             >
-              <Link href="/my-learning" className="text-sm font-semibold inline-flex items-center gap-1.5" style={{ color: "var(--primary)" }}>
+              <Link href="/my-learning" className="text-[15px] font-bold inline-flex items-center gap-1.5" style={{ color: "var(--primary)" }}>
                 My Learning <ArrowRight size={13} weight="bold" />
               </Link>
-              <Link href="/certificates" className="text-sm font-semibold inline-flex items-center gap-1.5" style={{ color: "var(--primary)" }}>
+              <Link href="/certificates" className="text-[15px] font-bold inline-flex items-center gap-1.5" style={{ color: "var(--primary)" }}>
                 Certificates <ArrowRight size={13} weight="bold" />
               </Link>
             </div>
@@ -125,15 +125,15 @@ export default async function ProfilePage() {
           <AppearanceCard />
 
           <div className="card p-6">
-            <h2 className="font-semibold mb-2" style={{ color: "var(--foreground)" }}>Access tier</h2>
-            <p className="text-sm mb-3 leading-relaxed" style={{ color: "var(--foreground-secondary)" }}>
+            <h2 className="font-bold mb-2" style={{ color: "var(--foreground)" }}>Access tier</h2>
+            <p className="text-[15px] mb-3 leading-relaxed" style={{ color: "var(--foreground-secondary)" }}>
               {allAccess
                 ? "You can take any number of courses at the same time."
                 : selected
                   ? "Your care team chooses the courses assigned to you."
                   : "You take one course at a time. Finish your active course to request another."}
             </p>
-            <p className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+            <p className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
               Set by the CLP care team. Contact them if you need it changed.
             </p>
           </div>

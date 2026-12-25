@@ -33,17 +33,17 @@ export default async function AdminCertificatesPage({
   });
 
   return (
-    <div className="p-5 sm:p-8 max-w-5xl">
+    <div className="p-5 sm:p-8 max-w-5xl mx-auto">
       <div className="mb-8 flex items-start justify-between gap-4 flex-wrap">
         <div>
-        <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "var(--foreground)" }}>
+        <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>
           Certificates
         </h1>
-        <p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>
+        <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
           Every certificate issued, with the learner it belongs to. Open one to download or print it.
         </p>
         </div>
-        <Link href="/admin/certificates/template" className="px-5 py-2.5 rounded-xl text-sm font-semibold border" style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
+        <Link href="/admin/certificates/template" className="px-5 py-2.5 rounded-xl text-[15px] font-bold border" style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
           Edit design
         </Link>
       </div>
@@ -59,7 +59,7 @@ export default async function AdminCertificatesPage({
           defaultValue={q}
           placeholder="Search by learner, course or number"
           aria-label="Search certificates"
-          className="w-full pl-10 pr-3 py-2.5 rounded-xl text-sm border"
+          className="w-full pl-10 pr-3 py-2.5 rounded-xl text-[15px] border"
           style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
         />
       </form>
@@ -67,11 +67,11 @@ export default async function AdminCertificatesPage({
       {rows.length > 0 ? (
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[640px]">
+            <table className="w-full text-[15px] min-w-[640px]">
               <thead>
                 <tr className="border-b" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
                   {["Learner", "Course", "Certificate no.", "Issued", ""].map((h) => (
-                    <th key={h} className="text-left px-5 py-3 font-medium" style={{ color: "var(--foreground-secondary)" }}>{h}</th>
+                    <th key={h} className="text-left px-5 py-3 font-semibold" style={{ color: "var(--foreground-secondary)" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -79,24 +79,24 @@ export default async function AdminCertificatesPage({
                 {rows.map((c, i) => (
                   <tr key={c.id} className="border-b" style={{ borderColor: "var(--border-light)", background: i % 2 === 0 ? "var(--card)" : "var(--background)" }}>
                     <td className="px-5 py-3">
-                      <div className="font-medium" style={{ color: "var(--foreground)" }}>
+                      <div className="font-semibold" style={{ color: "var(--foreground)" }}>
                         {c.enrollments?.patients?.name || "—"}
                       </div>
-                      <div className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+                      <div className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                         {c.enrollments?.patients?.email}
                       </div>
                     </td>
                     <td className="px-5 py-3" style={{ color: "var(--foreground-secondary)" }}>
                       {c.enrollments?.courses?.title || "—"}
                     </td>
-                    <td className="px-5 py-3 font-mono text-xs" style={{ color: "var(--foreground)" }}>
+                    <td className="px-5 py-3 font-mono text-[13px]" style={{ color: "var(--foreground)" }}>
                       {c.certificate_number}
                     </td>
-                    <td className="px-5 py-3 text-xs" style={{ color: "var(--foreground-muted)" }}>
+                    <td className="px-5 py-3 text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                       {new Date(c.issued_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                     </td>
                     <td className="px-5 py-3 text-right">
-                      <Link href={`/admin/certificates/${c.id}`} className="text-xs font-semibold" style={{ color: "var(--primary)" }}>
+                      <Link href={`/admin/certificates/${c.id}`} className="text-[13px] font-bold" style={{ color: "var(--primary)" }}>
                         Open
                       </Link>
                     </td>
@@ -108,7 +108,7 @@ export default async function AdminCertificatesPage({
         </div>
       ) : (
         <EmptyState
-          icon={<Certificate size={22} weight="duotone" />}
+          icon={<Certificate size={22} weight="fill" />}
           title={term ? "No certificates match that search" : "No certificates issued yet"}
           description={
             term

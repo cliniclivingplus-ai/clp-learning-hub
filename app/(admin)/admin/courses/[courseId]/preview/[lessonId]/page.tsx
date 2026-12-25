@@ -46,27 +46,27 @@ export default function LessonPreviewPage({ params }: { params: Promise<{ course
     })();
   }, [lessonId]);
 
-  if (loading) return <div className="p-8 text-sm" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
-  if (!lesson) return <div className="p-8 text-sm" style={{ color: "var(--foreground-muted)" }}>Lesson not found.</div>;
+  if (loading) return <div className="p-8 text-[15px]" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
+  if (!lesson) return <div className="p-8 text-[15px]" style={{ color: "var(--foreground-muted)" }}>Lesson not found.</div>;
 
   const currentIndex = siblings.findIndex((l) => l.id === lessonId);
   const prevLesson = currentIndex > 0 ? siblings[currentIndex - 1] : null;
   const nextLesson = currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null;
 
   return (
-    <div className="p-5 sm:p-8 max-w-3xl">
+    <div className="p-5 sm:p-8 max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-2">
-        <Link href={`${base}/courses/${courseId}/preview`} className="text-sm inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}>
+        <Link href={`${base}/courses/${courseId}/preview`} className="text-[15px] inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}>
           <ArrowLeft size={14} weight="bold" /> Course preview
         </Link>
       </div>
 
-      <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl mb-6 mt-4 text-sm" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
+      <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl mb-6 mt-4 text-[15px]" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
         <Eye size={16} weight="bold" className="flex-shrink-0" />
         <span>Preview mode - nothing here is tracked, graded, or saved.</span>
       </div>
 
-      <h1 className="text-2xl font-bold mb-6" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
+      <h1 className="text-2xl md:text-3xl mb-6" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
 
       {lesson.drive_file_id ? (
         <div className="rounded-2xl overflow-hidden mb-6" style={{ aspectRatio: "16/9", background: "#000" }}>
@@ -79,25 +79,25 @@ export default function LessonPreviewPage({ params }: { params: Promise<{ course
         </div>
       ) : lesson.audio_file_id ? (
         <div className="rounded-2xl mb-6 p-6 flex flex-col items-center justify-center gap-3" style={{ background: "var(--card-secondary)", border: "1px solid var(--border)" }}>
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--foreground-muted)" }}>Audio Lesson</p>
+          <p className="text-[13px] font-bold uppercase tracking-wide" style={{ color: "var(--foreground-muted)" }}>Audio Lesson</p>
           <audio key={lesson.audio_file_id} src={`/api/admin/preview-drive/${lesson.audio_file_id}`} controls className="w-full" />
         </div>
       ) : (
         <div className="rounded-2xl mb-6 flex items-center justify-center" style={{ aspectRatio: "16/9", background: "var(--card-secondary)", border: "1px solid var(--border)" }}>
-          <p className="text-sm" style={{ color: "var(--foreground-muted)" }}>No video for this lesson</p>
+          <p className="text-[15px]" style={{ color: "var(--foreground-muted)" }}>No video for this lesson</p>
         </div>
       )}
 
       <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
         <div className="flex items-center gap-3">
           {prevLesson && (
-            <Link href={`${base}/courses/${courseId}/preview/${prevLesson.id}`} className="px-4 py-2 rounded-xl text-sm font-semibold border"
+            <Link href={`${base}/courses/${courseId}/preview/${prevLesson.id}`} className="px-4 py-2 rounded-xl text-[15px] font-bold border"
               style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
               <span className="inline-flex items-center gap-1.5"><ArrowLeft size={14} weight="bold" /> Previous</span>
             </Link>
           )}
           {nextLesson && (
-            <Link href={`${base}/courses/${courseId}/preview/${nextLesson.id}`} className="px-4 py-2 rounded-xl text-sm font-semibold border"
+            <Link href={`${base}/courses/${courseId}/preview/${nextLesson.id}`} className="px-4 py-2 rounded-xl text-[15px] font-bold border"
               style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
               <span className="inline-flex items-center gap-1.5">Next <ArrowRight size={14} weight="bold" /></span>
             </Link>
@@ -107,8 +107,8 @@ export default function LessonPreviewPage({ params }: { params: Promise<{ course
 
       {lesson.notes && (
         <div className="card p-6 mb-4">
-          <h2 className="font-semibold mb-4" style={{ color: "var(--foreground)" }}>Lesson Notes</h2>
-          <div className="preview-lesson-notes text-sm leading-relaxed" style={{ color: "var(--foreground-secondary)" }}
+          <h2 className="font-bold mb-4" style={{ color: "var(--foreground)" }}>Lesson Notes</h2>
+          <div className="preview-lesson-notes text-[15px] leading-relaxed" style={{ color: "var(--foreground-secondary)" }}
             dangerouslySetInnerHTML={{ __html: lesson.notes }} />
         </div>
       )}
@@ -117,30 +117,32 @@ export default function LessonPreviewPage({ params }: { params: Promise<{ course
         <div className="card p-4 mb-4 space-y-2">
           {resources.map((r) => (
             <a key={r.id} href={r.url} target="_blank" rel="noopener" className="flex items-center gap-3" style={{ color: "var(--primary)" }}>
-              {/\.(jpe?g|png|webp)$/i.test(r.name) ? <ImageIcon size={20} weight="duotone" className="flex-shrink-0" /> : <FilePdf size={20} weight="duotone" className="flex-shrink-0" />}
-              <span className="text-sm font-semibold">{r.name}</span>
+              {/\.(jpe?g|png|webp)$/i.test(r.name) ? <ImageIcon size={20} weight="fill" className="flex-shrink-0" /> : <FilePdf size={20} weight="fill" className="flex-shrink-0" />}
+              <span className="text-[15px] font-bold">{r.name}</span>
             </a>
           ))}
         </div>
       )}
 
       {quiz && quiz.quiz_questions?.length > 0 && (
-        <QuizBlock
-          quizId={quiz.id}
-          title={quiz.title}
-          questions={quiz.quiz_questions}
-          patientId=""
-          mode="preview"
-        />
+        <div className="mt-6">
+          <QuizBlock
+            quizId={quiz.id}
+            title={quiz.title}
+            questions={quiz.quiz_questions}
+            patientId=""
+            mode="preview"
+          />
+        </div>
       )}
 
       {assignment && (
         <div className="card p-6 mb-4">
           <div className="flex items-center gap-2 mb-3">
-            <ClipboardText size={16} weight="duotone" />
-            <h2 className="font-semibold" style={{ color: "var(--foreground)" }}>{assignment.title}</h2>
+            <ClipboardText size={16} weight="fill" />
+            <h2 className="font-bold" style={{ color: "var(--foreground)" }}>{assignment.title}</h2>
           </div>
-          <p className="text-sm" style={{ color: "var(--foreground-secondary)" }}>{assignment.prompt}</p>
+          <p className="text-[15px]" style={{ color: "var(--foreground-secondary)" }}>{assignment.prompt}</p>
         </div>
       )}
 

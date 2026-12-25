@@ -56,13 +56,13 @@ export default function EditCategory({
         onChange={(e) => setValue(e.target.value)}
         onBlur={save}
         onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-        className="text-[11px] font-semibold px-2 py-1 rounded-full leading-none border-0 outline-none disabled:opacity-60 w-32"
+        className="text-[13px] font-bold px-2.5 py-0.5 rounded-full border-0 disabled:opacity-60 field-sizing-content min-w-24 max-w-52"
         style={value ? categoryPillStyle(value) : { background: "var(--card-secondary)", color: "var(--foreground-muted)" }}
       />
       <datalist id={listId}>
         {existingCategories.map((c) => <option key={c} value={c} />)}
       </datalist>
-      {error && <p className="text-[10px] mt-0.5" style={{ color: "var(--danger)" }}>{error}</p>}
+      {error && <p className="text-[13px] mt-0.5" style={{ color: "var(--danger)" }}>{error}</p>}
     </div>
   );
 }

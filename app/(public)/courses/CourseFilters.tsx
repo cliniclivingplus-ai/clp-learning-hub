@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { MagnifyingGlass, X } from "@phosphor-icons/react";
+import { MagnifyingGlass, SquaresFour, X } from "@phosphor-icons/react";
+import { accentFor } from "@/lib/categoryColor";
+import { categoryIcon } from "@/lib/categoryIcon";
 
 const SORTS = [
   { value: "newest", label: "Newest first" },
@@ -51,8 +53,8 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[220px]">
           <MagnifyingGlass
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            size={20}
+            className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
             style={{ color: "var(--foreground-muted)" }}
           />
           {query && (
@@ -68,9 +70,9 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search courses…"
+            placeholder="What do you want to learn?"
             aria-label="Search courses"
-            className="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm border transition-shadow"
+            className="w-full pl-12 pr-10 py-3.5 rounded-2xl text-base font-bold border-2 transition-shadow"
             style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
           />
         </div>
@@ -79,7 +81,7 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
           value={activeSort}
           onChange={(e) => push({ sort: e.target.value === "newest" ? "" : e.target.value })}
           aria-label="Sort courses"
-          className="px-3 py-2.5 rounded-xl text-sm border"
+          className="px-3 py-3.5 rounded-2xl text-base font-bold border-2"
           style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
         >
           {SORTS.map((sort) => (
@@ -89,39 +91,43 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
       </div>
 
       {categories.length > 0 && (
-        <div className="flex gap-2 flex-wrap items-center">
+        <div className="flex gap-2.5 flex-wrap items-center">
           <button
             onClick={() => push({ category: "" })}
-            className="text-xs font-semibold px-3 py-1.5 rounded-full border"
+            aria-pressed={!activeCategory}
+            className="text-[15px] font-extrabold pl-3 pr-4 py-2 rounded-full border-2 inline-flex items-center gap-2"
             style={
               !activeCategory
-                ? { background: "var(--primary)", borderColor: "var(--primary)", color: "var(--on-primary)" }
-                : { background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground-secondary)" }
+                ? { background: "var(--foreground)", borderColor: "var(--foreground)", color: "var(--background)" }
+                : { background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }
             }
           >
-            All
+            <SquaresFour size={19} weight="fill" /> Everything
           </button>
           {categories.map((category) => {
             const active = activeCategory === category;
+            const hue = accentFor(category);
+            const TopicIcon = categoryIcon(category);
             return (
               <button
                 key={category}
                 onClick={() => push({ category: active ? "" : category })}
-                className="text-xs font-semibold px-3 py-1.5 rounded-full border"
+                aria-pressed={active}
+                className="text-[15px] font-extrabold pl-3 pr-4 py-2 rounded-full border-2 inline-flex items-center gap-2"
                 style={
                   active
-                    ? { background: "var(--primary)", borderColor: "var(--primary)", color: "var(--on-primary)" }
-                    : { background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground-secondary)" }
+                    ? { background: `var(--deep-${hue})`, borderColor: `var(--deep-${hue})`, color: "white" }
+                    : { background: `var(--accent-${hue}-light)`, borderColor: "transparent", color: `var(--accent-${hue})` }
                 }
               >
-                {category}
+                <TopicIcon size={19} weight="fill" /> {category}
               </button>
             );
           })}
           {hasFilters && (
             <button
               onClick={() => { setQuery(""); push({ q: "", category: "", sort: "" }); }}
-              className="text-xs font-medium px-2 py-1.5 underline"
+              className="text-[13px] font-semibold px-2 py-1.5 underline"
               style={{ color: "var(--foreground-muted)" }}
             >
               Clear filters

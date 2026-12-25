@@ -55,47 +55,47 @@ export default function NewCoursePage() {
   };
 
   return (
-    <div className="p-5 sm:p-8 max-w-2xl">
+    <div className="p-5 sm:p-8 max-w-2xl mx-auto">
       <div className="flex items-center gap-3 mb-8">
-        <Link href={`${base}/courses`} className="text-sm inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}><ArrowLeft size={14} weight="bold" /> Courses</Link>
+        <Link href={`${base}/courses`} className="text-[15px] inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}><ArrowLeft size={14} weight="bold" /> Courses</Link>
         <span style={{ color: "var(--foreground-muted)" }}>/</span>
-        <span className="text-sm font-medium" style={{ color: "var(--foreground)" }}>New Course</span>
+        <span className="text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>New Course</span>
       </div>
-      <h1 className="text-2xl font-bold mb-8" style={{ color: "var(--foreground)" }}>Create New Course</h1>
+      <h1 className="text-2xl md:text-3xl mb-8" style={{ color: "var(--foreground)" }}>Create New Course</h1>
       <div className="card p-6 space-y-5">
         <div>
-          <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>Course Title *</label>
+          <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Course Title *</label>
           <input type="text" value={title} onChange={(e) => handleTitleChange(e.target.value)}
             placeholder="e.g. Gut Health Foundations"
-            className="w-full px-4 py-2.5 rounded-xl border text-sm"
+            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>URL Slug *</label>
-          <p className="text-xs mb-2" style={{ color: "var(--foreground-muted)" }}>Auto-generated from title.</p>
+          <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>URL Slug *</label>
+          <p className="text-[13px] mb-2" style={{ color: "var(--foreground-muted)" }}>Auto-generated from title.</p>
           <div className="flex items-center gap-2">
-            <span className="text-sm px-3 py-2.5 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>/courses/</span>
+            <span className="text-[15px] px-3 py-2.5 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>/courses/</span>
             <input type="text" value={slug} onChange={(e) => { setSlugManuallyEdited(true); setSlug(generateSlug(e.target.value)); }}
               placeholder="gut-health-foundations"
-              className="flex-1 px-4 py-2.5 rounded-xl border text-sm"
+              className="flex-1 px-4 py-2.5 rounded-xl border-2 text-[15px]"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>Description</label>
+          <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Description</label>
           <textarea value={description} onChange={(e) => setDescription(e.target.value)}
             placeholder="What will patients learn from this course?" rows={4}
-            className="w-full px-4 py-2.5 rounded-xl border text-sm resize-none"
+            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px] resize-none"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>Category</label>
-          <p className="text-xs mb-2" style={{ color: "var(--foreground-muted)" }}>
+          <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Category</label>
+          <p className="text-[13px] mb-2" style={{ color: "var(--foreground-muted)" }}>
             Pick an existing one or type a new category - it gets its own colour automatically.
           </p>
           <input list="new-course-categories" value={category} onChange={(e) => setCategory(e.target.value)}
             placeholder="e.g. Heart Health"
-            className="w-full px-4 py-2.5 rounded-xl border text-sm"
+            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           <datalist id="new-course-categories">
             {existingCategories.map((c) => <option key={c} value={c} />)}
@@ -103,20 +103,20 @@ export default function NewCoursePage() {
         </div>
         <div className="flex items-center justify-between p-4 rounded-xl" style={{ background: "var(--card-secondary)", border: "1px solid var(--border)" }}>
           <div>
-            <p className="text-sm font-medium" style={{ color: "var(--foreground)" }}>Publish Course</p>
-            <p className="text-xs mt-0.5" style={{ color: "var(--foreground-muted)" }}>Visible in the patient catalog when published.</p>
+            <p className="text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>Publish Course</p>
+            <p className="text-[13px] mt-0.5" style={{ color: "var(--foreground-muted)" }}>Visible in the patient catalog when published.</p>
           </div>
           <button onClick={() => setPublished(!published)} className="relative w-12 h-6 rounded-full transition-all flex-shrink-0" style={{ background: published ? "var(--primary)" : "var(--border)" }}>
             <span className="absolute top-1 w-4 h-4 rounded-full bg-white transition-all" style={{ left: published ? "26px" : "4px" }} />
           </button>
         </div>
-        {error && <p className="text-xs" style={{ color: "var(--danger)" }}>{error}</p>}
+        {error && <p className="text-[13px]" style={{ color: "var(--danger)" }}>{error}</p>}
         <div className="flex items-center gap-3 pt-2">
           <button onClick={handleCreate} disabled={loading || !title || !slug}
-            className="px-6 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient disabled:opacity-60 disabled:cursor-not-allowed">
+            className="px-6 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60 disabled:cursor-not-allowed">
             {loading ? "Creating..." : <span className="inline-flex items-center gap-1.5">Create course and add lessons <ArrowRight size={14} weight="bold" /></span>}
           </button>
-          <Link href={`${base}/courses`} className="px-6 py-2.5 rounded-xl text-sm font-semibold border" style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
+          <Link href={`${base}/courses`} className="px-6 py-2.5 rounded-xl text-[15px] font-bold border" style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
             Cancel
           </Link>
         </div>

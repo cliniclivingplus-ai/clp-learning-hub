@@ -43,10 +43,10 @@ export default async function InstructorGradingPage({
   }
 
   return (
-    <div className="p-5 sm:p-8 max-w-4xl">
+    <div className="p-5 sm:p-8 max-w-4xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--foreground)" }}>Grading</h1>
-        <p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>
+        <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>Grading</h1>
+        <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
           Assignment submissions from learners in your courses
         </p>
       </div>

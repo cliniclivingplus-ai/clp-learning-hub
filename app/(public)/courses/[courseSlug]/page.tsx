@@ -1,9 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
-import { ArrowLeft, PlayCircle, BookOpen, Stack } from "@phosphor-icons/react/ssr";
+import { ArrowLeft, CaretDown, Certificate, Clock, PlayCircle, Stack } from "@phosphor-icons/react/ssr";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import EnrollButton from "./EnrollButton";
-import { categoryPillStyle, accentFor } from "@/lib/categoryColor";
+import { accentAt, accentFor, worldStyle } from "@/lib/categoryColor";
+import { categoryIcon } from "@/lib/categoryIcon";
+import CourseCover from "@/components/CourseCover";
 import CourseReviews from "@/components/CourseReviews";
 import { Stars } from "@/components/StarRating";
 
@@ -77,91 +79,102 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
 
   const modules = curriculumModules.sort((a, b) => a.order - b.order);
   const totalLessons = modules.reduce((acc, m) => acc + (m.lessons?.length || 0), 0);
-  const accent = accentFor(course.category);
+  const rating = Number(course.avg_rating) || 0;
+  const TopicIcon = categoryIcon(course.category);
+  const hasReviews = (course.review_count ?? 0) > 0;
+
   return (
-    <div className="max-w-4xl mx-auto px-6 py-14">
-      <Link href="/courses" className="text-sm mb-8 inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}><ArrowLeft size={14} weight="bold" /> All courses</Link>
-      <div className="card overflow-hidden mb-8">
-        <div
-          className="h-48 sm:h-64 flex items-center justify-center relative overflow-hidden"
-          style={{ background: `linear-gradient(135deg, var(--accent-${accent}-light) 0%, var(--card-secondary) 100%)` }}
-        >
-          {course.thumbnail_url ? (
-            <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" />
-          ) : (
-            <BookOpen size={40} weight="duotone" style={{ color: `var(--accent-${accent})`, opacity: 0.75 }} />
+    <div style={worldStyle(accentFor(course.category))}>
+      <section className="world-surface relative overflow-hidden">
+        <span className="absolute right-0 top-0 w-44 h-44 rounded-bl-full" style={{ background: "var(--pop)" }} aria-hidden="true" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-12 lg:pb-16 lg:pr-[27rem]">
+          <Link href="/courses" className="text-[15px] inline-flex items-center gap-1.5 mb-8 hover:underline" style={{ color: "var(--on-ink-muted)" }}>
+            <ArrowLeft size={14} weight="bold" /> All courses
+          </Link>
+          {course.category && (
+            <p className="flex w-fit items-center gap-2 rounded-full pl-2.5 pr-4 py-1.5 mb-4 font-extrabold" style={{ background: "var(--highlight)", color: "var(--on-highlight)" }}>
+              <TopicIcon size={20} weight="fill" /> {course.category}
+            </p>
+          )}
+          <h1 className="text-4xl md:text-6xl leading-[1.02]">{course.title}</h1>
+          <p className="text-lg leading-relaxed mt-5 max-w-[62ch]" style={{ color: "var(--on-ink-muted)" }}>
+            {course.description}
+          </p>
+          {hasReviews && (
+            <p className="flex items-center gap-2 mt-6 text-[15px]">
+              <Stars value={rating} size={15} />
+              <span className="font-bold">{rating.toFixed(1)}</span>
+              <span style={{ color: "var(--on-ink-muted)" }}>
+                from {course.review_count} review{course.review_count !== 1 ? "s" : ""}
+              </span>
+            </p>
           )}
         </div>
+      </section>
 
-        <div className="p-6 sm:p-8">
-          <div className="flex items-center justify-between gap-4 flex-wrap mb-3">
-            {course.category ? (
-              <span className="text-xs font-semibold px-2 py-1 rounded-full" style={categoryPillStyle(course.category)}>{course.category}</span>
-            ) : <span />}
-            {(course.review_count ?? 0) > 0 && (
-              <span className="flex items-center gap-1.5 text-sm">
-                <Stars value={Number(course.avg_rating) || 0} size={13} />
-                <span style={{ color: "var(--foreground-secondary)" }}>{(Number(course.avg_rating) || 0).toFixed(1)}</span>
-                <span style={{ color: "var(--foreground-muted)" }}>({course.review_count})</span>
-              </span>
-            )}
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-bold mb-3" style={{ color: "var(--foreground)" }}>{course.title}</h1>
-          <p className="leading-relaxed" style={{ color: "var(--foreground-secondary)" }}>{course.description}</p>
-
-          <div
-            className="mt-6 pt-6 flex items-center justify-between gap-4 flex-wrap"
-            style={{ borderTop: "1px solid var(--border-light)" }}
-          >
-            <span className="inline-flex items-center gap-1.5 text-sm" style={{ color: "var(--foreground-muted)" }}>
-              <Stack size={15} />
-              {modules.length} module{modules.length !== 1 ? "s" : ""} · {totalLessons} lesson{totalLessons !== 1 ? "s" : ""}
-            </span>
-            <div className="w-full sm:w-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_23rem] lg:gap-12">
+        {/* First in the source so a phone shows the enrol button before the
+            curriculum; on desktop it sits beside it and overlaps the banner. */}
+        <aside className="lg:col-start-2 lg:row-start-1 -mt-6 lg:-mt-56">
+          <div className="card overflow-hidden lg:sticky lg:top-24" style={{ boxShadow: "var(--shadow-lg)" }}>
+            <CourseCover title={course.title} category={course.category} thumbnailUrl={course.thumbnail_url} />
+            <div className="p-6">
               <EnrollButton courseId={course.id} courseSlug={course.slug} isLoggedIn={!!user} alreadyEnrolled={alreadyEnrolled} />
+              <ul className="mt-6 space-y-3 text-base font-bold">
+                <li className="flex items-center gap-3"><Stack size={24} weight="fill" style={{ color: "var(--world-text)" }} /> {modules.length} module{modules.length !== 1 ? "s" : ""}</li>
+                <li className="flex items-center gap-3"><PlayCircle size={24} weight="fill" style={{ color: "var(--world-text)" }} /> {totalLessons} lesson{totalLessons !== 1 ? "s" : ""}</li>
+                <li className="flex items-center gap-3"><Clock size={24} weight="fill" style={{ color: "var(--world-text)" }} /> Learn at your own pace</li>
+                <li className="flex items-center gap-3"><Certificate size={24} weight="fill" style={{ color: "var(--world-text)" }} /> Certificate when you finish</li>
+              </ul>
             </div>
           </div>
-        </div>
-      </div>
-      {modules.length > 0 && (
-        <div>
-          <h2 className="text-lg font-semibold mb-4" style={{ color: "var(--foreground)" }}>What you will learn</h2>
-          <div className="space-y-3">
-            {modules.map((mod, i) => {
-              const lessons = (mod.lessons || []).sort((a: any, b: any) => a.order - b.order);
-              return (
-                <div key={mod.id} className="card">
-                  <div className="p-4 flex items-center gap-3">
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0" style={categoryPillStyle(course.category)}>{i + 1}</div>
-                    <span className="font-medium" style={{ color: "var(--foreground)" }}>{mod.title}</span>
-                    <span className="ml-auto text-xs" style={{ color: "var(--foreground-muted)" }}>{lessons.length} lesson{lessons.length !== 1 ? "s" : ""}</span>
-                  </div>
-                  {lessons.length > 0 && (
-                    <div className="border-t px-4 py-3 space-y-2" style={{ borderColor: "var(--border-light)" }}>
-                      {lessons.map((lesson: any) => (
-                        <div key={lesson.id} className="flex items-center gap-2 text-sm" style={{ color: "var(--foreground-secondary)" }}>
-                          <PlayCircle size={15} style={{ color: "var(--foreground-muted)" }} /><span>{lesson.title}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+        </aside>
+
+        <div className="lg:col-start-1 lg:row-start-1 py-12 min-w-0">
+          {modules.length > 0 && (
+            <section>
+              <h2 className="text-3xl md:text-4xl mb-6">What you will learn</h2>
+              <div className="space-y-3">
+                {modules.map((mod, i) => {
+                  const lessons = (mod.lessons || []).sort((a: any, b: any) => a.order - b.order);
+                  return (
+                    <details key={mod.id} open={i === 0} className="card overflow-hidden" style={worldStyle(accentAt(i))}>
+                      <summary className="flex items-center gap-4 px-5 py-4">
+                        <span className="display text-xl w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 text-white" style={{ background: "var(--deep)" }}>{i + 1}</span>
+                        <span className="flex-1 min-w-0">
+                          <span className="block font-extrabold text-lg leading-snug">{mod.title}</span>
+                          <span className="block text-[15px] mt-0.5" style={{ color: "var(--foreground-muted)" }}>
+                            {lessons.length} lesson{lessons.length !== 1 ? "s" : ""}
+                          </span>
+                        </span>
+                        <CaretDown size={16} weight="bold" className="caret flex-shrink-0" />
+                      </summary>
+                      <ul className="pb-4">
+                        {lessons.map((lesson: any) => (
+                          <li key={lesson.id} className="flex items-start gap-3 pl-[5.25rem] pr-5 py-2 text-base" style={{ color: "var(--foreground-secondary)" }}>
+                            <PlayCircle size={21} weight="fill" className="flex-shrink-0 mt-0.5" style={{ color: "var(--world-text)" }} />
+                            <span>{lesson.title}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          <div className="mt-14">
+            <CourseReviews
+              courseId={course.id}
+              reviews={(reviews as any[]) || []}
+              avgRating={rating}
+              reviewCount={course.review_count ?? 0}
+              canReview={canReview}
+              myReview={myReview}
+            />
           </div>
         </div>
-      )}
-
-      <div className="mt-12">
-        <CourseReviews
-          courseId={course.id}
-          reviews={(reviews as any[]) || []}
-          avgRating={Number(course.avg_rating) || 0}
-          reviewCount={course.review_count ?? 0}
-          canReview={canReview}
-          myReview={myReview}
-        />
       </div>
     </div>
   );

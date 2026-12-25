@@ -34,9 +34,9 @@ export default async function CertificatePage({ params }: { params: Promise<{ ce
   const verifyUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/verify/${certificate.id}`;
 
   return (
-    <div className="p-5 sm:p-8 max-w-4xl print-area">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 print-area">
       <div className="mb-6 flex items-center justify-between gap-4 flex-wrap print-hidden">
-        <Link href="/certificates" className="text-sm font-semibold" style={{ color: "var(--primary)" }}>
+        <Link href="/certificates" className="text-[15px] font-bold" style={{ color: "var(--primary)" }}>
           <span className="inline-flex items-center gap-1.5"><ArrowLeft size={14} weight="bold" /> All certificates</span>
         </Link>
         <div className="flex items-center gap-2">
@@ -58,7 +58,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ ce
         />
       </CertificateReveal>
 
-      <p className="text-xs text-center mt-4 print-hidden" style={{ color: "var(--foreground-muted)" }}>
+      <p className="text-[13px] text-center mt-4 print-hidden" style={{ color: "var(--foreground-muted)" }}>
         Anyone can confirm this certificate at{" "}
         <span className="font-mono">{verifyUrl}</span>
       </p>

@@ -10,7 +10,9 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import AssessmentBuilder from "@/components/AssessmentBuilder";
+import { accentAt, worldStyle } from "@/lib/categoryColor";
 import ResourceList, { type Resource } from "@/components/ResourceList";
+import PublishButton from "@/components/PublishButton";
 import CourseThumbnail from "@/components/CourseThumbnail";
 
 type Lesson = { id: string; title: string; slug: string; order: number; youtube_video_id: string; drive_file_id: string | null };
@@ -28,7 +30,6 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   const [newModuleTitle, setNewModuleTitle] = useState("");
   const [addingModule, setAddingModule] = useState(false);
   const [showModuleForm, setShowModuleForm] = useState(false);
-  const [publishing, setPublishing] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [settingsTitle, setSettingsTitle] = useState("");
   const [settingsSlug, setSettingsSlug] = useState("");
@@ -90,20 +91,6 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   const handleDeleteLesson = async (lessonId: string) => {
     if (!confirm("Delete this lesson?")) return;
     await supabase.from("lessons").delete().eq("id", lessonId); fetchData();
-  };
-
-  const handleTogglePublish = async () => {
-    if (!course) return;
-    const nextPublished = !course.published;
-    setPublishing(true);
-    const res = await fetch(`/api/courses/${courseId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ published: nextPublished }),
-    });
-    setPublishing(false);
-    if (!res.ok) { const data = await res.json().catch(() => ({})); alert(data.message || "Could not update the course."); return; }
-    setCourse((prev: any) => ({ ...prev, published: nextPublished }));
   };
 
   const handleModuleResourcesChange = (moduleId: string, resources: Resource[]) => {
@@ -258,14 +245,13 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
         onKeyDown={(e) => e.key === "Enter" && handleAddModule()}
         placeholder="e.g. Understanding Your Gut"
         aria-label="Module title"
-        className="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl border text-sm"
+        className="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl border-2 text-[15px]"
         style={inputStyle}
       />
       <button
         onClick={handleAddModule}
         disabled={addingModule || !newModuleTitle.trim()}
-        className="px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-60"
-        style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+        className="px-5 py-2.5 rounded-xl text-[15px] font-bold disabled:opacity-60 primary-gradient"
       >
         {addingModule ? "Adding…" : "Add module"}
       </button>
@@ -274,7 +260,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
 
   if (loading) {
     return (
-      <div className="p-5 sm:p-8 max-w-3xl space-y-4">
+      <div className="p-5 sm:p-8 max-w-3xl mx-auto space-y-4">
         <div className="skeleton h-6 w-48 rounded-lg" />
         <div className="skeleton h-24 rounded-2xl" />
         <div className="skeleton h-24 rounded-2xl" />
@@ -283,13 +269,13 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   }
 
   return (
-    <div className="p-5 sm:p-8 max-w-3xl">
+    <div className="p-5 sm:p-8 max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-4">
-        <Link href={`${base}/courses`} className="text-sm inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}>
+        <Link href={`${base}/courses`} className="text-[15px] inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}>
           <ArrowLeft size={14} weight="bold" /> Courses
         </Link>
         <span style={{ color: "var(--foreground-muted)" }}>/</span>
-        <span className="text-sm font-medium truncate" style={{ color: "var(--foreground)" }}>{course?.title}</span>
+        <span className="text-[15px] font-semibold truncate" style={{ color: "var(--foreground)" }}>{course?.title}</span>
       </div>
 
       <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
@@ -300,10 +286,10 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
             onChange={(url) => setCourse((prev: any) => ({ ...prev, thumbnail_url: url }))}
           />
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "var(--foreground)" }}>
+            <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>
               Course content
             </h1>
-            <p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>
+            <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
               {modules.length === 0
                 ? "Build the course by adding modules, then lessons inside them."
                 : `${modules.length} module${modules.length !== 1 ? "s" : ""} · ${totalLessons} lesson${totalLessons !== 1 ? "s" : ""}`}
@@ -313,7 +299,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
         <div className="flex items-center gap-2 flex-shrink-0">
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className="px-4 py-2 rounded-xl text-sm font-semibold border"
+            className="px-4 py-2 rounded-xl text-[15px] font-bold border"
             style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
           >
             {showSettings ? "Hide settings" : "Course settings"}
@@ -321,7 +307,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
           {totalLessons > 0 && (
             <Link
               href={`${base}/courses/${courseId}/preview`}
-              className="px-4 py-2 rounded-xl text-sm font-semibold text-white primary-gradient inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl text-[15px] font-bold text-white primary-gradient inline-flex items-center gap-1.5"
             >
               <Eye size={15} weight="bold" /> Preview course
             </Link>
@@ -331,40 +317,40 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
 
       {showSettings && (
         <div className="card p-6 mb-6 space-y-4">
-          <h3 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>Course settings</h3>
+          <h3 className="font-bold text-[15px]" style={{ color: "var(--foreground)" }}>Course settings</h3>
           <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Course Title</label>
+            <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Course Title</label>
             <input type="text" value={settingsTitle} onChange={e => setSettingsTitle(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border text-sm" style={inputStyle} />
+              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle} />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>URL Slug</label>
+            <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>URL Slug</label>
             <div className="flex items-center gap-2">
-              <span className="text-sm px-3 py-2.5 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>/courses/</span>
+              <span className="text-[15px] px-3 py-2.5 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>/courses/</span>
               <input type="text" value={settingsSlug} onChange={e => setSettingsSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""))}
-                className="flex-1 px-4 py-2.5 rounded-xl border text-sm" style={inputStyle} />
+                className="flex-1 px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle} />
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Description</label>
+            <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Description</label>
             <textarea value={settingsDescription} onChange={e => setSettingsDescription(e.target.value)} rows={3}
-              className="w-full px-4 py-2.5 rounded-xl border text-sm resize-none" style={inputStyle} />
+              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px] resize-none" style={inputStyle} />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Category</label>
+            <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Category</label>
             <input type="text" value={settingsCategory} onChange={e => setSettingsCategory(e.target.value)}
               placeholder="e.g. Heart Health"
-              className="w-full px-4 py-2.5 rounded-xl border text-sm" style={inputStyle} />
+              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle} />
           </div>
-          {settingsError && <p className="text-xs" style={{ color: "var(--danger)" }}>{settingsError}</p>}
+          {settingsError && <p className="text-[13px]" style={{ color: "var(--danger)" }}>{settingsError}</p>}
           <div className="flex items-center justify-between gap-3 pt-2">
             <button onClick={handleSaveSettings} disabled={savingSettings || !settingsTitle.trim() || !settingsSlug.trim()}
-              className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient disabled:opacity-60">
+              className="px-5 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60">
               {savingSettings ? "Saving..." : "Save changes"}
             </button>
             {base === "/admin" && (
               <button onClick={handleDeleteCourse} disabled={deleting}
-                className="px-4 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+                className="px-4 py-2.5 rounded-xl text-[15px] font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
                 style={{ color: "var(--danger)" }}>
                 <Trash size={15} weight="bold" /> {deleting ? "Deleting..." : "Delete course"}
               </button>
@@ -375,7 +361,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
 
       {/* Where you are in the build. Drops away once the course has content. */}
       {step < 3 && (
-        <ol className="flex items-center gap-2 flex-wrap mb-6 text-xs" aria-label="Progress">
+        <ol className="flex items-center gap-2 flex-wrap mb-6 text-[13px]" aria-label="Progress">
           {[
             { n: 1, label: "Add a module" },
             { n: 2, label: "Add lessons" },
@@ -386,7 +372,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
             return (
               <li key={s.n} className="inline-flex items-center gap-1.5">
                 <span
-                  className="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] font-bold"
+                  className="w-5 h-5 rounded-full inline-flex items-center justify-center text-[13px] font-bold"
                   style={
                     done
                       ? { background: "var(--success-light)", color: "var(--success)" }
@@ -414,10 +400,10 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
             className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4"
             style={{ background: "var(--accent-blue-light)", color: "var(--accent-blue)" }}
           >
-            <Stack size={22} weight="duotone" />
+            <Stack size={22} weight="fill" />
           </div>
-          <h2 className="font-semibold mb-2" style={{ color: "var(--foreground)" }}>Add your first module</h2>
-          <p className="text-sm max-w-[46ch] mx-auto mb-6" style={{ color: "var(--foreground-secondary)" }}>
+          <h2 className="font-bold mb-2" style={{ color: "var(--foreground)" }}>Add your first module</h2>
+          <p className="text-[15px] max-w-[46ch] mx-auto mb-6" style={{ color: "var(--foreground-secondary)" }}>
             A module is a group of related lessons, like a chapter. Every course needs at least one
             before you can add lessons.
           </p>
@@ -434,6 +420,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                 <div
                   key={mod.id}
                   className="card overflow-hidden"
+                  style={worldStyle(accentAt(mi))}
                   draggable
                   onDragStart={() => setDraggedModuleId(mod.id)}
                   onDragOver={(e) => { if (draggedModuleId && draggedModuleId !== mod.id) e.preventDefault(); }}
@@ -447,15 +434,15 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                 >
                   <div
                     className="flex items-center justify-between gap-3 px-5 py-4 flex-wrap"
-                    style={{ borderBottom: "1px solid var(--border)", background: "var(--card-secondary)" }}
+                    style={{ background: "var(--tint)" }}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <span className="cursor-grab flex-shrink-0" style={{ color: "var(--foreground-muted)" }} title="Drag to reorder module">
                         <DotsSixVertical size={16} weight="bold" />
                       </span>
                       <div
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0"
-                        style={{ background: "var(--primary-light)", color: "var(--primary)" }}
+                        className="display w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0 text-white"
+                        style={{ background: "var(--deep)" }}
                       >
                         {mi + 1}
                       </div>
@@ -470,7 +457,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                               if (e.key === "Enter") handleRenameModule(mod.id);
                               if (e.key === "Escape") setEditingModuleId(null);
                             }}
-                            className="flex-1 px-2.5 py-1 rounded-lg border text-sm font-semibold"
+                            className="flex-1 px-2.5 py-1 rounded-lg border text-[15px] font-bold"
                             style={inputStyle}
                           />
                           <button type="button" onClick={() => handleRenameModule(mod.id)} className="p-1.5 rounded-lg" style={{ color: "var(--success)" }} aria-label="Save module name">
@@ -482,7 +469,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                         </div>
                       ) : (
                         <>
-                          <span className="font-semibold text-sm truncate" style={{ color: "var(--foreground)" }}>
+                          <span className="font-extrabold text-lg truncate" style={{ color: "var(--foreground)" }}>
                             {mod.title}
                           </span>
                           <button
@@ -497,7 +484,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                           </button>
                         </>
                       )}
-                      <span className="text-xs flex-shrink-0" style={{ color: "var(--foreground-muted)" }}>
+                      <span className="text-[13px] flex-shrink-0" style={{ color: "var(--foreground-muted)" }}>
                         <span className="font-mono">{mod.lessons.length}</span> lesson{mod.lessons.length !== 1 ? "s" : ""}
                       </span>
                     </div>
@@ -526,7 +513,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                           <ArrowDown size={13} weight="bold" />
                         </button>
                       </div>
-                      <label className="inline-flex items-center gap-1.5 text-xs" style={{ color: "var(--foreground-secondary)" }}>
+                      <label className="inline-flex items-center gap-1.5 text-[13px]" style={{ color: "var(--foreground-secondary)" }}>
                         <span>Drip (d):</span>
                         <input
                           type="number"
@@ -536,14 +523,14 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                           onChange={(e) => handleDripDaysChange(mod.id, e.target.value)}
                           aria-label={`Drip release days for ${mod.title}`}
                           title="0 = immediate access; N = unlocks N days after enrollment"
-                          className="w-14 px-2 py-1 rounded-lg border text-xs font-mono text-center"
+                          className="w-14 px-2 py-1 rounded-lg border text-[13px] font-mono text-center"
                           style={inputStyle}
                         />
                       </label>
                       <button
                         onClick={() => handleDeleteModule(mod.id)}
                         aria-label={`Delete module ${mod.title}`}
-                        className="text-xs px-2 py-1.5 rounded-lg inline-flex items-center gap-1"
+                        className="text-[13px] px-2 py-1.5 rounded-lg inline-flex items-center gap-1"
                         style={{ color: "var(--danger)" }}
                       >
                         <Trash size={13} /> Delete
@@ -579,22 +566,22 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                             <span className="cursor-grab flex-shrink-0" style={{ color: "var(--foreground-muted)" }} title="Drag to reorder lesson">
                               <DotsSixVertical size={14} />
                             </span>
-                            <span className="text-xs font-mono flex-shrink-0" style={{ color: "var(--foreground-muted)" }}>
+                            <span className="text-[13px] font-mono flex-shrink-0" style={{ color: "var(--foreground-muted)" }}>
                               {li + 1}
                             </span>
-                            <span className="text-sm font-medium truncate" style={{ color: "var(--foreground)" }}>
+                            <span className="text-[15px] font-semibold truncate" style={{ color: "var(--foreground)" }}>
                               {lesson.title}
                             </span>
                             {lesson.drive_file_id || lesson.youtube_video_id ? (
                               <span
-                                className="text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 inline-flex items-center gap-1"
+                                className="text-[13px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 inline-flex items-center gap-1"
                                 style={{ background: "var(--success-light)", color: "var(--success)" }}
                               >
                                 <PlayCircle size={11} weight="fill" /> Video
                               </span>
                             ) : (
                               <span
-                                className="text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0"
+                                className="text-[13px] font-bold px-2 py-0.5 rounded-full flex-shrink-0"
                                 style={{ background: "var(--warning-light)", color: "var(--warning)" }}
                               >
                                 No video
@@ -624,14 +611,14 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                             </button>
                             <Link
                               href={`${base}/courses/${courseId}/lessons/${lesson.id}`}
-                              className="text-xs font-semibold ml-1"
+                              className="text-[13px] font-bold ml-1"
                               style={{ color: "var(--primary)" }}
                             >
                               Edit
                             </Link>
                             <button
                               onClick={() => handleDeleteLesson(lesson.id)}
-                              className="text-xs"
+                              className="text-[13px]"
                               style={{ color: "var(--foreground-muted)" }}
                             >
                               Delete
@@ -647,20 +634,20 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                           onChange={(e) => setQuickLessonTitles(prev => ({ ...prev, [mod.id]: e.target.value }))}
                           onKeyDown={(e) => e.key === "Enter" && handleQuickAddLesson(mod.id)}
                           placeholder="Quick-add lesson title (press Enter)…"
-                          className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border text-xs"
+                          className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border text-[13px]"
                           style={inputStyle}
                         />
                         <button
                           type="button"
                           onClick={() => handleQuickAddLesson(mod.id)}
                           disabled={addingQuickLesson === mod.id || !(quickLessonTitles[mod.id] || "").trim()}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white primary-gradient disabled:opacity-40"
+                          className="px-3 py-1.5 rounded-lg text-[13px] font-bold text-white primary-gradient disabled:opacity-40"
                         >
                           {addingQuickLesson === mod.id ? "Adding…" : "Quick add"}
                         </button>
                         <Link
                           href={`${base}/courses/${courseId}/lessons/new?moduleId=${mod.id}`}
-                          className="text-xs font-semibold inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border"
+                          className="text-[13px] font-bold inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border"
                           style={{ borderColor: "var(--border)", color: "var(--primary)" }}
                         >
                           <Plus size={12} weight="bold" /> Full editor
@@ -670,13 +657,12 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                   ) : (
                     /* Step 2: the module exists but is empty. The lesson is the only thing to do. */
                     <div className="px-5 py-7 text-center">
-                      <p className="text-sm mb-4" style={{ color: "var(--foreground-secondary)" }}>
+                      <p className="text-[15px] mb-4" style={{ color: "var(--foreground-secondary)" }}>
                         This module has no lessons yet.
                       </p>
                       <Link
                         href={`${base}/courses/${courseId}/lessons/new?moduleId=${mod.id}`}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold"
-                        style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[15px] font-bold primary-gradient"
                       >
                         <Plus size={15} weight="bold" /> Add the first lesson
                       </Link>
@@ -703,10 +689,10 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                           className="w-full flex items-center justify-between gap-3 px-5 py-3 text-left"
                           style={{ color: "var(--foreground-secondary)" }}
                         >
-                          <span className="inline-flex items-center gap-2 text-sm font-medium">
-                            <Notebook size={15} weight="duotone" />
+                          <span className="inline-flex items-center gap-2 text-[15px] font-semibold">
+                            <Notebook size={15} weight="fill" />
                             Module quiz
-                            <span className="text-[11px]" style={{ color: "var(--foreground-muted)" }}>optional</span>
+                            <span className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>optional</span>
                           </span>
                           {quizOpen
                             ? <CaretDown size={14} weight="bold" />
@@ -719,7 +705,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
                         )}
                       </>
                     ) : (
-                      <p className="px-5 py-3 text-xs" style={{ color: "var(--foreground-muted)" }}>
+                      <p className="px-5 py-3 text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                         Module quiz becomes available once this module has a lesson.
                       </p>
                     )}
@@ -733,10 +719,10 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
           {showModuleForm ? (
             <div className="card p-5">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>New module</h3>
+                <h3 className="font-bold text-[15px]" style={{ color: "var(--foreground)" }}>New module</h3>
                 <button
                   onClick={() => { setShowModuleForm(false); setNewModuleTitle(""); }}
-                  className="text-xs"
+                  className="text-[13px]"
                   style={{ color: "var(--foreground-muted)" }}
                 >
                   Cancel
@@ -747,7 +733,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
           ) : (
             <button
               onClick={() => setShowModuleForm(true)}
-              className="w-full py-3 rounded-xl border border-dashed text-sm font-semibold inline-flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl border-2 border-dashed text-[15px] font-bold inline-flex items-center justify-center gap-2"
               style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
             >
               <Plus size={15} weight="bold" /> Add another module
@@ -759,25 +745,23 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
               className="mt-8 pt-6 flex items-center justify-between gap-4 flex-wrap"
               style={{ borderTop: "1px solid var(--border-light)" }}
             >
-              <p className="text-sm" style={{ color: "var(--foreground-secondary)" }}>
+              <p className="text-[15px]" style={{ color: "var(--foreground-secondary)" }}>
                 {course?.published
                   ? "This course is live for learners."
                   : "This course is still a draft - learners can't see it yet."}
               </p>
               <div className="flex items-center gap-3 flex-wrap">
-                <button
-                  onClick={handleTogglePublish}
-                  disabled={publishing}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-60"
-                  style={course?.published
-                    ? { border: "1px solid var(--border)", color: "var(--foreground-secondary)" }
-                    : { background: "var(--primary)", color: "var(--on-primary)" }}
-                >
-                  {publishing ? "Saving..." : course?.published ? "Unpublish" : "Publish course"}
-                </button>
+                {course && (
+                <PublishButton
+                courseId={courseId}
+                title={course.title}
+                published={course.published}
+                onChange={(published) => setCourse((prev: any) => ({ ...prev, published }))}
+              />
+                )}
                 <Link
                   href={`${base}/courses/${courseId}`}
-                  className="text-sm font-semibold inline-flex items-center gap-1.5"
+                  className="text-[15px] font-bold inline-flex items-center gap-1.5"
                   style={{ color: "var(--primary)" }}
                 >
                   Course details <ArrowRight size={14} weight="bold" />

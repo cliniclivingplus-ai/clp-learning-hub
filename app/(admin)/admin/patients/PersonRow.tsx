@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { PencilSimple, Key, X, Trash } from "@phosphor-icons/react";
+import Avatar from "@/components/ui/Avatar";
 import CourseAccessPicker from "@/components/CourseAccessPicker";
 import { categoryPillStyle } from "@/lib/categoryColor";
 
@@ -138,14 +139,17 @@ export default function PersonRow({
   return (
     <div className="card p-5">
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="min-w-0">
-          <p className="font-medium" style={{ color: "var(--foreground)" }}>{person.name || "—"}</p>
-          <p className="text-xs truncate" style={{ color: "var(--foreground-muted)" }}>{person.email}</p>
+        <div className="min-w-0 flex items-center gap-3.5">
+          <Avatar name={person.name || person.email} size={48} />
+          <div className="min-w-0">
+          <p className="font-extrabold text-lg leading-snug" style={{ color: "var(--foreground)" }}>{person.name || "—"}</p>
+          <p className="text-[13px] truncate" style={{ color: "var(--foreground-muted)" }}>{person.email}</p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <span
-            className="text-[11px] font-semibold px-2 py-1 rounded-full"
+            className="text-[13px] font-bold px-2 py-1 rounded-full"
             style={
               person.role === "instructor"
                 ? { background: "var(--accent-teal-light)", color: "var(--accent-teal)" }
@@ -156,7 +160,7 @@ export default function PersonRow({
           </span>
           {person.role === "patient" && (
             <span
-              className="text-[11px] font-semibold px-2 py-1 rounded-full"
+              className="text-[13px] font-bold px-2 py-1 rounded-full"
               style={
                 person.access_type === "all_access"
                   ? { background: "var(--accent-indigo-light)", color: "var(--accent-indigo)" }
@@ -173,16 +177,16 @@ export default function PersonRow({
             </span>
           )}
           {(categories ?? []).map((c) => (
-            <span key={c} className="text-[11px] font-semibold px-2 py-1 rounded-full" style={categoryPillStyle(c)}>
+            <span key={c} className="text-[13px] font-bold px-2 py-1 rounded-full" style={categoryPillStyle(c)}>
               {c}
             </span>
           ))}
-          <span className="text-xs hidden sm:inline" style={{ color: "var(--foreground-muted)" }}>
+          <span className="text-[13px] hidden sm:inline" style={{ color: "var(--foreground-muted)" }}>
             {new Date(person.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
           </span>
           <button
             onClick={() => { setOpen(!open); setMessage(null); }}
-            className="text-xs font-semibold inline-flex items-center gap-1.5 ml-1"
+            className="text-[13px] font-bold inline-flex items-center gap-1.5 ml-1"
             style={{ color: "var(--primary)" }}
           >
             {open ? <><X size={13} weight="bold" /> Close</> : <><PencilSimple size={13} weight="bold" /> Manage</>}
@@ -195,43 +199,43 @@ export default function PersonRow({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl">
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--foreground)" }}>Name</label>
+                  <label className="block text-[13px] font-semibold mb-1.5" style={{ color: "var(--foreground)" }}>Name</label>
                   <input
                     value={name}
                     maxLength={100}
                     disabled={nameLocked}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full px-3 py-2 rounded-lg border text-[15px] disabled:opacity-60 disabled:cursor-not-allowed"
                     style={inputStyle}
                   />
                   {nameLocked && (
-                    <p className="text-[11px] mt-1" style={{ color: "var(--foreground-muted)" }}>
+                    <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                       Credited on {authoredCourses} course{authoredCourses === 1 ? "" : "s"} they wrote, so only they can
                       change it, from their own profile.
                     </p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--foreground)" }}>Sign-in email</label>
+                  <label className="block text-[13px] font-semibold mb-1.5" style={{ color: "var(--foreground)" }}>Sign-in email</label>
                   <input value={email} type="email" onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border text-sm" style={inputStyle} />
-                  <p className="text-[11px] mt-1" style={{ color: "var(--foreground-muted)" }}>
+                    className="w-full px-3 py-2 rounded-lg border text-[15px]" style={inputStyle} />
+                  <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                     Changing this changes the address they sign in with.
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--foreground)" }}>Role</label>
+                    <label className="block text-[13px] font-semibold mb-1.5" style={{ color: "var(--foreground)" }}>Role</label>
                     <select value={role} onChange={(e) => setRole(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border text-sm" style={inputStyle}>
+                      className="w-full px-3 py-2 rounded-lg border text-[15px]" style={inputStyle}>
                       <option value="patient">Learner</option>
                       <option value="instructor">Instructor</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--foreground)" }}>Access</label>
+                    <label className="block text-[13px] font-semibold mb-1.5" style={{ color: "var(--foreground)" }}>Access</label>
                     <select value={accessType} onChange={(e) => setAccessType(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border text-sm" style={inputStyle}>
+                      className="w-full px-3 py-2 rounded-lg border text-[15px]" style={inputStyle}>
                       <option value="single_course">Single Course</option>
                       <option value="selected_courses">Selected Courses</option>
                       <option value="all_access">All Access</option>
@@ -239,17 +243,16 @@ export default function PersonRow({
                   </div>
                 </div>
                 <button onClick={saveProfile} disabled={busy}
-                  className="text-sm font-semibold px-4 py-2 rounded-xl disabled:opacity-60"
-                  style={{ background: "var(--primary)", color: "var(--on-primary)" }}>
+                  className="text-[15px] font-bold px-4 py-2 rounded-xl disabled:opacity-60 primary-gradient">
                   {busy ? "Saving…" : "Save changes"}
                 </button>
 
                 {role === "patient" && (accessType === "selected_courses" || accessType === "single_course") && (
                   <div className="pt-4" style={{ borderTop: "1px solid var(--border-light)" }}>
-                    <label className="block text-xs font-medium mb-2" style={{ color: "var(--foreground)" }}>
+                    <label className="block text-[13px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>
                       {accessType === "single_course" ? "Course pass for this learner" : "Courses for this learner"}
                     </label>
-                    <p className="text-[11px] mb-2.5" style={{ color: "var(--foreground-muted)" }}>
+                    <p className="text-[13px] mb-2.5" style={{ color: "var(--foreground-muted)" }}>
                       Assigning a course enrols them straight away, no approval needed - works independently of the
                       "Save changes" button above. They can still request any other course themselves, which goes to
                       your Enrollments queue as usual.
@@ -267,7 +270,7 @@ export default function PersonRow({
 
               <div className="space-y-3 md:border-l md:pl-5" style={{ borderColor: "var(--border)" }}>
                 <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--foreground)" }}>
+                  <label className="block text-[13px] font-semibold mb-1.5" style={{ color: "var(--foreground)" }}>
                     Set a new password
                   </label>
                   <input
@@ -276,27 +279,27 @@ export default function PersonRow({
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 8 characters"
                     autoComplete="off"
-                    className="w-full px-3 py-2 rounded-lg border text-sm font-mono"
+                    className="w-full px-3 py-2 rounded-lg border text-[15px] font-mono"
                     style={inputStyle}
                   />
-                  <p className="text-[11px] mt-1" style={{ color: "var(--foreground-muted)" }}>
+                  <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                     Shown in plain text so you can pass it on. They can change it from their profile.
                   </p>
                 </div>
                 <button onClick={resetPassword} disabled={busy || password.length < 8}
-                  className="text-sm font-semibold px-4 py-2 rounded-xl border inline-flex items-center gap-2 disabled:opacity-60"
+                  className="text-[15px] font-bold px-4 py-2 rounded-xl border-2 inline-flex items-center gap-2 disabled:opacity-60"
                   style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
                   <Key size={14} weight="bold" /> Change password
                 </button>
 
                 <div className="pt-4 mt-2" style={{ borderTop: "1px solid var(--border-light)" }}>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--danger)" }}>Danger zone</label>
-                  <p className="text-[11px] mb-2" style={{ color: "var(--foreground-muted)" }}>
+                  <label className="block text-[13px] font-semibold mb-1.5" style={{ color: "var(--danger)" }}>Danger zone</label>
+                  <p className="text-[13px] mb-2" style={{ color: "var(--foreground-muted)" }}>
                     Deletes the sign-in and every enrollment, request and piece of progress tied to it. Courses{" "}
                     {person.role === "instructor" ? "they wrote or were assigned to stay" : "they were enrolled in stay"}, unaffected.
                   </p>
                   <button onClick={deleteAccount} disabled={busy}
-                    className="text-sm font-semibold px-4 py-2 rounded-xl border inline-flex items-center gap-2 disabled:opacity-60"
+                    className="text-[15px] font-bold px-4 py-2 rounded-xl border-2 inline-flex items-center gap-2 disabled:opacity-60"
                     style={
                       armedForDelete
                         ? { borderColor: "var(--danger)", background: "var(--danger)", color: "white" }
@@ -310,7 +313,7 @@ export default function PersonRow({
             </div>
 
             {message && (
-              <p className="text-xs mt-4" style={{ color: message.type === "ok" ? "var(--success)" : "var(--danger)" }}>
+              <p className="text-[13px] mt-4" style={{ color: message.type === "ok" ? "var(--success)" : "var(--danger)" }}>
                 {message.text}
               </p>
             )}

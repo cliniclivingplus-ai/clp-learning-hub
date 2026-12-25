@@ -5,6 +5,7 @@ import { Lock, ArrowLeft } from "@phosphor-icons/react/ssr";
 import LessonPlayer from "./LessonPlayer";
 import LessonDiscussion from "@/components/LessonDiscussion";
 import CourseOutlineSidebar, { type SidebarModule } from "@/components/CourseOutlineSidebar";
+import { accentFor, worldStyle } from "@/lib/categoryColor";
 import { getModuleDripStatus, formatUnlockDate } from "@/lib/drip";
 import { buildBunnyEmbedUrl } from "@/lib/bunnyStream";
 
@@ -51,12 +52,12 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
 
   // Graceful fallback if migration 026 (bunny_video_id) hasn't been applied yet
   const courseWithBunny = await supabase.from("courses")
-    .select(`id, title, slug, modules (id, title, order, drip_days, lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id, bunny_video_id, notes))`)
+    .select(`id, title, slug, category, modules (id, title, order, drip_days, lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id, bunny_video_id, notes))`)
     .eq("id", courseRef.id).single();
   const course = !courseWithBunny.error
     ? courseWithBunny.data
     : (await supabase.from("courses")
-        .select(`id, title, slug, modules (id, title, order, drip_days, lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id, notes))`)
+        .select(`id, title, slug, category, modules (id, title, order, drip_days, lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id, notes))`)
         .eq("id", courseRef.id).single()).data;
   if (!course) notFound();
 
@@ -74,20 +75,20 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
   const lesson = allLessons[currentIndex];
   if (lesson.drip.locked) {
     return (
-      <div className="p-5 sm:p-8 max-w-2xl">
-        <Link href={`/learn/${courseSlug}`} className="text-sm mb-6 inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}>
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
+        <Link href={`/learn/${courseSlug}`} className="text-[15px] mb-6 inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}>
           <ArrowLeft size={14} weight="bold" /> Back to {course.title}
         </Link>
         <div className="card p-8 text-center">
           <div className="w-12 h-12 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "var(--warning-light)", color: "var(--warning)" }}>
-            <Lock size={24} weight="duotone" />
+            <Lock size={24} weight="fill" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--warning)" }}>{lesson.moduleName}</p>
+          <p className="text-[13px] font-bold uppercase tracking-wide mb-2" style={{ color: "var(--warning)" }}>{lesson.moduleName}</p>
           <h1 className="text-xl font-bold mb-2" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
-          <p className="text-sm mb-6" style={{ color: "var(--foreground-secondary)" }}>
-            This module is on a drip schedule and unlocks in <strong>{lesson.drip.daysRemaining} day{lesson.drip.daysRemaining === 1 ? "" : "s"}</strong> ({formatUnlockDate(lesson.drip.unlockDate)}).
+          <p className="text-[15px] mb-6" style={{ color: "var(--foreground-secondary)" }}>
+            This module opens in <strong>{lesson.drip.daysRemaining} day{lesson.drip.daysRemaining === 1 ? "" : "s"}</strong> ({formatUnlockDate(lesson.drip.unlockDate)}).
           </p>
-          <Link href={`/learn/${courseSlug}`} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient">
+          <Link href={`/learn/${courseSlug}`} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient">
             <ArrowLeft size={14} weight="bold" /> Return to course outline
           </Link>
         </div>
@@ -162,19 +163,13 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
   }
 
   return (
-    <div className="p-5 sm:p-6 max-w-7xl mx-auto">
-      <div className="flex items-center gap-2 text-xs mb-5 flex-wrap" style={{ color: "var(--foreground-muted)" }}>
-        <Link href="/my-learning" style={{ color: "var(--foreground-secondary)" }}>My Learning</Link>
-        <span>/</span>
-        <Link href={`/learn/${courseSlug}`} style={{ color: "var(--foreground-secondary)" }}>{course.title}</Link>
-        <span>/</span>
-        <span style={{ color: "var(--foreground)" }}>{lesson.title}</span>
-      </div>
+    <div className="max-w-[90rem] mx-auto px-4 sm:px-6 py-6" style={worldStyle(accentFor(course.category))}>
+      <Link href={`/learn/${courseSlug}`} className="text-base font-extrabold mb-4 inline-flex items-center gap-1.5 hover:underline" style={{ color: "var(--foreground-secondary)" }}>
+        <ArrowLeft size={14} weight="bold" /> {course.title}
+      </Link>
 
-      <div className="flex flex-col lg:flex-row gap-6 items-start">
+      <div className="flex flex-col lg:flex-row gap-8 items-start">
         <div className="flex-1 min-w-0 w-full">
-          <p className="text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: "var(--primary)" }}>{lesson.moduleName}</p>
-          <h1 className="text-2xl font-bold mb-5" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
           <LessonPlayer
             lessonId={lesson.id}
             enrollmentId={enrollment.id}
@@ -196,16 +191,16 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
             assignment={assignment ? { id: assignment.id, title: assignment.title, prompt: assignment.prompt } : null}
             existingSubmission={existingSubmission}
             isReviewing={isReviewing}
-          />
-
-          <div className="mt-8">
+            title={lesson.title}
+            moduleName={lesson.moduleName}
+          >
             <LessonDiscussion
               lessonId={lesson.id}
               comments={(comments as any[]) || []}
               currentPatientId={patient?.id || ""}
               canModerate={false}
             />
-          </div>
+          </LessonPlayer>
         </div>
 
         <CourseOutlineSidebar

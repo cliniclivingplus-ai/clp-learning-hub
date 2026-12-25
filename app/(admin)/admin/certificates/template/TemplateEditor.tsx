@@ -73,24 +73,24 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
   };
 
   return (
-    <div className="p-5 sm:p-8 max-w-6xl">
-      <Link href="/admin/certificates" className="text-sm mb-6 inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}>
+    <div className="p-5 sm:p-8 max-w-6xl mx-auto">
+      <Link href="/admin/certificates" className="text-[15px] mb-6 inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}>
         <ArrowLeft size={14} weight="bold" /> Certificates
       </Link>
 
       <div className="mb-8 flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "var(--foreground)" }}>
+          <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>
             Certificate design
           </h1>
-          <p className="text-sm mt-1 max-w-[60ch]" style={{ color: "var(--foreground-secondary)" }}>
+          <p className="text-[15px] mt-1 max-w-[60ch]" style={{ color: "var(--foreground-secondary)" }}>
             Wording and appearance for every certificate the hub issues. Changes apply to
             certificates already issued as well, since the design is rendered fresh each time.
           </p>
         </div>
         <button
           onClick={() => { setDraft({ ...DEFAULT_TEMPLATE }); setMessage(null); }}
-          className="text-sm font-semibold px-4 py-2.5 rounded-xl border inline-flex items-center gap-2"
+          className="text-[15px] font-bold px-4 py-2.5 rounded-xl border-2 inline-flex items-center gap-2"
           style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
         >
           <ArrowCounterClockwise size={14} weight="bold" /> Reset to defaults
@@ -103,7 +103,7 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
             const value = (draft[field.key] as string | null) ?? "";
             return (
               <div key={field.key}>
-                <label className="block text-sm font-medium mb-1.5" style={{ color: "var(--foreground)" }}>
+                <label className="block text-[15px] font-semibold mb-1.5" style={{ color: "var(--foreground)" }}>
                   {field.label}
                 </label>
                 {field.key === "footer_note" ? (
@@ -112,7 +112,7 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
                     maxLength={field.max}
                     rows={3}
                     onChange={(e) => set(field.key, e.target.value as any)}
-                    className="w-full px-4 py-2.5 rounded-xl border text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
                     style={inputStyle}
                   />
                 ) : (
@@ -120,19 +120,19 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
                     value={value}
                     maxLength={field.max}
                     onChange={(e) => set(field.key, e.target.value as any)}
-                    className="w-full px-4 py-2.5 rounded-xl border text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
                     style={inputStyle}
                   />
                 )}
                 {field.help && (
-                  <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>{field.help}</p>
+                  <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>{field.help}</p>
                 )}
               </div>
             );
           })}
 
           <div>
-            <label className="block text-sm font-medium mb-1.5" style={{ color: "var(--foreground)" }}>
+            <label className="block text-[15px] font-semibold mb-1.5" style={{ color: "var(--foreground)" }}>
               Accent colour
             </label>
             <div className="flex items-center gap-2">
@@ -140,24 +140,24 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
                 type="color"
                 value={draft.accent_color}
                 onChange={(e) => set("accent_color", e.target.value)}
-                className="w-11 h-11 rounded-xl border cursor-pointer"
+                className="w-11 h-11 rounded-xl border-2 cursor-pointer"
                 style={{ borderColor: "var(--border)", background: "var(--background)" }}
                 aria-label="Accent colour"
               />
               <input
                 value={draft.accent_color}
                 onChange={(e) => set("accent_color", e.target.value)}
-                className="flex-1 px-4 py-2.5 rounded-xl border text-sm font-mono"
+                className="flex-1 px-4 py-2.5 rounded-xl border-2 text-[15px] font-mono"
                 style={inputStyle}
               />
             </div>
           </div>
 
           <div className="pt-2" style={{ borderTop: "1px solid var(--border-light)" }}>
-            <p className="text-sm font-medium mb-3 mt-4" style={{ color: "var(--foreground)" }}>Show on the certificate</p>
+            <p className="text-[15px] font-semibold mb-3 mt-4" style={{ color: "var(--foreground)" }}>Show on the certificate</p>
             <div className="space-y-2.5">
               {TOGGLES.map((toggle) => (
-                <label key={toggle.key} className="flex items-center gap-2.5 text-sm cursor-pointer" style={{ color: "var(--foreground-secondary)" }}>
+                <label key={toggle.key} className="flex items-center gap-2.5 text-[15px] cursor-pointer" style={{ color: "var(--foreground-secondary)" }}>
                   <input
                     type="checkbox"
                     checked={Boolean(draft[toggle.key])}
@@ -172,7 +172,7 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
           </div>
 
           {message && (
-            <p className="text-xs" style={{ color: message.type === "ok" ? "var(--success)" : "var(--danger)" }}>
+            <p className="text-[13px]" style={{ color: message.type === "ok" ? "var(--success)" : "var(--danger)" }}>
               {message.text}
             </p>
           )}
@@ -180,19 +180,18 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
           <button
             onClick={save}
             disabled={saving}
-            className="w-full text-sm font-semibold px-4 py-2.5 rounded-xl disabled:opacity-60"
-            style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+            className="w-full text-[15px] font-bold px-4 py-2.5 rounded-xl disabled:opacity-60 primary-gradient"
           >
             {saving ? "Saving…" : "Save design"}
           </button>
         </div>
 
         <div className="lg:sticky lg:top-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] mb-3" style={{ color: "var(--foreground-muted)" }}>
+          <p className="text-[13px] font-bold uppercase tracking-[0.14em] mb-3" style={{ color: "var(--foreground-muted)" }}>
             Live preview
           </p>
           <CertificateDocument certificate={PREVIEW} template={draft} />
-          <p className="text-xs mt-3" style={{ color: "var(--foreground-muted)" }}>
+          <p className="text-[13px] mt-3" style={{ color: "var(--foreground-muted)" }}>
             Sample details. Real certificates use the learner, course and number on record.
           </p>
         </div>

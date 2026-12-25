@@ -49,10 +49,10 @@ export default async function InstructorLearnersPage() {
   });
 
   return (
-    <div className="p-5 sm:p-8 max-w-5xl">
+    <div className="p-5 sm:p-8 max-w-5xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--foreground)" }}>Learners</h1>
-        <p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>
+        <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>Learners</h1>
+        <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
           {rows.length} enrollment{rows.length !== 1 ? "s" : ""} across your courses
         </p>
       </div>
@@ -60,11 +60,11 @@ export default async function InstructorLearnersPage() {
       {rows.length > 0 ? (
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[640px]">
+          <table className="w-full text-[15px] min-w-[640px]">
             <thead>
               <tr className="border-b" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
                 {["Learner", "Course", "Progress", "Status", "Enrolled"].map((header) => (
-                  <th key={header} className="text-left px-5 py-3 font-medium" style={{ color: "var(--foreground-secondary)" }}>{header}</th>
+                  <th key={header} className="text-left px-5 py-3 font-semibold" style={{ color: "var(--foreground-secondary)" }}>{header}</th>
                 ))}
               </tr>
             </thead>
@@ -72,12 +72,12 @@ export default async function InstructorLearnersPage() {
               {rows.map((row, i) => (
                 <tr key={row.id} className="border-b" style={{ borderColor: "var(--border-light)", background: i % 2 === 0 ? "var(--card)" : "var(--background)" }}>
                   <td className="px-5 py-3">
-                    <div className="font-medium" style={{ color: "var(--foreground)" }}>{row.name}</div>
-                    <div className="text-xs" style={{ color: "var(--foreground-muted)" }}>{row.email}</div>
+                    <div className="font-semibold" style={{ color: "var(--foreground)" }}>{row.name}</div>
+                    <div className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>{row.email}</div>
                   </td>
                   <td className="px-5 py-3" style={{ color: "var(--foreground-secondary)" }}>{row.course}</td>
                   <td className="px-5 py-3 w-48">
-                    <div className="flex justify-between text-xs mb-1" style={{ color: "var(--foreground-muted)" }}>
+                    <div className="flex justify-between text-[13px] mb-1" style={{ color: "var(--foreground-muted)" }}>
                       <span>{row.completed}/{row.total}</span>
                       <span>{row.pct}%</span>
                     </div>
@@ -86,11 +86,11 @@ export default async function InstructorLearnersPage() {
                     </div>
                   </td>
                   <td className="px-5 py-3">
-                    <span className={row.status === "completed" ? "text-xs font-semibold px-2 py-1 rounded-full success-pill" : "text-xs font-semibold px-2 py-1 rounded-full warning-pill"}>
+                    <span className={row.status === "completed" ? "text-[13px] font-bold px-2 py-1 rounded-full success-pill" : "text-[13px] font-bold px-2 py-1 rounded-full warning-pill"}>
                       {row.status}
                     </span>
                   </td>
-                  <td className="px-5 py-3 text-xs" style={{ color: "var(--foreground-muted)" }}>
+                  <td className="px-5 py-3 text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                     {row.enrolledAt ? new Date(row.enrolledAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}
                   </td>
                 </tr>
@@ -101,9 +101,9 @@ export default async function InstructorLearnersPage() {
         </div>
       ) : (
         <div className="text-center py-16 rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
-          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--accent-purple-light)", color: "var(--accent-purple)" }}><Users size={22} weight="duotone" /></div>
-          <h3 className="font-semibold mb-2" style={{ color: "var(--foreground)" }}>No learners yet</h3>
-          <p className="text-sm max-w-md mx-auto" style={{ color: "var(--foreground-secondary)" }}>
+          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--accent-purple-light)", color: "var(--accent-purple)" }}><Users size={22} weight="fill" /></div>
+          <h3 className="font-bold mb-2" style={{ color: "var(--foreground)" }}>No learners yet</h3>
+          <p className="text-[15px] max-w-md mx-auto" style={{ color: "var(--foreground-secondary)" }}>
             Learners appear here once an admin approves an enrollment in one of your courses.
           </p>
         </div>

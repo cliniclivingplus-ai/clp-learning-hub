@@ -7,7 +7,6 @@ import {
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import LessonProgress from "@/components/motion/LessonProgress";
 import CourseCompleteDialog from "@/components/motion/CourseCompleteDialog";
 
 const QuizBlock = dynamic(() => import("@/components/QuizBlock"), { ssr: false });
@@ -51,6 +50,10 @@ interface LessonPlayerProps {
   existingSubmission: any | null;
   /** The course is already finished; this is a re-read, not a first pass. */
   isReviewing?: boolean;
+  title: string;
+  moduleName: string;
+  /** The lesson discussion, shown as the last tab. */
+  children?: React.ReactNode;
 }
 
 declare global {
@@ -62,6 +65,7 @@ export default function LessonPlayer({
   isCompleted, initialPositionSeconds = 0,
   prevLesson, nextLesson, courseSlug, totalLessons, currentIndex,
   quiz, assignment, existingSubmission, isReviewing = false,
+  title, moduleName, children,
 }: LessonPlayerProps) {
   const router = useRouter();
   const playerRef = useRef<any>(null);
@@ -78,6 +82,17 @@ export default function LessonPlayer({
   const [playbackRate, setPlaybackRate] = useState<number>(1);
   const [resumedAt, setResumedAt] = useState<number | null>(null);
   const [autoNextSeconds, setAutoNextSeconds] = useState<number | null>(null);
+
+  const tabs = [
+    ...(notes ? [{ id: "notes", label: "Notes" }] : []),
+    ...(resources.length > 0 ? [{ id: "resources", label: "Resources" }] : []),
+    ...(quiz && quiz.questions.length > 0 ? [{ id: "quiz", label: "Quiz" }] : []),
+    ...(assignment ? [{ id: "assignment", label: "Assignment" }] : []),
+    { id: "discussion", label: "Discussion" },
+  ];
+  const [chosenTab, setChosenTab] = useState<string | null>(null);
+  // Lessons differ in what they offer, so a tab picked on the last one may not exist here.
+  const activeTab = tabs.some((t) => t.id === chosenTab) ? chosenTab : tabs[0].id;
 
   const storageKey = `clp-pos:${lessonId}`;
   const hasNativeMedia = Boolean(!bunnyEmbedUrl && (driveFileId || (!youtubeVideoId && audioFileId)));
@@ -98,6 +113,8 @@ export default function LessonPlayer({
     resumedRef.current = false;
     lastSavedSecRef.current = 0;
   }, [lessonId, isCompleted]);
+
+  useEffect(() => { setChosenTab(null); }, [lessonId]);
 
   // Apply playbackRate to native <video>/<audio> or YouTube player
   useEffect(() => {
@@ -320,7 +337,7 @@ export default function LessonPlayer({
     <div>
       {isReviewing && (
         <div
-          className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl mb-4 text-sm"
+          className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl mb-4 text-[15px]"
           style={{ background: "var(--success-light)", color: "var(--success)" }}
         >
           <CheckCircle size={16} weight="fill" className="flex-shrink-0" />
@@ -330,14 +347,14 @@ export default function LessonPlayer({
 
       {resumedAt !== null && (
         <div
-          className="flex items-center justify-between gap-3 px-4 py-2 rounded-xl mb-3 text-xs"
+          className="flex items-center justify-between gap-3 px-4 py-2 rounded-xl mb-3 text-[13px]"
           style={{ background: "var(--card-secondary)", border: "1px solid var(--border)", color: "var(--foreground-secondary)" }}
         >
           <span>Resumed where you left off at <strong className="font-mono" style={{ color: "var(--foreground)" }}>{formatTime(resumedAt)}</strong></span>
           <button
             type="button"
             onClick={handleStartOver}
-            className="inline-flex items-center gap-1 font-semibold hover:underline"
+            className="inline-flex items-center gap-1 font-bold hover:underline"
             style={{ color: "var(--primary)" }}
           >
             <ArrowCounterClockwise size={12} weight="bold" /> Start over
@@ -347,7 +364,7 @@ export default function LessonPlayer({
 
       {bunnyEmbedUrl ? (
         // Signed Bunny Stream adaptive HLS player (built-in speed, quality, captions, resume)
-        <div className="rounded-2xl overflow-hidden mb-5" style={{ aspectRatio: "16/9", background: "#000" }}>
+        <div className="rounded-[24px] overflow-hidden mb-5" style={{ aspectRatio: "16/9", background: "#000" }}>
           <iframe
             key={lessonId}
             src={bunnyEmbedUrl}
@@ -361,7 +378,7 @@ export default function LessonPlayer({
         // Served from our own route, which checks the enrollment on every
         // request. controlsList hides the browser's download button - a
         // courtesy, not a control; the route is the actual gate.
-        <div className="rounded-2xl overflow-hidden mb-3" style={{ aspectRatio: "16/9", background: "#000" }}>
+        <div className="rounded-[24px] overflow-hidden mb-3" style={{ aspectRatio: "16/9", background: "#000" }}>
           <video
             key={lessonId}
             ref={(el) => { mediaRef.current = el; }}
@@ -377,7 +394,7 @@ export default function LessonPlayer({
           />
         </div>
       ) : youtubeVideoId ? (
-        <div className="rounded-2xl overflow-hidden mb-3" style={{ aspectRatio: "16/9", background: "#000" }}>
+        <div className="rounded-[24px] overflow-hidden mb-3" style={{ aspectRatio: "16/9", background: "#000" }}>
           <div ref={containerRef} className="w-full h-full" />
         </div>
       ) : audioFileId ? (
@@ -385,7 +402,7 @@ export default function LessonPlayer({
         // Drive proxy, just an <audio> element instead of <video>.
         <div className="rounded-2xl mb-3 p-6 flex flex-col items-center justify-center gap-3"
           style={{ background: "var(--card-secondary)", border: "1px solid var(--border)" }}>
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--foreground-muted)" }}>Audio Lesson</p>
+          <p className="text-[13px] font-bold uppercase tracking-wide" style={{ color: "var(--foreground-muted)" }}>Audio Lesson</p>
           <audio
             key={lessonId}
             ref={(el) => { mediaRef.current = el; }}
@@ -402,21 +419,21 @@ export default function LessonPlayer({
         </div>
       ) : (
         <div className="rounded-2xl mb-6 flex items-center justify-center" style={{ aspectRatio: "16/9", background: "var(--card-secondary)", border: "1px solid var(--border)" }}>
-          <p className="text-sm" style={{ color: "var(--foreground-muted)" }}>No video for this lesson</p>
+          <p className="text-[15px]" style={{ color: "var(--foreground-muted)" }}>No video for this lesson</p>
         </div>
       )}
 
       {/* Playback speed & quick-skip control bar */}
       {hasAnyMedia && (
         <div
-          className="flex items-center justify-between gap-3 flex-wrap px-3.5 py-2.5 rounded-xl mb-5 text-xs"
+          className="flex items-center justify-between gap-3 flex-wrap px-3.5 py-2.5 rounded-xl mb-5 text-[13px]"
           style={{ background: "var(--card)", border: "1px solid var(--border)" }}
         >
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => handleSkip(-10)}
-              className="px-2.5 py-1 rounded-lg border inline-flex items-center gap-1 font-medium"
+              className="px-2.5 py-1 rounded-lg border inline-flex items-center gap-1 font-semibold"
               style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
               title="Rewind 10 seconds (Left Arrow)"
             >
@@ -425,7 +442,7 @@ export default function LessonPlayer({
             <button
               type="button"
               onClick={() => handleSkip(10)}
-              className="px-2.5 py-1 rounded-lg border inline-flex items-center gap-1 font-medium"
+              className="px-2.5 py-1 rounded-lg border inline-flex items-center gap-1 font-semibold"
               style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
               title="Forward 10 seconds (Right Arrow)"
             >
@@ -442,10 +459,10 @@ export default function LessonPlayer({
                   key={s}
                   type="button"
                   onClick={() => handleSpeedChange(s)}
-                  className="px-2 py-1 rounded-lg font-mono text-[11px] font-semibold transition-colors"
+                  className="px-2 py-1 rounded-lg font-mono text-[13px] font-bold transition-colors"
                   style={{
                     background: active ? "var(--primary)" : "var(--card-secondary)",
-                    color: active ? "#fff" : "var(--foreground-secondary)",
+                    color: active ? "var(--on-primary)" : "var(--foreground-secondary)",
                   }}
                 >
                   {s}x
@@ -459,7 +476,7 @@ export default function LessonPlayer({
       {/* Auto-next lesson countdown banner */}
       {autoNextSeconds !== null && nextLesson && (
         <div
-          className="flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-xl mb-5 text-sm"
+          className="flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-xl mb-5 text-[15px]"
           style={{ background: "var(--primary-light)", color: "var(--primary)", border: "1px solid var(--primary)" }}
         >
           <span>
@@ -468,7 +485,7 @@ export default function LessonPlayer({
           <div className="flex items-center gap-2">
             <Link
               href={`/learn/${courseSlug}/${nextLesson.slug}`}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white primary-gradient"
+              className="px-3.5 py-1.5 rounded-lg text-[13px] font-bold text-white primary-gradient"
             >
               Play now
             </Link>
@@ -485,82 +502,105 @@ export default function LessonPlayer({
         </div>
       )}
 
-      <LessonProgress currentIndex={currentIndex} totalLessons={totalLessons} completed={completed} />
-
-      <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
-        <div className="flex items-center gap-3">
-          {prevLesson && (
-            <Link href={`/learn/${courseSlug}/${prevLesson.slug}`} className="px-4 py-2 rounded-xl text-sm font-semibold border"
-              style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}><span className="inline-flex items-center gap-1.5"><ArrowLeft size={14} weight="bold" /> Previous</span></Link>
-          )}
-          {nextLesson && (
-            <Link href={`/learn/${courseSlug}/${nextLesson.slug}`} className="px-4 py-2 rounded-xl text-sm font-semibold border"
-              style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}><span className="inline-flex items-center gap-1.5">Next <ArrowRight size={14} weight="bold" /></span></Link>
-          )}
+      <div className="flex items-start justify-between gap-x-8 gap-y-4 flex-wrap mb-5">
+        <div className="min-w-0 flex-1 basis-72">
+          <p className="text-[15px] font-extrabold mb-1" style={{ color: "var(--world-text, var(--primary))" }}>{moduleName}, lesson {currentIndex + 1} of {totalLessons}</p>
+          <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>{title}</h1>
         </div>
-        <div className="flex items-center gap-3">
-          {!completed && (
+        <div className="flex items-center gap-2 flex-wrap">
+          {prevLesson && (
+            <Link href={`/learn/${courseSlug}/${prevLesson.slug}`} title={prevLesson.title}
+              className="px-4 py-2.5 rounded-xl text-[15px] font-extrabold border-2 inline-flex items-center gap-1.5"
+              style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
+              <ArrowLeft size={14} weight="bold" /> Previous
+            </Link>
+          )}
+          {!completed && nextLesson && (
+            <Link href={`/learn/${courseSlug}/${nextLesson.slug}`} title={nextLesson.title}
+              className="px-4 py-2.5 rounded-xl text-[15px] font-extrabold border-2 inline-flex items-center gap-1.5"
+              style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
+              Next <ArrowRight size={14} weight="bold" />
+            </Link>
+          )}
+          {completed ? (
+            <>
+              <span className="pop-in inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[15px] font-extrabold" style={{ background: "var(--highlight)", color: "var(--on-highlight)" }}>
+                <CheckCircle size={22} weight="fill" /> Completed
+              </span>
+              <Link href={nextLesson ? `/learn/${courseSlug}/${nextLesson.slug}` : `/learn/${courseSlug}`}
+                className="px-6 py-2.5 rounded-xl text-[15px] primary-gradient inline-flex items-center gap-1.5">
+                {nextLesson ? "Next lesson" : "Back to course"} <ArrowRight size={14} weight="bold" />
+              </Link>
+            </>
+          ) : (
             <button onClick={handleMarkComplete} disabled={marking}
-              className="px-5 py-2 rounded-xl text-white text-sm font-semibold primary-gradient disabled:opacity-60">
-              {marking ? "Saving..." : "Mark as Complete"}
+              className="px-6 py-2.5 rounded-xl text-[15px] primary-gradient disabled:opacity-60">
+              {marking ? "Saving..." : "Mark as complete"}
             </button>
-          )}
-          {completed && (
-            <div className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold" style={{ background: "var(--success-light)", color: "var(--success)" }}>
-              <CheckCircle size={16} weight="fill" /><span>Completed</span>
-            </div>
-          )}
-          {completed && nextLesson && (
-            <Link href={`/learn/${courseSlug}/${nextLesson.slug}`} className="px-5 py-2 rounded-xl text-white text-sm font-semibold primary-gradient">
-              <span className="inline-flex items-center gap-1.5">Next lesson <ArrowRight size={14} weight="bold" /></span>
-            </Link>
-          )}
-          {completed && !nextLesson && (
-            <Link href={`/learn/${courseSlug}`} className="px-5 py-2 rounded-xl text-white text-sm font-semibold primary-gradient">
-              <span className="inline-flex items-center gap-1.5">Finish course <ArrowRight size={14} weight="bold" /></span>
-            </Link>
           )}
         </div>
       </div>
 
+      <div role="tablist" aria-label="Lesson content" className="flex gap-1 mb-6 p-1.5 rounded-full border-2 w-fit max-w-full overflow-x-auto" style={{ borderColor: "var(--border)" }}>
+        {tabs.map((t) => (
+          <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`}
+            aria-selected={activeTab === t.id} data-active={activeTab === t.id}
+            onClick={() => setChosenTab(t.id)}
+            className="tab-link text-base whitespace-nowrap">
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Panels are hidden, not unmounted, so half-finished quiz answers and
+          drafted comments survive a look at another tab. */}
       {notes && (
-        <div className="card p-6 mb-4">
-          <h2 className="font-semibold mb-4" style={{ color: "var(--foreground)" }}>Lesson Notes</h2>
-          <div className="prose-content text-sm leading-relaxed" style={{ color: "var(--foreground-secondary)" }}
+        <div role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" hidden={activeTab !== "notes"}>
+          <div className="prose-content text-[17px] leading-relaxed max-w-[70ch]" style={{ color: "var(--foreground-secondary)" }}
             dangerouslySetInnerHTML={{ __html: notes }} />
         </div>
       )}
 
       {resources.length > 0 && (
-        <div className="card p-4 mb-4 space-y-2">
-          {resources.map((r) => (
-            <a key={r.id} href={r.url} target="_blank" rel="noopener"
-              className="flex items-center gap-3"
-              style={{ color: "var(--primary)" }}>
-              <FilePdf size={20} weight="duotone" className="flex-shrink-0" />
-              <span className="text-sm font-semibold">{r.name}</span>
-            </a>
-          ))}
+        <div role="tabpanel" id="panel-resources" aria-labelledby="tab-resources" hidden={activeTab !== "resources"}>
+          <div className="card-flat overflow-hidden">
+            {resources.map((r, i) => (
+              <a key={r.id} href={r.url} target="_blank" rel="noopener"
+                className={`flex items-center gap-3 px-5 py-4 hover:bg-card-secondary ${i > 0 ? "border-t" : ""}`}
+                style={{ borderColor: "var(--border)" }}>
+                <FilePdf size={22} weight="fill" className="flex-shrink-0" style={{ color: "var(--primary)" }} />
+                <span className="font-semibold">{r.name}</span>
+              </a>
+            ))}
+          </div>
         </div>
       )}
 
       {quiz && quiz.questions.length > 0 && (
-        <QuizBlock quizId={quiz.id} title={quiz.title} questions={quiz.questions} patientId={patientId} />
+        <div role="tabpanel" id="panel-quiz" aria-labelledby="tab-quiz" hidden={activeTab !== "quiz"}>
+          <QuizBlock quizId={quiz.id} title={quiz.title} questions={quiz.questions} patientId={patientId} />
+        </div>
       )}
 
       {assignment && (
-        <AssignmentBlock
-          assignmentId={assignment.id}
-          enrollmentId={enrollmentId}
-          title={assignment.title}
-          prompt={assignment.prompt}
-          existingSubmission={existingSubmission}
-        />
+        <div role="tabpanel" id="panel-assignment" aria-labelledby="tab-assignment" hidden={activeTab !== "assignment"}>
+          <AssignmentBlock
+            assignmentId={assignment.id}
+            enrollmentId={enrollmentId}
+            title={assignment.title}
+            prompt={assignment.prompt}
+            existingSubmission={existingSubmission}
+          />
+        </div>
       )}
 
+      <div role="tabpanel" id="panel-discussion" aria-labelledby="tab-discussion" hidden={activeTab !== "discussion"}>
+        {children}
+      </div>
+
       <style>{`
-        .prose-content h2 { font-size: 17px; font-weight: 700; margin: 16px 0 8px; color: var(--foreground); }
-        .prose-content h3 { font-size: 15px; font-weight: 600; margin: 14px 0 6px; color: var(--foreground); }
+        .prose-content h2 { font-size: 22px; font-weight: 700; margin: 16px 0 8px; color: var(--foreground); }
+        .prose-content h3 { font-size: 18px; font-weight: 600; margin: 14px 0 6px; color: var(--foreground); }
         .prose-content p { margin: 6px 0; }
         .prose-content ul { padding-left: 20px; list-style-type: disc; margin: 8px 0; }
         .prose-content ol { padding-left: 20px; list-style-type: decimal; margin: 8px 0; }

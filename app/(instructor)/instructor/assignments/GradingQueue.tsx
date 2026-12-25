@@ -73,7 +73,7 @@ export default function GradingQueue({
             <button
               key={tab.value}
               onClick={() => switchTab(tab.value)}
-              className="text-xs font-semibold px-3 py-1.5 rounded-full border"
+              className="text-[13px] font-bold px-3 py-1.5 rounded-full border"
               style={
                 active
                   ? { background: "var(--primary)", borderColor: "var(--primary)", color: "var(--on-primary)" }
@@ -87,7 +87,7 @@ export default function GradingQueue({
       </div>
 
       {error && (
-        <p className="text-xs mb-4" style={{ color: "var(--danger)" }}>{error}</p>
+        <p className="text-[13px] mb-4" style={{ color: "var(--danger)" }}>{error}</p>
       )}
 
       {submissions.length > 0 ? (
@@ -96,10 +96,10 @@ export default function GradingQueue({
             <div key={submission.id} className="card p-5">
               <div className="flex items-start justify-between gap-4 flex-wrap mb-3">
                 <div className="min-w-0">
-                  <h3 className="font-semibold" style={{ color: "var(--foreground)" }}>
+                  <h3 className="font-bold" style={{ color: "var(--foreground)" }}>
                     {submission.assignments?.title || "Assignment"}
                   </h3>
-                  <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>
+                  <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                     {submission.patients?.name || "Learner"} · {submission.patients?.email} ·{" "}
                     {submission.submitted_at
                       ? new Date(submission.submitted_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
@@ -109,12 +109,12 @@ export default function GradingQueue({
               </div>
 
               {submission.assignments?.prompt && (
-                <p className="text-xs mb-3 p-3 rounded-xl" style={{ background: "var(--card-secondary)", color: "var(--foreground-secondary)" }}>
+                <p className="text-[13px] mb-3 p-3 rounded-xl" style={{ background: "var(--card-secondary)", color: "var(--foreground-secondary)" }}>
                   {submission.assignments.prompt}
                 </p>
               )}
 
-              <p className="text-sm whitespace-pre-wrap mb-4" style={{ color: "var(--foreground)" }}>
+              <p className="text-[15px] whitespace-pre-wrap mb-4" style={{ color: "var(--foreground)" }}>
                 {submission.response}
               </p>
 
@@ -125,8 +125,8 @@ export default function GradingQueue({
               )}
 
               {submission.feedback && (
-                <p className="text-xs mb-4 p-3 rounded-xl" style={{ background: "var(--beige-light)", color: "var(--foreground-secondary)" }}>
-                  <span className="font-semibold">Previous feedback:</span> {submission.feedback}
+                <p className="text-[13px] mb-4 p-3 rounded-xl" style={{ background: "var(--beige-light)", color: "var(--foreground-secondary)" }}>
+                  <span className="font-bold">Previous feedback:</span> {submission.feedback}
                 </p>
               )}
 
@@ -138,29 +138,28 @@ export default function GradingQueue({
                       onChange={(e) => setFeedback(e.target.value)}
                       placeholder="Feedback for the learner (optional for approval, recommended for revisions)"
                       rows={3}
-                      className="w-full px-4 py-2.5 rounded-xl border text-sm"
+                      className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
                       style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
                     />
                     <div className="flex gap-2 flex-wrap">
                       <button
                         onClick={() => review(submission.id, "approved")}
                         disabled={acting === submission.id}
-                        className="text-sm font-semibold px-4 py-2 rounded-xl  disabled:opacity-60"
-                        style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+                        className="text-[15px] font-bold px-4 py-2 rounded-xl disabled:opacity-60 primary-gradient"
                       >
                         {acting === submission.id ? "Saving…" : "Approve"}
                       </button>
                       <button
                         onClick={() => review(submission.id, "needs_revision")}
                         disabled={acting === submission.id}
-                        className="text-sm font-semibold px-4 py-2 rounded-xl text-white disabled:opacity-60"
+                        className="text-[15px] font-bold px-4 py-2 rounded-xl text-white disabled:opacity-60"
                         style={{ background: "var(--warning)" }}
                       >
                         Request revision
                       </button>
                       <button
                         onClick={() => { setReviewing(null); setFeedback(""); }}
-                        className="text-sm font-semibold px-4 py-2 rounded-xl border"
+                        className="text-[15px] font-bold px-4 py-2 rounded-xl border"
                         style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
                       >
                         Cancel
@@ -170,8 +169,7 @@ export default function GradingQueue({
                 ) : (
                   <button
                     onClick={() => { setReviewing(submission.id); setFeedback(""); }}
-                    className="text-sm font-semibold px-4 py-2 rounded-xl "
-                    style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+                    className="text-[15px] font-bold px-4 py-2 rounded-xl primary-gradient"
                   >
                     Review
                   </button>
@@ -182,9 +180,9 @@ export default function GradingQueue({
         </div>
       ) : (
         <div className="text-center py-16 rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
-          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--warning-light)", color: "var(--warning)" }}><PencilLine size={22} weight="duotone" /></div>
-          <h3 className="font-semibold mb-2" style={{ color: "var(--foreground)" }}>Nothing here</h3>
-          <p className="text-sm max-w-md mx-auto" style={{ color: "var(--foreground-secondary)" }}>
+          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--warning-light)", color: "var(--warning)" }}><PencilLine size={22} weight="fill" /></div>
+          <h3 className="font-bold mb-2" style={{ color: "var(--foreground)" }}>Nothing here</h3>
+          <p className="text-[15px] max-w-md mx-auto" style={{ color: "var(--foreground-secondary)" }}>
             No submissions with this status in your courses.
           </p>
         </div>

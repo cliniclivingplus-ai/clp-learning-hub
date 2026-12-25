@@ -47,19 +47,19 @@ export default async function InstructorDashboardPage() {
   const publishedCount = courses.filter((course) => course.published).length;
 
   const stats = [
-    { label: "My Courses", value: courses.length, icon: <BookOpen size={18} weight="duotone" />, accent: "blue" as const },
-    { label: "Published", value: publishedCount, icon: <Globe size={18} weight="duotone" />, accent: "teal" as const },
-    { label: "Active Learners", value: activeLearners, icon: <Users size={18} weight="duotone" />, accent: "purple" as const },
-    { label: "Awaiting Grading", value: pendingGrading, icon: <PencilLine size={18} weight="duotone" />, accent: "warning" as const, highlight: pendingGrading > 0 },
+    { label: "My courses", value: courses.length, icon: <BookOpen size={26} weight="fill" />, accent: "purple" as const },
+    { label: "Published", value: publishedCount, icon: <Globe size={26} weight="fill" />, accent: "teal" as const },
+    { label: "Active learners", value: activeLearners, icon: <Users size={26} weight="fill" />, accent: "blue" as const },
+    { label: "Awaiting grading", value: pendingGrading, icon: <PencilLine size={26} weight="fill" />, accent: "warning" as const, highlight: pendingGrading > 0 },
   ];
 
   return (
-    <div className="p-5 sm:p-8 max-w-5xl">
+    <div className="p-5 sm:p-8 max-w-5xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--foreground)" }}>
+        <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>
           Welcome{actor.name ? `, ${actor.name.split(" ")[0]}` : ""}
         </h1>
-        <p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>
+        <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
           {completions} learner{completions !== 1 ? "s have" : " has"} completed your courses
         </p>
       </div>
@@ -73,19 +73,19 @@ export default async function InstructorDashboardPage() {
       {courses.length > 0 ? (
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold" style={{ color: "var(--foreground)" }}>Your Courses</h2>
-            <Link href="/instructor/courses" className="text-sm font-semibold" style={{ color: "var(--primary)" }}><span className="inline-flex items-center gap-1.5">View all <CaretRight size={13} weight="bold" /></span></Link>
+            <h2 className="text-xl font-bold" style={{ color: "var(--foreground)" }}>Your courses</h2>
+            <Link href="/instructor/courses" className="text-[15px] font-bold" style={{ color: "var(--primary)" }}><span className="inline-flex items-center gap-1.5">View all <CaretRight size={13} weight="bold" /></span></Link>
           </div>
           <div className="space-y-3">
             {courses.slice(0, 5).map((course) => (
               <Link key={course.id} href={`/instructor/courses/${course.id}`} className="card card-hover p-5 flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <h3 className="font-semibold" style={{ color: "var(--foreground)" }}>{course.title}</h3>
-                  <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>
+                  <h3 className="font-bold" style={{ color: "var(--foreground)" }}>{course.title}</h3>
+                  <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                     {(course.modules?.length ?? 0)} module{(course.modules?.length ?? 0) !== 1 ? "s" : ""} · {countLessons(course)} lesson{countLessons(course) !== 1 ? "s" : ""}
                   </p>
                 </div>
-                <span className={`text-xs font-semibold px-2 py-1 rounded-full ${course.published ? "success-pill" : "warning-pill"}`}>
+                <span className={`text-[13px] font-bold px-2 py-1 rounded-full ${course.published ? "success-pill" : "warning-pill"}`}>
                   {course.published ? "Published" : "Draft"}
                 </span>
               </Link>
@@ -94,12 +94,12 @@ export default async function InstructorDashboardPage() {
         </div>
       ) : (
         <div className="text-center py-16 rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
-          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--accent-blue-light)", color: "var(--accent-blue)" }}><BookOpen size={22} weight="duotone" /></div>
-          <h3 className="font-semibold mb-2" style={{ color: "var(--foreground)" }}>No courses yet</h3>
-          <p className="text-sm max-w-md mx-auto" style={{ color: "var(--foreground-secondary)" }}>
+          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--accent-blue-light)", color: "var(--accent-blue)" }}><BookOpen size={22} weight="fill" /></div>
+          <h3 className="font-bold mb-2" style={{ color: "var(--foreground)" }}>No courses yet</h3>
+          <p className="text-[15px] max-w-md mx-auto" style={{ color: "var(--foreground-secondary)" }}>
             Create your first course and it appears here, along with its learners and grading queue.
           </p>
-          <Link href="/instructor/courses/new" className="inline-block mt-6 px-5 py-2.5 rounded-xl text-sm font-semibold primary-gradient">
+          <Link href="/instructor/courses/new" className="inline-block mt-6 px-5 py-2.5 rounded-xl text-[15px] font-bold primary-gradient">
             Create a course
           </Link>
         </div>

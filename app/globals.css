@@ -1,43 +1,62 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Light theme - white/neutral base with a multi-colour accent system.
+   CLP Learning Hub v3: bright and playful.
+   Violet leads, yellow is the loud button, and every course topic owns a hue.
    Never hardcode hex in components; always reference these variables.
+
+   Each hue has four strengths:
+     --pop-x           vivid fill for artwork and shapes, never behind text
+     --deep-x          banner background, safe under white text
+     --accent-x        text and icons on the page (changes with the theme)
+     --accent-x-light  soft tint behind them
+
+   Note: --radius-lg and --radius-xl also drive Tailwind's rounded-lg and
+   rounded-xl, so changing them here changes every button and input.
    --------------------------------------------------------------------------- */
 :root {
-  --background: #f8fafc; --card: #ffffff; --card-secondary: #f1f5f9;
+  --background: #ffffff; --workspace: #f6f4fc; --card: #ffffff; --card-secondary: #f6f4fc;
 
-  --primary: #2e7d32; --primary-hover: #256a29; --primary-light: #dcefd7; --on-primary: #ffffff;
-  --secondary: #a8d5a2; --secondary-light: #eef8eb;
+  --primary: #6633ee; --primary-hover: #5827d8; --primary-light: #ede7ff; --on-primary: #ffffff; --primary-edge: #4517b8;
+  --secondary: #c9b8ff; --secondary-light: #f6f2ff;
+
+  /* Dark brand surface. Stays dark in both themes. */
+  --ink: #4a1fc4; --ink-raised: #5c33d6; --ink-border: #8a6bea;
+  --on-ink: #ffffff; --on-ink-muted: #e2d9ff;
+  --highlight: #ffd233; --on-highlight: #2b1a00; --highlight-edge: #d99a00;
 
   /* Neutral aliases. `beige` names are kept so existing markup keeps working. */
-  --beige: #e2e8f0; --beige-light: #f1f5f9;
+  --beige: #e6e1f3; --beige-light: #f3f0fa;
 
-  --foreground: #0f172a; --foreground-secondary: #475569; --foreground-muted: #64748b;
+  --foreground: #1f1733; --foreground-secondary: #4d4563; --foreground-muted: #6c6483;
 
-  --success: #16a34a; --success-light: #dcfce7;
-  --warning: #d97706; --warning-light: #fef3c7;
-  --danger:  #dc2626; --danger-light:  #fee2e2;
-  --info:    #0284c7; --info-light:    #e0f2fe;
+  --success: #0b7d3e; --success-light: #dcfce7;
+  --warning: #b04700; --warning-light: #fef3c7;
+  --danger:  #d11f3a; --danger-light:  #fee2e2;
+  --info:    #0369a1; --info-light:    #e0f2fe;
+
+  /* Same in both themes. */
+  --pop-blue: #38a0ff;  --pop-purple: #9a5cff; --pop-teal: #12c4b2;
+  --pop-rose: #ff5c8a;  --pop-amber: #ffa51f;  --pop-indigo: #6478ff;
+  --deep-blue: #0b5fd0; --deep-purple: #6b2ee0; --deep-teal: #00756d;
+  --deep-rose: #cf1f58; --deep-amber: #b84a00;  --deep-indigo: #3b45d6;
 
   /* Accent hues for categories, roles and badges. */
-  --accent-blue: #2563eb;   --accent-blue-light: #dbeafe;
-  --accent-purple: #7c3aed; --accent-purple-light: #ede9fe;
-  --accent-teal: #0d9488;   --accent-teal-light: #ccfbf1;
-  --accent-rose: #e11d48;   --accent-rose-light: #ffe4e6;
-  --accent-amber: #d97706;  --accent-amber-light: #fef3c7;
-  --accent-indigo: #4f46e5; --accent-indigo-light: #e0e7ff;
+  --accent-blue: #0b5fd0;   --accent-blue-light: #dcedff;
+  --accent-purple: #6b2ee0; --accent-purple-light: #ede4ff;
+  --accent-teal: #00756d;   --accent-teal-light: #d2f7f2;
+  --accent-rose: #cf1f58;   --accent-rose-light: #ffe1ea;
+  --accent-amber: #b04700;  --accent-amber-light: #ffecd0;
+  --accent-indigo: #3b45d6; --accent-indigo-light: #e3e6ff;
 
-  --border: #e2e8f0; --border-light: #f1f5f9;
-  --scrollbar: #cbd5e1; --scrollbar-hover: #94a3b8;
+  --border: #e6e1f3; --border-light: #efebf8;
+  --scrollbar: #d3cbe8; --scrollbar-hover: #a79cc6;
 
-  /* Tinted to the slate background rather than neutral black, and wide-spreading
-     so elevation reads as depth instead of a hard drop. */
-  --shadow-sm: 0 1px 2px rgba(15,23,42,0.04), 0 1px 1px rgba(15,23,42,0.02);
-  --shadow-md: 0 8px 24px -8px rgba(15,23,42,0.10), 0 2px 6px -2px rgba(15,23,42,0.05);
-  --shadow-lg: 0 20px 40px -15px rgba(15,23,42,0.12), 0 4px 12px -4px rgba(15,23,42,0.06);
+  --shadow-sm: 0 1px 2px rgba(50,20,120,0.05);
+  --shadow-md: 0 8px 24px -10px rgba(50,20,120,0.16);
+  --shadow-lg: 0 24px 48px -20px rgba(50,20,120,0.26);
   --ring: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
-  --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 28px;
+  --radius-sm: 8px; --radius-md: 10px; --radius-lg: 12px; --radius-xl: 14px; --radius-card: 22px;
 
   /* Motion. One easing curve for the whole app so nothing feels foreign. */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -45,29 +64,31 @@
 }
 
 .dark {
-  --background: #0f172a; --card: #1e293b; --card-secondary: #263449;
+  --background: #131119; --workspace: #131119; --card: #1e1b28; --card-secondary: #292536;
 
-  --primary: #4ade80; --primary-hover: #86efac; --primary-light: #14532d; --on-primary: #052e16;
-  --secondary: #86efac; --secondary-light: #14532d;
+  --primary: #b69cff; --primary-hover: #c9b6ff; --primary-light: #3a2a6b; --on-primary: #1c0a52; --primary-edge: #7f5fe0;
+  --secondary: #b69cff; --secondary-light: #3a2a6b;
 
-  --beige: #334155; --beige-light: #263449;
+  --ink: #4a1fc4; --ink-raised: #5c33d6; --ink-border: #8a6bea;
 
-  --foreground: #f1f5f9; --foreground-secondary: #cbd5e1; --foreground-muted: #94a3b8;
+  --beige: #383348; --beige-light: #292536;
+
+  --foreground: #f6f4fb; --foreground-secondary: #cbc5da; --foreground-muted: #a198b8;
 
   --success: #4ade80; --success-light: #14532d;
   --warning: #fbbf24; --warning-light: #451a03;
   --danger:  #f87171; --danger-light:  #450a0a;
   --info:    #38bdf8; --info-light:    #082f49;
 
-  --accent-blue: #60a5fa;   --accent-blue-light: #1e3a8a;
-  --accent-purple: #a78bfa; --accent-purple-light: #2e1065;
+  --accent-blue: #7db0ff;   --accent-blue-light: #143a6b;
+  --accent-purple: #b49bfb; --accent-purple-light: #3b2370;
   --accent-teal: #2dd4bf;   --accent-teal-light: #134e4a;
-  --accent-rose: #fb7185;   --accent-rose-light: #4c0519;
-  --accent-amber: #fbbf24;  --accent-amber-light: #451a03;
-  --accent-indigo: #818cf8; --accent-indigo-light: #1e1b4b;
+  --accent-rose: #fb7185;   --accent-rose-light: #5a1730;
+  --accent-amber: #fbbf24;  --accent-amber-light: #573209;
+  --accent-indigo: #98a2fb; --accent-indigo-light: #29306e;
 
-  --border: #334155; --border-light: #475569;
-  --scrollbar: #475569; --scrollbar-hover: #64748b;
+  --border: #383348; --border-light: #2d293b;
+  --scrollbar: #4b445f; --scrollbar-hover: #6b6285;
 
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.30);
   --shadow-md: 0 8px 24px -8px rgba(0,0,0,0.45);
@@ -77,35 +98,37 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
-  --background: #0f172a; --card: #1e293b; --card-secondary: #263449;
+  --background: #131119; --workspace: #131119; --card: #1e1b28; --card-secondary: #292536;
 
-  --primary: #4ade80; --primary-hover: #86efac; --primary-light: #14532d; --on-primary: #052e16;
-  --secondary: #86efac; --secondary-light: #14532d;
+  --primary: #b69cff; --primary-hover: #c9b6ff; --primary-light: #3a2a6b; --on-primary: #1c0a52; --primary-edge: #7f5fe0;
+  --secondary: #b69cff; --secondary-light: #3a2a6b;
 
-  --beige: #334155; --beige-light: #263449;
+  --ink: #4a1fc4; --ink-raised: #5c33d6; --ink-border: #8a6bea;
 
-  --foreground: #f1f5f9; --foreground-secondary: #cbd5e1; --foreground-muted: #94a3b8;
+  --beige: #383348; --beige-light: #292536;
+
+  --foreground: #f6f4fb; --foreground-secondary: #cbc5da; --foreground-muted: #a198b8;
 
   --success: #4ade80; --success-light: #14532d;
   --warning: #fbbf24; --warning-light: #451a03;
   --danger:  #f87171; --danger-light:  #450a0a;
   --info:    #38bdf8; --info-light:    #082f49;
 
-  --accent-blue: #60a5fa;   --accent-blue-light: #1e3a8a;
-  --accent-purple: #a78bfa; --accent-purple-light: #2e1065;
+  --accent-blue: #7db0ff;   --accent-blue-light: #143a6b;
+  --accent-purple: #b49bfb; --accent-purple-light: #3b2370;
   --accent-teal: #2dd4bf;   --accent-teal-light: #134e4a;
-  --accent-rose: #fb7185;   --accent-rose-light: #4c0519;
-  --accent-amber: #fbbf24;  --accent-amber-light: #451a03;
-  --accent-indigo: #818cf8; --accent-indigo-light: #1e1b4b;
+  --accent-rose: #fb7185;   --accent-rose-light: #5a1730;
+  --accent-amber: #fbbf24;  --accent-amber-light: #573209;
+  --accent-indigo: #98a2fb; --accent-indigo-light: #29306e;
 
-  --border: #334155; --border-light: #475569;
-  --scrollbar: #475569; --scrollbar-hover: #64748b;
+  --border: #383348; --border-light: #2d293b;
+  --scrollbar: #4b445f; --scrollbar-hover: #6b6285;
 
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.30);
   --shadow-md: 0 8px 24px -8px rgba(0,0,0,0.45);
   --shadow-lg: 0 20px 40px -15px rgba(0,0,0,0.55);
   --ring: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
-}
+  }
 }
 
 @theme inline {
@@ -117,32 +140,42 @@
   --color-success: var(--success); --color-warning: var(--warning); --color-danger: var(--danger); --color-info: var(--info);
   --color-border: var(--border); --color-border-light: var(--border-light);
   --color-on-primary: var(--on-primary);
+  --font-display: var(--font-nunito), ui-rounded, system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   background: var(--background); color: var(--foreground); min-height: 100dvh;
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-nunito), ui-rounded, system-ui, sans-serif; font-weight: 500;
   text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
-  font-feature-settings: "cv11", "ss01"; letter-spacing: -0.011em;
 }
-.font-mono, .tabular { font-family: var(--font-geist-mono), ui-monospace, monospace; font-feature-settings: "tnum"; }
+h1, h2, .display { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.02em; text-wrap: balance; }
+.font-mono, .tabular { font-family: inherit; font-variant-numeric: tabular-nums; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
 ::selection { background: color-mix(in srgb, var(--primary) 20%, transparent); color: var(--foreground); }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
-.card-flat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.card { background: var(--card); border: 2px solid var(--border); border-radius: var(--radius-card); }
+.card-flat { background: var(--card); border: 2px solid var(--border); border-radius: var(--radius-card); }
 .card-hover { transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease); }
-.card-hover:hover { border-color: color-mix(in srgb, var(--primary) 28%, var(--border)); box-shadow: var(--shadow-lg); transform: translateY(-3px); }
-.card-hover:active { transform: translateY(-1px); }
+.card-hover:hover { border-color: var(--pop, var(--primary)); box-shadow: 0 6px 0 var(--pop, var(--primary)); transform: translateY(-6px); }
+.card-hover:active { box-shadow: none; transform: none; }
 .clinical-gradient { background: linear-gradient(135deg, var(--primary-light) 0%, var(--card-secondary) 100%); }
-/* Solid, not a fill gradient - gradients on buttons read dated and muddy the
-   contrast ratio against white text. */
-.primary-gradient { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-sm); }
+/* Buttons have a solid lower edge and sink onto it when pressed. */
+.primary-gradient { background: var(--primary); color: var(--on-primary); box-shadow: 0 4px 0 var(--primary-edge); font-weight: 800; }
 .primary-gradient:hover { background: var(--primary-hover); }
-.sidebar-surface { background: var(--card); border-right: 1px solid var(--border); }
+.primary-gradient:disabled { box-shadow: none; }
+.primary-gradient:not(:disabled):active { transform: translateY(4px) !important; box-shadow: none; }
+.ink-surface { background: var(--ink); color: var(--on-ink); }
+/* The staff sidebar follows the theme. It remaps the ink tokens so the logo and
+   nav items inside it need no second set of styles. */
+.sidebar-surface {
+  --on-ink: var(--foreground); --on-ink-muted: var(--foreground-secondary);
+  --ink-raised: var(--primary-light); --ink-border: var(--border);
+  background: var(--card); color: var(--foreground); border-right: 2px solid var(--border);
+}
+header.sidebar-surface { border-right: 0; border-bottom: 1px solid var(--border); }
 .section-surface { background: var(--card-secondary); }
 .success-pill { background: var(--success-light); color: var(--success); }
 .warning-pill { background: var(--warning-light); color: var(--warning); }
@@ -212,11 +245,36 @@ button:not(:disabled):active, a[role="button"]:active { transform: translateY(1p
   animation: shimmer 1.6s infinite;
 }
 
-/* Sidebar navigation states. */
-.nav-item { position: relative; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+/* Sidebar navigation, inside .sidebar-surface. */
+.nav-item { color: var(--foreground-secondary); }
 .nav-item:hover { background: var(--card-secondary); color: var(--foreground); }
-.nav-item[data-active="true"] { background: var(--primary-light); color: var(--primary); font-weight: 600; }
-.nav-item[data-active="true"]::before {
-  content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
-  width: 3px; height: 18px; border-radius: 0 3px 3px 0; background: var(--primary);
+.nav-item[data-active="true"] { background: var(--primary); color: var(--on-primary); font-weight: 800; }
+
+/* Pills for the top navigation and the lesson tabs. */
+.tab-link { padding: 0.5rem 1rem; border-radius: 999px; font-weight: 700; color: var(--foreground-secondary); }
+.tab-link:hover { background: var(--card-secondary); color: var(--foreground); }
+.tab-link[data-active="true"] { background: var(--primary-light); color: var(--primary); }
+
+/* The loud button, for coloured surfaces only. */
+.btn-highlight { background: var(--highlight); color: var(--on-highlight); box-shadow: 0 4px 0 var(--highlight-edge); font-weight: 800; }
+.btn-highlight:hover { background: color-mix(in srgb, var(--highlight) 82%, white); }
+.btn-highlight:active { transform: translateY(4px); box-shadow: none; }
+
+/* A banner in the colour of the topic. Pair with worldStyle(). */
+.world-surface {
+  --on-ink-muted: color-mix(in srgb, white 88%, var(--deep)); --on-ink: #ffffff;
+  --ink-border: color-mix(in srgb, white 45%, var(--deep));
+  background: var(--deep); color: var(--on-ink);
 }
+.ink-surface a:focus-visible, .ink-surface button:focus-visible,
+.world-surface a:focus-visible, .world-surface button:focus-visible { outline-color: var(--highlight); }
+
+/* A small bounce for finished things. */
+@keyframes pop-in { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.12); } 100% { transform: none; opacity: 1; } }
+.pop-in { animation: pop-in 420ms var(--ease) both; }
+
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] > summary .caret { transform: rotate(180deg); }
+.caret { transition: transform var(--dur) var(--ease); }
+

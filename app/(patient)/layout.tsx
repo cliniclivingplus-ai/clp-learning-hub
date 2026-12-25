@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import AppShell from "@/components/ui/AppShell";
-import { type NavItem } from "@/components/ui/SidebarNav";
+import SiteHeader from "@/components/ui/SiteHeader";
+import AskClpAssistant from "@/components/AskClpAssistant";
 
 export default async function PatientLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -12,22 +12,11 @@ export default async function PatientLayout({ children }: { children: React.Reac
   if (patient?.role === "admin") redirect("/admin");
   if (patient?.role === "instructor") redirect("/instructor");
 
-  const navItems: NavItem[] = [
-    { href: "/my-learning", label: "My Learning", icon: "learning" },
-    { href: "/courses", label: "Browse Courses", icon: "courses" },
-    { href: "/certificates", label: "Certificates", icon: "certificates" },
-    { href: "/profile", label: "Profile", icon: "profile" },
-  ];
-
   return (
-    <AppShell
-      brandHref="/my-learning"
-      roleLabel="Learner"
-      navItems={navItems}
-      userName={patient?.name || "Learner"}
-      userEmail={patient?.email || ""}
-    >
-      {children}
-    </AppShell>
+    <div className="min-h-screen" style={{ background: "var(--background)" }}>
+      <SiteHeader user={{ name: patient?.name || "Learner", email: patient?.email || "", role: "patient" }} />
+      <main>{children}</main>
+      <AskClpAssistant />
+    </div>
   );
 }

@@ -22,14 +22,14 @@ export default function EnrollmentActions({ id }: { id: string }) {
       <button
         onClick={() => handleAction("approve")}
         disabled={acting}
-        className="px-4 py-2 rounded-xl text-white text-sm font-semibold primary-gradient disabled:opacity-60"
+        className="px-4 py-2 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60"
       >
         {acting ? "..." : "Approve"}
       </button>
       <button
         onClick={() => handleAction("reject")}
         disabled={acting}
-        className="px-4 py-2 rounded-xl text-sm font-semibold border"
+        className="px-4 py-2 rounded-xl text-[15px] font-bold border"
         style={{ borderColor: "var(--danger)", color: "var(--danger)" }}
       >
         {acting ? "..." : "Reject"}

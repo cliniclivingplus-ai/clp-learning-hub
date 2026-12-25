@@ -160,75 +160,75 @@ export default function AdminPeoplePage() {
   ];
 
   return (
-    <div className="p-5 sm:p-8 max-w-5xl">
+    <div className="p-5 sm:p-8 max-w-5xl mx-auto">
       <div className="flex items-start justify-between gap-4 flex-wrap mb-8">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "var(--foreground)" }}>People</h1>
-          <p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>
+          <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>People</h1>
+          <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
             Every account on the hub. Create sign-ins, set who is an instructor, and manage access.
           </p>
         </div>
         <button
           onClick={() => { setShowForm(!showForm); setFormError(""); setFormSuccess(""); }}
-          className="px-5 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2 primary-gradient"
+          className="px-5 py-2.5 rounded-xl text-[15px] font-bold inline-flex items-center gap-2 primary-gradient"
         >
           <UserPlus size={16} weight="bold" /> {showForm ? "Cancel" : "Add person"}
         </button>
       </div>
 
       {formSuccess && (
-        <div className="mb-6 px-4 py-3 rounded-xl text-sm" style={{ background: "var(--success-light)", color: "var(--success)" }}>
+        <div className="mb-6 px-4 py-3 rounded-xl text-[15px]" style={{ background: "var(--success-light)", color: "var(--success)" }}>
           {formSuccess}
         </div>
       )}
 
       {showForm && (
         <div className="card p-6 mb-8">
-          <h2 className="font-semibold mb-5" style={{ color: "var(--foreground)" }}>Create an account</h2>
+          <h2 className="font-bold mb-5" style={{ color: "var(--foreground)" }}>Create an account</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>Full name</label>
+              <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Full name</label>
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Priya Ramanathan"
-                className="w-full px-4 py-2.5 rounded-xl border text-sm" style={inputStyle} />
+                className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle} />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>Email address</label>
+              <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Email address</label>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="priya@example.com"
-                className="w-full px-4 py-2.5 rounded-xl border text-sm" style={inputStyle} />
-              <p className="text-[11px] mt-1" style={{ color: "var(--foreground-muted)" }}>
+                className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle} />
+              <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                 This is what they'll sign in with.
               </p>
               {email.trim() && !isValidEmail(email) && (
-                <p className="text-[11px] mt-1" style={{ color: "var(--danger)" }}>That doesn't look like a valid email address.</p>
+                <p className="text-[13px] mt-1" style={{ color: "var(--danger)" }}>That doesn't look like a valid email address.</p>
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>Password</label>
+              <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Password</label>
               <input type="text" value={password} onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters" autoComplete="off"
-                className="w-full px-4 py-2.5 rounded-xl border text-sm font-mono" style={inputStyle} />
-              <p className="text-[11px] mt-1" style={{ color: "var(--foreground-muted)" }}>
+                className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px] font-mono" style={inputStyle} />
+              <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                 A temporary password to hand over directly. They can change it later from their profile.
               </p>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>Role</label>
+              <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Role</label>
               <select value={role} onChange={(e) => setRole(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border text-sm" style={inputStyle}>
+                className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle}>
                 <option value="patient">Learner</option>
                 <option value="instructor">Instructor</option>
               </select>
             </div>
             {role === "patient" && (
               <div>
-                <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>Access tier</label>
+                <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Access tier</label>
                 <select value={accessType} onChange={(e) => {
                   setAccessType(e.target.value);
                   if (e.target.value === "single_course" && selectedCourseIds.length > 1) setSelectedCourseIds(selectedCourseIds.slice(0, 1));
                   if (e.target.value === "all_access") setSelectedCourseIds([]);
                 }}
-                  className="w-full px-4 py-2.5 rounded-xl border text-sm" style={inputStyle}>
+                  className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle}>
                   <option value="single_course">Single Course</option>
                   <option value="selected_courses">Selected Courses</option>
                   <option value="all_access">All Access</option>
@@ -239,16 +239,16 @@ export default function AdminPeoplePage() {
 
           {role === "patient" && accessType !== "all_access" && (
             <div className="mb-4">
-              <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>
+              <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>
                 {accessType === "single_course" ? "Course pass" : "Courses"}
               </label>
-              <p className="text-[11px] mb-2.5" style={{ color: "var(--foreground-muted)" }}>
+              <p className="text-[13px] mb-2.5" style={{ color: "var(--foreground-muted)" }}>
                 {accessType === "single_course"
                   ? "Pick the one course they'll be enrolled in straight away - optional, you can also do this later from Manage."
                   : "Pick any number of courses to enrol them in straight away - optional, you can also do this later from Manage."}
               </p>
               {courseOptions.length === 0 ? (
-                <p className="text-xs" style={{ color: "var(--foreground-muted)" }}>No courses exist yet.</p>
+                <p className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>No courses exist yet.</p>
               ) : (
                 <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                   {courseOptions.map((course) => {
@@ -258,7 +258,7 @@ export default function AdminPeoplePage() {
                         key={course.id}
                         type="button"
                         onClick={() => toggleSelectedCourse(course.id)}
-                        className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg border text-left text-sm"
+                        className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg border text-left text-[15px]"
                         style={{
                           borderColor: isSelected ? "var(--primary)" : "var(--border)",
                           background: isSelected ? "var(--primary-light)" : "var(--card)",
@@ -268,10 +268,10 @@ export default function AdminPeoplePage() {
                         <span className="min-w-0 truncate">
                           {course.title}
                           {course.category && (
-                            <span className="text-[11px] ml-2" style={{ color: "var(--foreground-muted)" }}>{course.category}</span>
+                            <span className="text-[13px] ml-2" style={{ color: "var(--foreground-muted)" }}>{course.category}</span>
                           )}
                         </span>
-                        {isSelected && <span className="text-xs font-semibold flex-shrink-0">✓</span>}
+                        {isSelected && <span className="text-[13px] font-bold flex-shrink-0">✓</span>}
                       </button>
                     );
                   })}
@@ -280,10 +280,10 @@ export default function AdminPeoplePage() {
             </div>
           )}
 
-          {formError && <p className="text-xs mb-3" style={{ color: "var(--danger)" }}>{formError}</p>}
+          {formError && <p className="text-[13px] mb-3" style={{ color: "var(--danger)" }}>{formError}</p>}
 
           <button onClick={handleCreate} disabled={submitting || !name || !email || !isValidEmail(email) || password.length < 8}
-            className="px-6 py-2.5 rounded-xl text-sm font-semibold primary-gradient disabled:opacity-60">
+            className="px-6 py-2.5 rounded-xl text-[15px] font-bold primary-gradient disabled:opacity-60">
             {submitting ? "Creating…" : "Create account"}
           </button>
         </div>
@@ -297,10 +297,10 @@ export default function AdminPeoplePage() {
         <div className="text-center py-16 rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
           <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4"
             style={{ background: "var(--accent-purple-light)", color: "var(--accent-purple)" }}>
-            <Users size={22} weight="duotone" />
+            <Users size={22} weight="fill" />
           </div>
-          <h3 className="font-semibold mb-2" style={{ color: "var(--foreground)" }}>No accounts yet</h3>
-          <p className="text-sm" style={{ color: "var(--foreground-secondary)" }}>
+          <h3 className="font-bold mb-2" style={{ color: "var(--foreground)" }}>No accounts yet</h3>
+          <p className="text-[15px]" style={{ color: "var(--foreground-secondary)" }}>
             Add the first learner or instructor to get started.
           </p>
         </div>
@@ -317,7 +317,7 @@ export default function AdminPeoplePage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name or email"
               aria-label="Search people"
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm border"
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl text-[15px] border"
               style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
             />
             {search && (
@@ -340,7 +340,7 @@ export default function AdminPeoplePage() {
                   key={f.value}
                   onClick={() => setRoleFilter(f.value)}
                   aria-pressed={active}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-full border inline-flex items-center gap-1.5"
+                  className="text-[13px] font-bold px-3 py-1.5 rounded-full border inline-flex items-center gap-1.5"
                   style={
                     active
                       ? { background: "var(--primary)", borderColor: "var(--primary)", color: "var(--on-primary)" }
@@ -359,7 +359,7 @@ export default function AdminPeoplePage() {
               <button
                 onClick={() => setCategoryFilter("all")}
                 aria-pressed={categoryFilter === "all"}
-                className="text-[11px] font-semibold px-2.5 py-1 rounded-full border"
+                className="text-[13px] font-bold px-2.5 py-1 rounded-full border"
                 style={
                   categoryFilter === "all"
                     ? { background: "var(--foreground)", borderColor: "var(--foreground)", color: "var(--background)" }
@@ -376,7 +376,7 @@ export default function AdminPeoplePage() {
                     key={c}
                     onClick={() => setCategoryFilter(active ? "all" : c)}
                     aria-pressed={active}
-                    className="text-[11px] font-semibold px-2.5 py-1 rounded-full border"
+                    className="text-[13px] font-bold px-2.5 py-1 rounded-full border"
                     style={active ? { ...pill, borderColor: "transparent" } : { background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground-muted)" }}
                   >
                     {c}
@@ -387,7 +387,7 @@ export default function AdminPeoplePage() {
           )}
 
           {visible.length === 0 ? (
-            <p className="text-sm py-8 text-center" style={{ color: "var(--foreground-muted)" }}>
+            <p className="text-[15px] py-8 text-center" style={{ color: "var(--foreground-muted)" }}>
               {term
                 ? `Nobody matches "${search.trim()}"${roleFilter === "all" ? "" : roleFilter === "instructor" ? " among instructors" : " among learners"}.`
                 : categoryFilter !== "all"

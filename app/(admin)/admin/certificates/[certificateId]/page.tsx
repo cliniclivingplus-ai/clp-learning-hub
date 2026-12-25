@@ -31,9 +31,9 @@ export default async function AdminCertificatePage({
   const verifyUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/verify/${certificate.id}`;
 
   return (
-    <div className="p-5 sm:p-8 max-w-4xl print-area">
+    <div className="p-5 sm:p-8 max-w-4xl mx-auto print-area">
       <div className="mb-6 flex items-center justify-between gap-4 flex-wrap print-hidden">
-        <Link href="/admin/certificates" className="text-sm inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}>
+        <Link href="/admin/certificates" className="text-[15px] inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}>
           <ArrowLeft size={14} weight="bold" /> All certificates
         </Link>
         <div className="flex items-center gap-2">
@@ -43,7 +43,7 @@ export default async function AdminCertificatePage({
       </div>
 
       <div className="card p-4 mb-6 print-hidden">
-        <dl className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+        <dl className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[13px]">
           {[
             ["Learner", enrollment?.patients?.name || "—"],
             ["Email", enrollment?.patients?.email || "—"],
@@ -54,7 +54,7 @@ export default async function AdminCertificatePage({
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="uppercase tracking-wider mb-1" style={{ color: "var(--foreground-muted)" }}>{label}</dt>
-              <dd className="font-medium truncate" style={{ color: "var(--foreground)" }}>{value}</dd>
+              <dd className="font-semibold truncate" style={{ color: "var(--foreground)" }}>{value}</dd>
             </div>
           ))}
         </dl>
@@ -71,7 +71,7 @@ export default async function AdminCertificatePage({
         template={template}
       />
 
-      <p className="text-xs text-center mt-4 print-hidden" style={{ color: "var(--foreground-muted)" }}>
+      <p className="text-[13px] text-center mt-4 print-hidden" style={{ color: "var(--foreground-muted)" }}>
         Verifiable at <span className="font-mono">{verifyUrl}</span>
       </p>
     </div>

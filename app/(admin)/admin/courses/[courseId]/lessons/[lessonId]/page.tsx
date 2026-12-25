@@ -80,42 +80,42 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
 
   const videoPreviewId = youtubeId ? extractYoutubeId(youtubeId) : "";
 
-  if (loading) return <div className="p-8 text-sm" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
+  if (loading) return <div className="p-8 text-[15px]" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
 
   return (
-    <div className="p-5 sm:p-8 max-w-6xl">
+    <div className="p-5 sm:p-8 max-w-6xl mx-auto">
       <div className="flex items-center gap-3 mb-8">
-        <Link href={`${base}/courses`} className="text-sm inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}><ArrowLeft size={14} weight="bold" /> Courses</Link>
+        <Link href={`${base}/courses`} className="text-[15px] inline-flex items-center gap-1.5" style={{ color: "var(--foreground-secondary)" }}><ArrowLeft size={14} weight="bold" /> Courses</Link>
         <span style={{ color: "var(--foreground-muted)" }}>/</span>
-        <Link href={`${base}/courses/${courseId}/lessons`} className="text-sm" style={{ color: "var(--foreground-secondary)" }}>Lessons</Link>
+        <Link href={`${base}/courses/${courseId}/lessons`} className="text-[15px]" style={{ color: "var(--foreground-secondary)" }}>Lessons</Link>
         <span style={{ color: "var(--foreground-muted)" }}>/</span>
-        <span className="text-sm font-medium" style={{ color: "var(--foreground)" }}>Edit Lesson</span>
+        <span className="text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>Edit Lesson</span>
       </div>
 
-      <h1 className="text-2xl font-bold mb-8" style={{ color: "var(--foreground)" }}>Edit Lesson</h1>
+      <h1 className="text-2xl md:text-3xl mb-8" style={{ color: "var(--foreground)" }}>Edit Lesson</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
       <div className="space-y-6 max-w-3xl">
         <div className="card p-6 space-y-5">
           <div>
-            <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>Lesson Title</label>
+            <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Lesson Title</label>
             <input type="text" value={title} onChange={e => setTitle(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>URL Slug</label>
+            <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>URL Slug</label>
             <input type="text" value={slug} onChange={e => setSlug(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
         </div>
 
         <div className="card p-6">
-          <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>YouTube Video</label>
+          <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>YouTube Video</label>
           <input type="text" value={youtubeId} onChange={e => setYoutubeId(e.target.value)}
             placeholder="https://youtube.com/watch?v=... or video ID"
-            className="w-full px-4 py-2.5 rounded-xl border text-sm mb-4"
+            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px] mb-4"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           {videoPreviewId && videoPreviewId.length >= 10 && (
             <div className="rounded-xl overflow-hidden" style={{ aspectRatio: "16/9", background: "#000" }}>
@@ -127,24 +127,24 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
 
         <div className="card p-6">
           <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
-            <label className="block text-sm font-medium" style={{ color: "var(--foreground)" }}>Bunny Stream video (Recommended)</label>
+            <label className="block text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>Bunny Stream video (Recommended)</label>
             <BunnyVideoPicker
               currentVideoId={bunnyVideoId}
               defaultTitle={title}
               onSelect={(id) => setBunnyVideoId(id)}
             />
           </div>
-          <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
+          <p className="text-[13px] mb-3" style={{ color: "var(--foreground-muted)" }}>
             Fast adaptive HLS streaming with private signed URLs and zero Vercel bandwidth. When set, this wins over Google Drive and YouTube.
           </p>
           <div className="flex items-center gap-2">
             <input type="text" value={bunnyVideoId} onChange={(e) => setBunnyVideoId(e.target.value)}
               placeholder="Bunny Video GUID (auto-filled when uploaded or picked)"
-              className="flex-1 px-4 py-2.5 rounded-xl border text-sm font-mono"
+              className="flex-1 px-4 py-2.5 rounded-xl border-2 text-[15px] font-mono"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
             {bunnyVideoId && (
               <button type="button" onClick={() => setBunnyVideoId("")}
-                className="px-3 py-2.5 rounded-xl border text-xs font-semibold"
+                className="px-3 py-2.5 rounded-xl border-2 text-[13px] font-bold"
                 style={{ borderColor: "var(--border)", color: "var(--danger)" }}>
                 Clear
               </button>
@@ -154,23 +154,23 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
 
         <div className="card p-6">
           <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
-            <label className="block text-sm font-medium" style={{ color: "var(--foreground)" }}>Google Drive video</label>
+            <label className="block text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>Google Drive video</label>
             <DriveMediaPicker
               kind="video"
               currentFileId={parseDriveFileId(driveInput) || ""}
               onSelect={(fileId) => setDriveInput(fileId)}
             />
           </div>
-          <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
+          <p className="text-[13px] mb-3" style={{ color: "var(--foreground-muted)" }}>
             Pick a video from Drive or paste a link / file id. The file stays private in Drive - the hub
             serves it only to learners enrolled in this course. Set this and it replaces YouTube for this lesson.
           </p>
           <input type="text" value={driveInput} onChange={(e) => setDriveInput(e.target.value)}
             placeholder="https://drive.google.com/file/d/.../view"
-            className="w-full px-4 py-2.5 rounded-xl border text-sm"
+            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           {driveInput.trim() && (
-            <p className="text-xs mt-2" style={{ color: parseDriveFileId(driveInput) ? "var(--success)" : "var(--danger)" }}>
+            <p className="text-[13px] mt-2" style={{ color: parseDriveFileId(driveInput) ? "var(--success)" : "var(--danger)" }}>
               {parseDriveFileId(driveInput)
                 ? `File id: ${parseDriveFileId(driveInput)}`
                 : "That does not look like a Drive link or file id."}
@@ -180,23 +180,23 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
 
         <div className="card p-6">
           <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
-            <label className="block text-sm font-medium" style={{ color: "var(--foreground)" }}>Google Drive audio</label>
+            <label className="block text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>Google Drive audio</label>
             <DriveMediaPicker
               kind="audio"
               currentFileId={parseDriveFileId(audioDriveInput) || ""}
               onSelect={(fileId) => setAudioDriveInput(fileId)}
             />
           </div>
-          <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
+          <p className="text-[13px] mb-3" style={{ color: "var(--foreground-muted)" }}>
             For lessons that are an audio recording instead of a video. Same private Drive proxy.
             Only shown to learners when there is no YouTube or Drive video set above.
           </p>
           <input type="text" value={audioDriveInput} onChange={(e) => setAudioDriveInput(e.target.value)}
             placeholder="https://drive.google.com/file/d/.../view"
-            className="w-full px-4 py-2.5 rounded-xl border text-sm"
+            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           {audioDriveInput.trim() && (
-            <p className="text-xs mt-2" style={{ color: parseDriveFileId(audioDriveInput) ? "var(--success)" : "var(--danger)" }}>
+            <p className="text-[13px] mt-2" style={{ color: parseDriveFileId(audioDriveInput) ? "var(--success)" : "var(--danger)" }}>
               {parseDriveFileId(audioDriveInput)
                 ? `File id: ${parseDriveFileId(audioDriveInput)}`
                 : "That does not look like a Drive link or file id."}
@@ -205,8 +205,8 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
         </div>
 
         <div className="card p-6">
-          <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Lesson Notes</label>
-          <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>Learners will see this below the video.</p>
+          <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Lesson Notes</label>
+          <p className="text-[13px] mb-3" style={{ color: "var(--foreground-muted)" }}>Learners will see this below the video.</p>
           <RichTextEditor value={notes} onChange={setNotes} placeholder="Type your lesson notes here..." />
         </div>
 
@@ -220,15 +220,15 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
           />
         </div>
 
-        {error && <p className="text-xs" style={{ color: "var(--danger)" }}>{error}</p>}
-        {success && <p className="text-xs" style={{ color: "var(--success)" }}>Saved successfully.</p>}
+        {error && <p className="text-[13px]" style={{ color: "var(--danger)" }}>{error}</p>}
+        {success && <p className="text-[13px]" style={{ color: "var(--success)" }}>Saved successfully.</p>}
 
         <div className="flex items-center gap-3">
           <button onClick={handleSave} disabled={saving}
-            className="px-6 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient disabled:opacity-60">
+            className="px-6 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60">
             {saving ? "Saving..." : "Save Changes"}
           </button>
-          <Link href={`${base}/courses/${courseId}/lessons`} className="px-6 py-2.5 rounded-xl text-sm font-semibold border"
+          <Link href={`${base}/courses/${courseId}/lessons`} className="px-6 py-2.5 rounded-xl text-[15px] font-bold border"
             style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
             Back to Lessons
           </Link>
@@ -236,8 +236,8 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
 
         {/* Quiz and Assignment builders */}
         <div className="border-t pt-6" style={{ borderColor: "var(--border)" }}>
-          <h2 className="font-semibold mb-1" style={{ color: "var(--foreground)" }}>Lesson Activities</h2>
-          <p className="text-xs mb-4" style={{ color: "var(--foreground-muted)" }}>
+          <h2 className="font-bold mb-1" style={{ color: "var(--foreground)" }}>Lesson Activities</h2>
+          <p className="text-[13px] mb-4" style={{ color: "var(--foreground-muted)" }}>
             Add a quiz and/or assignment for this lesson. Learners will see these after the video and notes.
           </p>
           <QuizBuilder lessonId={lessonId} label="Lesson" />

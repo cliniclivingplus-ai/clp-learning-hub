@@ -1,224 +1,132 @@
 import Link from "next/link";
-import {
-  ArrowRight, Stethoscope, PlayCircle, SealCheck, ShieldCheck, Certificate, ChartLineUp,
-} from "@phosphor-icons/react/ssr";
-import { ButtonLink } from "@/components/ui/Button";
+import { ArrowRight, Certificate, HandWaving, CaretDown, PlayCircle, SealCheck } from "@phosphor-icons/react/ssr";
+import { createClient } from "@/lib/supabase/server";
+import { getCurriculumCounts } from "@/lib/curriculumCounts";
+import { accentFor } from "@/lib/categoryColor";
+import { categoryIcon } from "@/lib/categoryIcon";
+import CourseCard from "@/components/CourseCard";
+import Mosaic from "@/components/Mosaic";
 
 const STEPS = [
-  {
-    n: "01",
-    title: "Request a course",
-    body: "Browse the catalog and ask for the course you need. Nothing is paywalled, and there is no checkout.",
-    icon: Stethoscope,
-    accent: "blue",
-  },
-  {
-    n: "02",
-    title: "Your care team approves it",
-    body: "A CLP clinician reviews the request against your care plan, usually the same day.",
-    icon: ShieldCheck,
-    accent: "teal",
-  },
-  {
-    n: "03",
-    title: "Learn at your own pace",
-    body: "Short video lessons with notes, quizzes and a place to ask questions. Progress saves as you go.",
-    icon: PlayCircle,
-    accent: "purple",
-  },
-  {
-    n: "04",
-    title: "Earn a certificate",
-    body: "Finish every lesson and your certificate is issued automatically, with a link anyone can verify.",
-    icon: Certificate,
-    accent: "amber",
-  },
+  { title: "Ask to join", body: "Pick a course and send a request. There is nothing to pay.", icon: HandWaving, hue: "rose" },
+  { title: "Get the green light", body: "Your CLP care team approves it and opens the course for you.", icon: SealCheck, hue: "teal" },
+  { title: "Watch and try", body: "Short lessons, notes and quizzes. Your place is always saved.", icon: PlayCircle, hue: "blue" },
+  { title: "Show it off", body: "Finish every lesson to earn a certificate anyone can verify.", icon: Certificate, hue: "amber" },
 ];
 
-export default function HomePage() {
+const FAQS = [
+  { q: "Do I have to pay for courses?", a: "No. Courses are part of your care at Clinic Living Plus, and access is given by your care team." },
+  { q: "How do I get an account?", a: "CLP staff create your account for you. Contact your care team if you have not received your sign-in details." },
+  { q: "Can I go back to a course after I finish it?", a: "Yes. Completed courses stay open, so you can watch any lesson again." },
+  { q: "Will I lose my place if I stop halfway?", a: "No. Your completed lessons are saved to your account, and you can continue from your learning page." },
+];
+
+export default async function HomePage() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("courses")
+    .select("id, slug, title, description, category, thumbnail_url, avg_rating, review_count")
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+  const all = (data as any[]) || [];
+  const courses = all.slice(0, 6);
+  const counts = await getCurriculumCounts(supabase, courses.map((c) => c.id));
+  const categories = Array.from(new Set(all.map((c) => c.category).filter(Boolean))).sort() as string[];
+
   return (
     <div>
-      {/* Asymmetric hero: content left, a real product surface right. */}
-      <section className="px-4 md:px-6 pt-16 pb-20 md:pt-24 md:pb-28">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
-          <div className="rise">
-            <span
-              className="inline-flex items-center gap-2 text-[11px] font-semibold px-3 py-1.5 rounded-full mb-7"
-              style={{ background: "var(--primary-light)", color: "var(--primary)" }}
-            >
-              <Stethoscope size={13} weight="fill" />
-              Clinic Living Plus
-            </span>
-
-            <h1
-              className="text-4xl md:text-5xl font-semibold tracking-tighter leading-[1.05] mb-6"
-              style={{ color: "var(--foreground)" }}
-            >
-              Health education,
-              <br />
-              written by the clinicians
-              <br />
-              <span style={{ color: "var(--primary)" }}>who treat you.</span>
-            </h1>
-
-            <p
-              className="text-base leading-relaxed max-w-[52ch] mb-9"
-              style={{ color: "var(--foreground-secondary)" }}
-            >
-              Short video courses on gut health, sleep and recovery — prescribed by your care
-              team, not an algorithm. Work through them at your own pace and keep the
-              certificate at the end.
+      <section className="ink-surface overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
+          <div>
+            <h1 className="text-5xl sm:text-7xl leading-[0.98]">Get good at feeling good</h1>
+            <p className="text-xl leading-relaxed max-w-[44ch] mt-6" style={{ color: "var(--on-ink-muted)" }}>
+              Bite-size video courses from the Clinic Living Plus care team. Learn how food, hormones
+              and habits work, then put it into practice.
             </p>
-
-            <div className="flex items-center gap-3 flex-wrap">
-              <ButtonLink href="/courses" size="lg" iconRight={<ArrowRight size={15} weight="bold" />}>
-                Browse the catalog
-              </ButtonLink>
-              <ButtonLink href="/login" variant="secondary" size="lg">
-                Sign in
-              </ButtonLink>
-            </div>
-
-            <p className="text-xs mt-6" style={{ color: "var(--foreground-muted)" }}>
-              Access is granted by your CLP care team. No payment, ever.
-            </p>
-          </div>
-
-          {/* A composed preview of the real interface rather than stock imagery. */}
-          <div className="relative rise" style={{ animationDelay: "120ms" }}>
-            <div
-              className="absolute -inset-6 rounded-[2.5rem] -z-10 hidden lg:block"
-              style={{ background: "linear-gradient(140deg, var(--accent-blue-light) 0%, transparent 60%)" }}
-              aria-hidden="true"
-            />
-            <div className="card p-5 md:p-6" style={{ boxShadow: "var(--shadow-lg)" }}>
-              <div className="flex items-center justify-between mb-5">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--foreground-muted)" }}>
-                  Your learning
-                </span>
-                <span
-                  className="text-[10px] font-semibold px-2 py-1 rounded-full"
-                  style={{ background: "var(--accent-indigo-light)", color: "var(--accent-indigo)" }}
-                >
-                  All Access
-                </span>
-              </div>
-
-              {[
-                { title: "Gut Health Foundations", cat: "Digestive Health", accent: "teal", pct: 72, done: 3, total: 4 },
-                { title: "Sleep and Recovery Basics", cat: "Lifestyle", accent: "rose", pct: 40, done: 2, total: 5 },
-              ].map((c) => (
-                <div key={c.title} className="py-4" style={{ borderTop: "1px solid var(--border-light)" }}>
-                  <span
-                    className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                    style={{ background: `var(--accent-${c.accent}-light)`, color: `var(--accent-${c.accent})` }}
-                  >
-                    {c.cat}
-                  </span>
-                  <p className="text-sm font-medium mt-2.5 mb-3" style={{ color: "var(--foreground)" }}>
-                    {c.title}
-                  </p>
-                  <div className="flex items-center justify-between text-[11px] mb-1.5" style={{ color: "var(--foreground-muted)" }}>
-                    <span className="font-mono">{c.done} of {c.total} lessons</span>
-                    <span className="font-mono" style={{ color: `var(--accent-${c.accent})` }}>{c.pct}%</span>
-                  </div>
-                  <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--border-light)" }}>
-                    <div className="h-full rounded-full" style={{ width: `${c.pct}%`, background: `var(--accent-${c.accent})` }} />
-                  </div>
-                </div>
-              ))}
-
-              <div
-                className="flex items-center gap-2.5 pt-4 mt-1"
-                style={{ borderTop: "1px solid var(--border-light)" }}
-              >
-                <div
-                  className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ background: "var(--accent-amber-light)", color: "var(--accent-amber)" }}
-                >
-                  <Certificate size={16} weight="duotone" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-medium" style={{ color: "var(--foreground)" }}>
-                    Certificate issued
-                  </p>
-                  <p className="text-[10px] font-mono" style={{ color: "var(--foreground-muted)" }}>
-                    CLP-2026-K7M2QX9P
-                  </p>
-                </div>
-                <SealCheck size={16} weight="fill" className="ml-auto flex-shrink-0" style={{ color: "var(--success)" }} />
-              </div>
+            <div className="flex items-center gap-4 flex-wrap mt-9">
+              <Link href="/courses" className="btn-highlight inline-flex items-center gap-2 px-7 py-4 rounded-2xl text-lg">
+                Find a course <ArrowRight size={20} weight="bold" />
+              </Link>
+              <a href="#how-it-works" className="px-5 py-4 rounded-2xl font-extrabold text-lg hover:underline">How it works</a>
             </div>
           </div>
+          <Mosaic className="w-full max-w-[34rem] lg:ml-auto" />
         </div>
       </section>
 
-      {/* How it works: a 2-column offset grid, not three equal cards. */}
-      <section className="px-4 md:px-6 py-20" style={{ background: "var(--card-secondary)" }}>
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-[46ch] mb-14">
-            <h2
-              className="text-2xl md:text-3xl font-semibold tracking-tight mb-3"
-              style={{ color: "var(--foreground)" }}
-            >
-              How it works
-            </h2>
-            <p className="text-sm leading-relaxed" style={{ color: "var(--foreground-secondary)" }}>
-              Four steps from request to certificate. Your care team stays in the loop the whole way.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-14 gap-y-12">
-            {STEPS.map((step, i) => {
-              const StepIcon = step.icon;
+      {categories.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 md:pt-20">
+          <h2 className="text-3xl md:text-5xl mb-8">What do you want to work on?</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            {categories.map((category) => {
+              const hue = accentFor(category);
+              const TopicIcon = categoryIcon(category);
               return (
-                <div key={step.n} className={i % 2 === 1 ? "md:mt-10" : ""}>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div
-                      className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0"
-                      style={{ background: `var(--accent-${step.accent}-light)`, color: `var(--accent-${step.accent})` }}
-                    >
-                      <StepIcon size={19} weight="duotone" />
-                    </div>
-                    <span
-                      className="font-mono text-xs font-semibold"
-                      style={{ color: "var(--foreground-muted)" }}
-                    >
-                      {step.n}
-                    </span>
-                  </div>
-                  <h3 className="font-semibold mb-2 tracking-tight" style={{ color: "var(--foreground)" }}>
-                    {step.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed max-w-[46ch]" style={{ color: "var(--foreground-secondary)" }}>
-                    {step.body}
-                  </p>
-                </div>
+                <Link
+                  key={category}
+                  href={`/courses?category=${encodeURIComponent(category)}`}
+                  className="relative overflow-hidden rounded-[22px] p-5 h-40 flex items-end text-white transition-transform hover:-translate-y-1.5"
+                  style={{ background: `var(--deep-${hue})` }}
+                >
+                  <span className="absolute -right-6 -top-6 w-28 h-28 rounded-full" style={{ background: `var(--pop-${hue})` }} aria-hidden="true" />
+                  <TopicIcon size={42} weight="fill" className="absolute right-4 top-4" aria-hidden="true" />
+                  <span className="display text-xl leading-tight relative">{category}</span>
+                </Link>
               );
             })}
           </div>
-        </div>
+        </section>
+      )}
+
+      {courses.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-20">
+          <div className="flex items-end justify-between gap-6 flex-wrap mb-8">
+            <h2 className="text-3xl md:text-5xl">Fresh from the clinic</h2>
+            <Link href="/courses" className="inline-flex items-center gap-1.5 font-extrabold text-lg" style={{ color: "var(--primary)" }}>
+              See all courses <ArrowRight size={18} weight="bold" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {courses.map((course) => {
+              const tally = counts.get(course.id);
+              return <CourseCard key={course.id} course={course} modules={tally?.modules ?? 0} lessons={tally?.lessons ?? 0} />;
+            })}
+          </div>
+        </section>
+      )}
+
+      <section id="how-it-works" className="scroll-mt-16 max-w-7xl mx-auto px-4 sm:px-6 pb-16 md:pb-20">
+        <h2 className="text-3xl md:text-5xl mb-8">How it works</h2>
+        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-[28px] overflow-hidden">
+          {STEPS.map((step, i) => {
+            const StepIcon = step.icon;
+            return (
+              <li key={step.title} className="p-7 text-white flex flex-col" style={{ background: `var(--deep-${step.hue})` }}>
+                <span className="w-16 h-16 rounded-2xl flex items-center justify-center mb-8" style={{ background: `var(--pop-${step.hue})` }}>
+                  <StepIcon size={36} weight="fill" />
+                </span>
+                <h3 className="display text-2xl mb-2">{i + 1}. {step.title}</h3>
+                <p className="text-[17px] leading-relaxed">{step.body}</p>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
-      {/* Closing CTA: left-aligned statement, action on the right. */}
-      <section className="px-4 md:px-6 py-20 md:py-24">
-        <div className="max-w-6xl mx-auto flex items-end justify-between gap-10 flex-wrap">
-          <div className="max-w-[48ch]">
-            <ChartLineUp size={26} weight="duotone" className="mb-5" style={{ color: "var(--primary)" }} />
-            <h2
-              className="text-2xl md:text-3xl font-semibold tracking-tight mb-3"
-              style={{ color: "var(--foreground)" }}
-            >
-              Start with one course.
-            </h2>
-            <p className="text-sm leading-relaxed" style={{ color: "var(--foreground-secondary)" }}>
-              Pick something from the catalog and send the request. Your care team will get you
-              access, usually within a day.
-            </p>
+      <section style={{ background: "var(--card-secondary)" }}>
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 md:py-20">
+          <h2 className="text-3xl md:text-5xl mb-8">Good questions</h2>
+          <div className="space-y-3">
+            {FAQS.map((f) => (
+              <details key={f.q} className="card px-6">
+                <summary className="flex items-center justify-between gap-4 py-5 font-extrabold text-lg">
+                  {f.q}
+                  <CaretDown size={20} weight="bold" className="caret flex-shrink-0" style={{ color: "var(--primary)" }} />
+                </summary>
+                <p className="pb-6 text-[17px] leading-relaxed max-w-[65ch]" style={{ color: "var(--foreground-secondary)" }}>{f.a}</p>
+              </details>
+            ))}
           </div>
-          <ButtonLink href="/courses" size="lg" iconRight={<ArrowRight size={15} weight="bold" />}>
-            View all courses
-          </ButtonLink>
         </div>
       </section>
     </div>

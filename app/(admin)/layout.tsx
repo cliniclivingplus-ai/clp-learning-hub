@@ -13,13 +13,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const navItems: NavItem[] = [
     { href: "/admin", label: "Dashboard", icon: "dashboard" },
-    { href: "/admin/courses", label: "Courses", icon: "courses" },
+    { href: "/admin/courses", label: "Courses", icon: "courses", group: "Content" },
     { href: "/admin/guide", label: "Add a Course", icon: "guide" },
-    { href: "/admin/enrollments", label: "Enrollments", icon: "enrollments" },
+    { href: "/admin/enrollments", label: "Enrollments", icon: "enrollments", group: "Learners" },
     { href: "/admin/assignments", label: "Grading", icon: "grading" },
     { href: "/admin/certificates", label: "Certificates", icon: "certificates" },
     { href: "/admin/patients", label: "People", icon: "people" },
-    { href: "/admin/training", label: "Staff Training", icon: "training" },
+    { href: "/admin/training", label: "Staff Training", icon: "training", group: "Team" },
     { href: "/admin/profile", label: "Profile", icon: "profile" },
   ];
 

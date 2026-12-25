@@ -1,15 +1,15 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { MagnifyingGlass, X } from "@phosphor-icons/react";
+import StaffCourseRow from "@/components/StaffCourseRow";
 import EditCategory from "./EditCategory";
-import { categoryPillStyle } from "@/lib/categoryColor";
 
 type Course = {
   id: string;
   slug: string;
   title: string;
   category: string | null;
+  thumbnail_url: string | null;
   published: boolean;
   instructor_id: string | null;
   creator?: { name: string | null; email: string | null } | null;
@@ -61,156 +61,97 @@ export default function CourseList({
 
   return (
     <>
-      <div className="relative mb-4 max-w-sm">
-        <MagnifyingGlass
-          size={16}
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-          style={{ color: "var(--foreground-muted)" }}
-        />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by title, category or author"
-          aria-label="Search courses"
-          className="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm border"
-          style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
-        />
-        {search && (
-          <button
-            onClick={() => setSearch("")}
-            aria-label="Clear search"
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5"
+      <div className="flex items-center gap-3 flex-wrap mb-4">
+        <div className="relative flex-1 min-w-56">
+          <MagnifyingGlass
+            size={16}
+            className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             style={{ color: "var(--foreground-muted)" }}
-          >
-            <X size={14} weight="bold" />
-          </button>
-        )}
-      </div>
-
-      <div className="flex items-center gap-2 flex-wrap mb-3">
-        {FILTERS.map((f) => {
-          const active = status === f.value;
-          return (
+          />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search courses or authors"
+            aria-label="Search courses"
+            className="w-full pl-9 pr-9 py-2 rounded-lg text-[15px] border"
+            style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
+          />
+          {search && (
             <button
-              key={f.value}
-              onClick={() => setStatus(f.value)}
-              aria-pressed={active}
-              className="text-xs font-semibold px-3 py-1.5 rounded-full border inline-flex items-center gap-1.5"
-              style={
-                active
-                  ? { background: "var(--primary)", borderColor: "var(--primary)", color: "var(--on-primary)" }
-                  : { background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground-secondary)" }
-              }
+              onClick={() => setSearch("")}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5"
+              style={{ color: "var(--foreground-muted)" }}
             >
-              {f.label}
-              <span className="font-mono" style={{ opacity: 0.7 }}>{f.count}</span>
+              <X size={14} weight="bold" />
             </button>
-          );
-        })}
-      </div>
-
-      {categories.length > 0 && (
-        <div className="flex items-center gap-2 flex-wrap mb-5">
-          <button
-            onClick={() => setCategory("all")}
-            aria-pressed={category === "all"}
-            className="text-[11px] font-semibold px-2.5 py-1 rounded-full border"
-            style={
-              category === "all"
-                ? { background: "var(--foreground)", borderColor: "var(--foreground)", color: "var(--background)" }
-                : { background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground-muted)" }
-            }
+          )}
+        </div>
+        {categories.length > 0 && (
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label="Filter by category"
+            className="py-2 px-3 rounded-lg text-[15px] border"
+            style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
           >
-            All categories
-          </button>
-          {categories.map((c) => {
-            const active = category === c;
-            const pill = categoryPillStyle(c);
+            <option value="all">All categories</option>
+            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        )}
+        <div className="flex gap-0.5 p-0.5 rounded-lg border" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+          {FILTERS.map((f) => {
+            const active = status === f.value;
             return (
               <button
-                key={c}
-                onClick={() => setCategory(active ? "all" : c)}
+                key={f.value}
+                onClick={() => setStatus(f.value)}
                 aria-pressed={active}
-                className="text-[11px] font-semibold px-2.5 py-1 rounded-full border"
-                style={active ? { ...pill, borderColor: "transparent" } : { background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground-muted)" }}
+                className="text-[13px] font-bold px-3 py-1.5 rounded-md"
+                style={active
+                  ? { background: "var(--primary-light)", color: "var(--primary)" }
+                  : { color: "var(--foreground-secondary)" }}
               >
-                {c}
+                {f.label} {f.count}
               </button>
             );
           })}
         </div>
-      )}
+      </div>
 
       {visible.length === 0 ? (
-        <p className="text-sm py-8 text-center" style={{ color: "var(--foreground-muted)" }}>
+        <p className="text-[15px] py-8 text-center" style={{ color: "var(--foreground-muted)" }}>
           {term
             ? `No courses match "${search.trim()}"${status === "all" ? "" : status === "published" ? " among published" : " among drafts"}.`
+            : category !== "all"
+            ? `No matching courses in ${category}.`
             : status === "published"
               ? "Nothing is published yet."
               : "No drafts - everything is published."}
         </p>
       ) : (
-        <div className="space-y-3 stagger">
+        <ul className="card overflow-hidden">
           {visible.map((course) => {
             const modules = course.modules ?? [];
+            // The course belongs to whoever made it - created_by when it's set,
+            // otherwise the assigned instructor (how every course made before
+            // that column was tracked is credited).
+            const assigned = instructors.find((i) => i.id === course.instructor_id);
+            const author = course.creator?.name || course.creator?.email || assigned?.name || assigned?.email;
             return (
-              <div key={course.id} className="card p-5 flex items-center justify-between gap-4 flex-wrap">
-                <div className="flex-1 min-w-[240px]">
-                  <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                    <span
-                      className="text-[11px] font-semibold px-2 py-1 rounded-full leading-none"
-                      style={
-                        course.published
-                          ? { background: "var(--success-light)", color: "var(--success)" }
-                          : { background: "var(--warning-light)", color: "var(--warning)" }
-                      }
-                    >
-                      {course.published ? "Published" : "Draft"}
-                    </span>
-                    <EditCategory courseId={course.id} category={course.category} existingCategories={categories} />
-                  </div>
-
-                  <h3 className="font-semibold truncate tracking-tight" style={{ color: "var(--foreground)" }}>
-                    {course.title}
-                  </h3>
-                  <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>
-                    <span className="font-mono">{modules.length}</span> module{modules.length !== 1 ? "s" : ""} · /{course.slug}
-                  </p>
-
-                  {(() => {
-                    // The course belongs to whoever made it - created_by when
-                    // it's set, otherwise the assigned instructor (how every
-                    // course made before that column was tracked is credited).
-                    const author =
-                      course.creator?.name || course.creator?.email ||
-                      instructors.find((i) => i.id === course.instructor_id)?.name ||
-                      instructors.find((i) => i.id === course.instructor_id)?.email;
-                    return author ? (
-                      <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>Written by {author}</p>
-                    ) : null;
-                  })()}
-                </div>
-
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <Link
-                    href={`/admin/courses/${course.id}/lessons`}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold border"
-                    style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
-                  >
-                    Lessons
-                  </Link>
-                  <Link
-                    href={`/admin/courses/${course.id}`}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold"
-                    style={{ background: "var(--primary-light)", color: "var(--primary)" }}
-                  >
-                    Edit
-                  </Link>
-                </div>
-              </div>
+              <StaffCourseRow
+                key={course.id}
+                basePath={`/admin/courses/${course.id}`}
+                title={course.title}
+                category={course.category}
+                thumbnailUrl={course.thumbnail_url}
+                published={course.published}
+                meta={`${modules.length} module${modules.length !== 1 ? "s" : ""}${author ? `, by ${author}` : ""}`}
+                categorySlot={<EditCategory courseId={course.id} category={course.category} existingCategories={categories} />}
+              />
             );
           })}
-        </div>
+        </ul>
       )}
     </>
   );

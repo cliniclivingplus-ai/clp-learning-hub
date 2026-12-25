@@ -42,10 +42,10 @@ export default async function VerifyCertificatePage({
           >
             <SealCheck size={22} weight="fill" style={{ color: "var(--success)" }} />
             <div>
-              <p className="text-sm font-semibold" style={{ color: "var(--primary)" }}>
+              <p className="text-[15px] font-bold" style={{ color: "var(--primary)" }}>
                 Valid certificate
               </p>
-              <p className="text-xs" style={{ color: "var(--foreground-secondary)" }}>
+              <p className="text-[13px]" style={{ color: "var(--foreground-secondary)" }}>
                 Issued by Clinic Living Plus and confirmed against our records.
               </p>
             </div>
@@ -67,11 +67,11 @@ export default async function VerifyCertificatePage({
           className="text-center py-20 rounded-2xl border"
           style={{ borderColor: "var(--border)", background: "var(--card)" }}
         >
-          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--warning-light)", color: "var(--warning)" }}><WarningCircle size={22} weight="duotone" /></div>
+          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--warning-light)", color: "var(--warning)" }}><WarningCircle size={22} weight="fill" /></div>
           <h1 className="text-xl font-bold mb-2" style={{ color: "var(--foreground)" }}>
             Certificate not found
           </h1>
-          <p className="text-sm max-w-md mx-auto" style={{ color: "var(--foreground-secondary)" }}>
+          <p className="text-[15px] max-w-md mx-auto" style={{ color: "var(--foreground-secondary)" }}>
             We could not find a valid certificate with this ID. Check the link for typos, or ask the
             certificate holder to resend it.
           </p>

@@ -14,10 +14,10 @@ export default async function InstructorProfilePage() {
     .from("courses").select("*", { count: "exact", head: true }).eq("created_by", actor.id);
 
   return (
-    <div className="p-5 sm:p-6 md:p-10 max-w-5xl">
+    <div className="p-5 sm:p-6 md:p-10 max-w-5xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "var(--foreground)" }}>Profile</h1>
-        <p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>
+        <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>Profile</h1>
+        <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
           Your account and how the hub looks to you.
         </p>
       </div>
@@ -32,17 +32,17 @@ export default async function InstructorProfilePage() {
           {(actor.name || actor.email || "I")[0].toUpperCase()}
         </div>
         <div className="min-w-0">
-          <p className="font-semibold" style={{ color: "var(--foreground)" }}>{actor.name || "Instructor"}</p>
-          <p className="text-sm truncate" style={{ color: "var(--foreground-secondary)" }}>{actor.email}</p>
+          <p className="font-bold" style={{ color: "var(--foreground)" }}>{actor.name || "Instructor"}</p>
+          <p className="text-[15px] truncate" style={{ color: "var(--foreground-secondary)" }}>{actor.email}</p>
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             <span
-              className="text-[11px] font-semibold px-2 py-1 rounded-full"
+              className="text-[13px] font-bold px-2 py-1 rounded-full"
               style={{ background: "var(--accent-teal-light)", color: "var(--accent-teal)" }}
             >
               Instructor
             </span>
             {(authored ?? 0) > 0 && (
-              <span className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+              <span className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                 <span className="font-mono">{authored}</span> course{authored !== 1 ? "s" : ""} written
               </span>
             )}

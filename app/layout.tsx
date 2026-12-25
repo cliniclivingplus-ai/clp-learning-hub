@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import { Nunito } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+
+const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "CLP Learning Hub", template: "%s | CLP Learning Hub" },
@@ -16,14 +17,14 @@ const THEME_SCRIPT = `
 (function () {
   try {
     var t = localStorage.getItem("clp-theme");
-    if (t === "light" || t === "dark") document.documentElement.classList.add(t);
-  } catch (e) {}
+    if (t !== "system") document.documentElement.classList.add(t === "dark" ? "dark" : "light");
+  } catch (e) { document.documentElement.classList.add("light"); }
 })();
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={nunito.variable} suppressHydrationWarning>
       <head>
         {/* next/script rather than a raw tag: React 19 warns that scripts
             rendered inside a component are not executed on the client. */}

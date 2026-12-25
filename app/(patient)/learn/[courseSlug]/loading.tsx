@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="p-5 sm:p-8 max-w-3xl">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
       <div className="skeleton h-6 w-24 rounded-lg mb-6" />
       <div className="skeleton h-40 rounded-2xl mb-6" />
       <div className="space-y-3">

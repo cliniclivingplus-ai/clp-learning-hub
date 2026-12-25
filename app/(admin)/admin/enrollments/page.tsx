@@ -31,12 +31,12 @@ export default async function AdminEnrollmentsPage() {
   const total = requests?.length ?? 0;
 
   return (
-    <div className="p-5 sm:p-8 max-w-5xl">
+    <div className="p-5 sm:p-8 max-w-5xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "var(--foreground)" }}>
+        <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>
           Enrollment requests
         </h1>
-        <p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>
+        <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
           Learners asking to join a course. Approving one enrols them straight away.
         </p>
       </div>
@@ -51,10 +51,10 @@ export default async function AdminEnrollmentsPage() {
             className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4"
             style={{ background: "var(--warning-light)", color: "var(--warning)" }}
           >
-            <ClipboardText size={22} weight="duotone" />
+            <ClipboardText size={22} weight="fill" />
           </div>
-          <h3 className="font-semibold mb-2" style={{ color: "var(--foreground)" }}>No requests yet</h3>
-          <p className="text-sm max-w-md mx-auto" style={{ color: "var(--foreground-secondary)" }}>
+          <h3 className="font-bold mb-2" style={{ color: "var(--foreground)" }}>No requests yet</h3>
+          <p className="text-[15px] max-w-md mx-auto" style={{ color: "var(--foreground-secondary)" }}>
             Requests appear here when a learner asks to join a course. Learners on the Selected
             Courses tier are assigned directly and never appear here.
           </p>

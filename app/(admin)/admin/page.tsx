@@ -1,44 +1,119 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { BookOpen, Users, ClipboardText, GraduationCap, Plus, ArrowRight } from "@phosphor-icons/react/ssr";
+import { BookOpen, Users, ClipboardText, GraduationCap, Plus, PencilLine, CaretRight } from "@phosphor-icons/react/ssr";
+import { accentFor } from "@/lib/categoryColor";
 import StatCard from "@/components/StatCard";
-export const metadata = { title: "Admin Dashboard" };
+import PageHeader from "@/components/ui/PageHeader";
+import { ButtonLink } from "@/components/ui/Button";
+
+export const metadata = { title: "Admin dashboard" };
+
+const formatDate = (value: string) =>
+  new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+
 export default async function AdminDashboardPage() {
   const supabase = await createClient();
-  const [{ count: totalCourses }, { count: totalPatients }, { count: pendingRequests }, { count: activeEnrollments }] = await Promise.all([
-    supabase.from("courses").select("*", { count: "exact", head: true }),
+  const [
+    { count: publishedCourses }, { count: totalPatients }, { count: activeEnrollments },
+    { data: requests, count: pendingRequests }, { count: ungraded }, { data: courses },
+  ] = await Promise.all([
+    supabase.from("courses").select("*", { count: "exact", head: true }).eq("published", true),
     supabase.from("patients").select("*", { count: "exact", head: true }).eq("role", "patient"),
-    supabase.from("enrollment_requests").select("*", { count: "exact", head: true }).eq("status", "requested"),
     supabase.from("enrollments").select("*", { count: "exact", head: true }).eq("status", "active"),
+    supabase.from("enrollment_requests")
+      .select("id, requested_at, patients!enrollment_requests_patient_id_fkey (name, email), courses (title)", { count: "exact" })
+      .eq("status", "requested").order("requested_at", { ascending: true }).limit(5),
+    supabase.from("assignment_submissions").select("*", { count: "exact", head: true }).eq("status", "submitted"),
+    supabase.from("courses").select("id, title, category, published, enrollments (status)").order("created_at", { ascending: false }),
   ]);
-  const stats = [
-    { label: "Published Courses", value: totalCourses ?? 0, icon: <BookOpen size={18} weight="duotone" />, accent: "blue" as const },
-    { label: "Total Learners", value: totalPatients ?? 0, icon: <Users size={18} weight="duotone" />, accent: "purple" as const },
-    { label: "Pending Requests", value: pendingRequests ?? 0, icon: <ClipboardText size={18} weight="duotone" />, accent: "warning" as const, highlight: (pendingRequests ?? 0) > 0 },
-    { label: "Active Enrollments", value: activeEnrollments ?? 0, icon: <GraduationCap size={18} weight="duotone" />, accent: "teal" as const },
-  ];
+
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: me } = await supabase.from("patients").select("name").eq("auth_user_id", user?.id ?? "").maybeSingle();
+  const hello = me?.name ? `Hello, ${me.name}` : "Hello";
+  const pending = pendingRequests ?? 0;
+  const toGrade = ungraded ?? 0;
+  const popularity = ((courses as any[]) || [])
+    .map((c) => ({
+      id: c.id, title: c.title, category: c.category, published: c.published,
+      active: (c.enrollments || []).filter((e: any) => e.status === "active").length,
+      done: (c.enrollments || []).filter((e: any) => e.status === "completed").length,
+    }))
+    .sort((a, b) => b.active + b.done - (a.active + a.done))
+    .slice(0, 5);
+  const busiest = Math.max(1, ...popularity.map((c) => c.active + c.done));
+
   return (
-    <div className="p-5 sm:p-8 max-w-5xl">
-      <div className="mb-8"><h1 className="text-2xl font-bold" style={{ color: "var(--foreground)" }}>Dashboard</h1><p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>CLP Learning Hub overview</p></div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12 stagger">
-        {stats.map((stat) => (
-          <StatCard key={stat.label} label={stat.label} value={stat.value} icon={stat.icon} accent={stat.accent} highlight={stat.highlight} />
-        ))}
+    <div className="p-5 sm:p-8 max-w-6xl mx-auto">
+      <PageHeader
+        title={hello}
+        description={
+          pending + toGrade > 0
+            ? `Waiting for you: ${pending} enrollment request${pending !== 1 ? "s" : ""} and ${toGrade} assignment${toGrade !== 1 ? "s" : ""} to grade.`
+            : "Nothing is waiting for you right now."
+        }
+        actions={<ButtonLink href="/admin/courses/new" icon={<Plus size={16} weight="bold" />}>Create course</ButtonLink>}
+      />
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <StatCard label="Enrollment requests" value={pending} icon={<ClipboardText size={26} weight="fill" />} accent="rose" highlight={pending > 0} />
+        <StatCard label="Active enrollments" value={activeEnrollments ?? 0} icon={<GraduationCap size={26} weight="fill" />} accent="blue" />
+        <StatCard label="Learners" value={totalPatients ?? 0} icon={<Users size={26} weight="fill" />} accent="teal" />
+        <StatCard label="Published courses" value={publishedCourses ?? 0} icon={<BookOpen size={26} weight="fill" />} accent="purple" />
       </div>
-      <div>
-        <h2 className="font-semibold mb-4" style={{ color: "var(--foreground)" }}>Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            { href: "/admin/courses/new", label: "Create a course", icon: <Plus size={18} weight="bold" />, desc: "Add a course to the catalog" },
-            { href: "/admin/enrollments", label: "Review requests", icon: <ClipboardText size={18} weight="duotone" />, desc: `${pendingRequests ?? 0} pending enrollment${(pendingRequests ?? 0) !== 1 ? "s" : ""}` },
-            { href: "/admin/patients", label: "Manage people", icon: <Users size={18} weight="duotone" />, desc: "Set access tiers, view progress" },
-          ].map((action) => (
-            <a key={action.href} href={action.href} className="card card-hover p-5 block group">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>{action.icon}</div>
-              <div className="font-semibold text-sm mb-1" style={{ color: "var(--foreground)" }}>{action.label}</div>
-              <div className="text-xs" style={{ color: "var(--foreground-secondary)" }}>{action.desc}</div>
-            </a>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <section className="card overflow-hidden">
+          <div className="px-5 py-3 flex items-center justify-between gap-3">
+            <h2 className="text-lg">Oldest requests</h2>
+            <Link href="/admin/enrollments" className="text-[15px] font-bold" style={{ color: "var(--primary)" }}>Review all</Link>
+          </div>
+          {((requests as any[]) || []).map((r) => (
+            <Link key={r.id} href="/admin/enrollments" className="flex items-center justify-between gap-4 px-5 py-3.5 border-t hover:bg-card-secondary" style={{ borderColor: "var(--border-light)" }}>
+              <span className="min-w-0">
+                <span className="block font-semibold truncate">{r.patients?.name || r.patients?.email || "Learner"}</span>
+                <span className="block text-[15px] truncate" style={{ color: "var(--foreground-secondary)" }}>{r.courses?.title}</span>
+              </span>
+              <span className="text-[15px] flex-shrink-0" style={{ color: "var(--foreground-muted)" }}>{formatDate(r.requested_at)}</span>
+            </Link>
           ))}
-        </div>
+          {pending === 0 && (
+            <p className="px-5 py-5 text-[15px] border-t" style={{ borderColor: "var(--border-light)", color: "var(--foreground-secondary)" }}>
+              No open requests. New ones appear here when a learner asks to join a course.
+            </p>
+          )}
+          <Link href="/admin/assignments" className="flex items-center gap-3 px-5 py-3 border-t text-[15px] font-semibold hover:bg-card-secondary" style={{ borderColor: "var(--border)" }}>
+            <PencilLine size={18} /> {toGrade} assignment{toGrade !== 1 ? "s" : ""} to grade
+            <CaretRight size={14} weight="bold" className="ml-auto" />
+          </Link>
+        </section>
+
+        <section className="card overflow-hidden">
+          <div className="px-5 py-3 flex items-center justify-between gap-3">
+            <h2 className="text-lg">Learners by course</h2>
+            <Link href="/admin/courses" className="text-[15px] font-bold" style={{ color: "var(--primary)" }}>All courses</Link>
+          </div>
+          {popularity.map((c) => (
+            <Link key={c.id} href={`/admin/courses/${c.id}`} title={c.title} className="block px-5 py-2.5 border-t hover:bg-card-secondary" style={{ borderColor: "var(--border-light)" }}>
+              <span className="block font-bold text-[15px] truncate">
+                {!c.published && <span style={{ color: "var(--warning)" }}>Draft: </span>}{c.title}
+              </span>
+              <span className="mt-1 flex items-center gap-3">
+                <span className="flex flex-1 h-2 rounded-full overflow-hidden" style={{ background: "var(--card-secondary)" }} aria-hidden="true">
+                  <span style={{ width: `${(c.done / busiest) * 100}%`, background: `var(--deep-${accentFor(c.category)})` }} />
+                  <span style={{ width: `${(c.active / busiest) * 100}%`, background: `var(--pop-${accentFor(c.category)})` }} />
+                </span>
+                <span className="w-32 text-right flex-shrink-0 text-[13px]" style={{ color: "var(--foreground-secondary)" }}>
+                  {c.active} active, {c.done} finished
+                </span>
+              </span>
+            </Link>
+          ))}
+          {popularity.length === 0 && (
+            <p className="px-5 py-5 text-[15px] border-t" style={{ borderColor: "var(--border-light)", color: "var(--foreground-secondary)" }}>
+              No courses yet. Create one to get started.
+            </p>
+          )}
+        </section>
       </div>
     </div>
   );

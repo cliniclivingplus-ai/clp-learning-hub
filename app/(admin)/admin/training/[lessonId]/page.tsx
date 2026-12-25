@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, PencilSimple } from "@phosphor-icons/react/ssr";
 import TrainingPlayer from "@/components/TrainingPlayer";
+import { buildBunnyEmbedUrl } from "@/lib/bunnyStream";
 
 export const metadata = { title: "Staff Training" };
 
@@ -24,10 +25,16 @@ export default async function TrainingLessonPage({
   // Every lesson across every module, in the order it should be watched, so
   // Previous/Next can walk the whole training programme rather than staying
   // inside one module.
-  const { data: modules } = await supabase
+  const withBunny = await supabase
     .from("training_modules")
-    .select("id, order, training_lessons(id, title, order, drive_file_id, notes)")
+    .select("id, order, training_lessons(id, title, order, drive_file_id, bunny_video_id, notes)")
     .order("order");
+  const modules = !withBunny.error
+    ? withBunny.data
+    : (await supabase
+        .from("training_modules")
+        .select("id, order, training_lessons(id, title, order, drive_file_id, notes)")
+        .order("order")).data;
 
   const allLessons = (modules || [])
     .flatMap((m: any) =>
@@ -51,29 +58,30 @@ export default async function TrainingLessonPage({
     .maybeSingle();
 
   return (
-    <div className="p-5 sm:p-8 max-w-4xl">
+    <div className="p-5 sm:p-8 max-w-4xl mx-auto">
       <div className="flex items-center justify-between gap-3 mb-4">
         <Link
           href={`${basePath}/training`}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold"
+          className="inline-flex items-center gap-1.5 text-[15px] font-bold"
           style={{ color: "var(--foreground-secondary)" }}
         >
           <ArrowLeft size={14} weight="bold" /> All training
         </Link>
         <Link
           href={`${basePath}/training/${lesson.id}/edit`}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold"
+          className="inline-flex items-center gap-1.5 text-[15px] font-bold"
           style={{ color: "var(--primary)" }}
         >
           <PencilSimple size={14} weight="bold" /> Edit
         </Link>
       </div>
 
-      <h1 className="text-xl font-bold mb-6" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
+      <h1 className="text-2xl md:text-3xl mb-6" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
 
       <TrainingPlayer
         lessonId={lesson.id}
         driveFileId={lesson.drive_file_id}
+        bunnyEmbedUrl={lesson.bunny_video_id ? buildBunnyEmbedUrl(lesson.bunny_video_id) : null}
         notes={lesson.notes}
         isCompleted={!!progress}
         prevLesson={prevLesson ? { id: prevLesson.id, title: prevLesson.title } : null}
