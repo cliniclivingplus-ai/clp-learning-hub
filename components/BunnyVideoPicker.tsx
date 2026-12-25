@@ -258,7 +258,7 @@ export default function BunnyVideoPicker({
                     />
                     <div
                       onClick={() => !uploading && fileInputRef.current?.click()}
-                      className="rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition-colors"
+                      className="rounded-2xl border border-dashed p-10 text-center cursor-pointer transition-colors"
                       style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}
                     >
                       <CloudArrowUp size={36} weight="fill" className="mx-auto mb-3" style={{ color: "var(--primary)" }} />
@@ -296,7 +296,7 @@ export default function BunnyVideoPicker({
                           onChange={(e) => setSearch(e.target.value)}
                           onKeyDown={(e) => e.key === "Enter" && loadLibrary(search)}
                           placeholder="Search Bunny library…"
-                          className="w-full pl-8 pr-3 py-2 rounded-xl border-2 text-[13px]"
+                          className="w-full pl-8 pr-3 py-2 rounded-xl border text-[13px]"
                           style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
                         />
                       </div>
@@ -304,7 +304,7 @@ export default function BunnyVideoPicker({
                         type="button"
                         onClick={() => loadLibrary(search)}
                         disabled={loadingList}
-                        className="px-3 py-2 rounded-xl border-2 text-[13px] font-bold inline-flex items-center gap-1"
+                        className="px-3 py-2 rounded-xl border text-[13px] font-bold inline-flex items-center gap-1"
                         style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
                       >
                         <ArrowsClockwise size={13} className={loadingList ? "animate-spin" : ""} /> Refresh

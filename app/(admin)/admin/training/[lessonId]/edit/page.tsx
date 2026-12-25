@@ -64,7 +64,7 @@ export default function EditTrainingLessonPage({ params }: { params: Promise<{ l
         <div className="card p-6">
           <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Lesson Title</label>
           <input type="text" value={title} onChange={(e) => setTitle(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+            className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
         </div>
 
@@ -75,7 +75,7 @@ export default function EditTrainingLessonPage({ params }: { params: Promise<{ l
           </p>
           <input type="text" value={driveInput} onChange={(e) => setDriveInput(e.target.value)}
             placeholder="https://drive.google.com/file/d/.../view"
-            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+            className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           {driveInput.trim() && (
             <p className="text-[13px] mt-2" style={{ color: parseDriveFileId(driveInput) ? "var(--success)" : "var(--danger)" }}>

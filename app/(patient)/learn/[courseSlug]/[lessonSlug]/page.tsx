@@ -163,12 +163,12 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
   }
 
   return (
-    <div className="max-w-[90rem] mx-auto px-4 sm:px-6 py-6" style={worldStyle(accentFor(course.category))}>
-      <Link href={`/learn/${courseSlug}`} className="text-base font-extrabold mb-4 inline-flex items-center gap-1.5 hover:underline" style={{ color: "var(--foreground-secondary)" }}>
+    <div className="page-width py-6" style={worldStyle(accentFor(course.category))}>
+      <Link href={`/learn/${courseSlug}`} className="text-sm font-medium mb-4 inline-flex items-center gap-1.5 hover:underline" style={{ color: "var(--foreground-secondary)" }}>
         <ArrowLeft size={14} weight="bold" /> {course.title}
       </Link>
 
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
         <div className="flex-1 min-w-0 w-full">
           <LessonPlayer
             lessonId={lesson.id}

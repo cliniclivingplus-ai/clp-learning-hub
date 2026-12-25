@@ -100,13 +100,13 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
           <div>
             <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Lesson Title</label>
             <input type="text" value={title} onChange={e => setTitle(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+              className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
           <div>
             <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>URL Slug</label>
             <input type="text" value={slug} onChange={e => setSlug(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+              className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
         </div>
@@ -115,7 +115,7 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
           <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>YouTube Video</label>
           <input type="text" value={youtubeId} onChange={e => setYoutubeId(e.target.value)}
             placeholder="https://youtube.com/watch?v=... or video ID"
-            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px] mb-4"
+            className="w-full px-4 py-2.5 rounded-xl border text-[15px] mb-4"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           {videoPreviewId && videoPreviewId.length >= 10 && (
             <div className="rounded-xl overflow-hidden" style={{ aspectRatio: "16/9", background: "#000" }}>
@@ -140,11 +140,11 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
           <div className="flex items-center gap-2">
             <input type="text" value={bunnyVideoId} onChange={(e) => setBunnyVideoId(e.target.value)}
               placeholder="Bunny Video GUID (auto-filled when uploaded or picked)"
-              className="flex-1 px-4 py-2.5 rounded-xl border-2 text-[15px] font-mono"
+              className="flex-1 px-4 py-2.5 rounded-xl border text-[15px] font-mono"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
             {bunnyVideoId && (
               <button type="button" onClick={() => setBunnyVideoId("")}
-                className="px-3 py-2.5 rounded-xl border-2 text-[13px] font-bold"
+                className="px-3 py-2.5 rounded-xl border text-[13px] font-bold"
                 style={{ borderColor: "var(--border)", color: "var(--danger)" }}>
                 Clear
               </button>
@@ -167,7 +167,7 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
           </p>
           <input type="text" value={driveInput} onChange={(e) => setDriveInput(e.target.value)}
             placeholder="https://drive.google.com/file/d/.../view"
-            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+            className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           {driveInput.trim() && (
             <p className="text-[13px] mt-2" style={{ color: parseDriveFileId(driveInput) ? "var(--success)" : "var(--danger)" }}>
@@ -193,7 +193,7 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
           </p>
           <input type="text" value={audioDriveInput} onChange={(e) => setAudioDriveInput(e.target.value)}
             placeholder="https://drive.google.com/file/d/.../view"
-            className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+            className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           {audioDriveInput.trim() && (
             <p className="text-[13px] mt-2" style={{ color: parseDriveFileId(audioDriveInput) ? "var(--success)" : "var(--danger)" }}>

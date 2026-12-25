@@ -1,21 +1,35 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   CLP Learning Hub v3: bright and playful.
-   Violet leads, yellow is the loud button, and every course topic owns a hue.
-   Never hardcode hex in components; always reference these variables.
+   CLP Learning Hub v4: glass.
+   A soft field of colour sits behind everything (body::before) and surfaces are
+   panes of frosted glass on top of it. Violet leads; every course topic owns a
+   hue. Never hardcode hex in components; always reference these variables.
 
    Each hue has four strengths:
-     --pop-x           vivid fill for artwork and shapes, never behind text
+     --pop-x           vivid glow and artwork, never behind small text
      --deep-x          banner background, safe under white text
      --accent-x        text and icons on the page (changes with the theme)
      --accent-x-light  soft tint behind them
+
+   Surfaces:
+     .card      a pane in the page. Translucent only: there is nothing sharp
+                behind it, so a blur would cost speed and change nothing.
+     .glass     blurs what is behind it. For bars that content scrolls under,
+                and for panes placed on a .world-surface or .ink-surface.
+     .popover   nearly solid, for menus and dialogs that cover other text.
+   --card itself stays solid, for form fields.
+
+   Every page uses .page-width, so its content lines up with the header.
 
    Note: --radius-lg and --radius-xl also drive Tailwind's rounded-lg and
    rounded-xl, so changing them here changes every button and input.
    --------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff; --workspace: #f6f4fc; --card: #ffffff; --card-secondary: #f6f4fc;
+  --background: #ffffff; --workspace: #f1f1fb; --card: #ffffff; --card-secondary: rgba(88, 70, 190, 0.065);
+
+  --glass: rgba(255, 255, 255, 0.66); --glass-bar: rgba(255, 255, 255, 0.72); --glass-solid: rgba(255, 255, 255, 0.94);
+  --glass-edge: rgba(255, 255, 255, 0.9); --glow: 1;
 
   --primary: #6633ee; --primary-hover: #5827d8; --primary-light: #ede7ff; --on-primary: #ffffff; --primary-edge: #4517b8;
   --secondary: #c9b8ff; --secondary-light: #f6f2ff;
@@ -23,7 +37,7 @@
   /* Dark brand surface. Stays dark in both themes. */
   --ink: #4a1fc4; --ink-raised: #5c33d6; --ink-border: #8a6bea;
   --on-ink: #ffffff; --on-ink-muted: #e2d9ff;
-  --highlight: #ffd233; --on-highlight: #2b1a00; --highlight-edge: #d99a00;
+  --highlight: #ffc94d; --on-highlight: #2b1a00;
 
   /* Neutral aliases. `beige` names are kept so existing markup keeps working. */
   --beige: #e6e1f3; --beige-light: #f3f0fa;
@@ -49,14 +63,14 @@
   --accent-amber: #b04700;  --accent-amber-light: #ffecd0;
   --accent-indigo: #3b45d6; --accent-indigo-light: #e3e6ff;
 
-  --border: #e6e1f3; --border-light: #efebf8;
+  --border: rgba(58, 40, 130, 0.13); --border-light: rgba(58, 40, 130, 0.08);
   --scrollbar: #d3cbe8; --scrollbar-hover: #a79cc6;
 
   --shadow-sm: 0 1px 2px rgba(50,20,120,0.05);
-  --shadow-md: 0 8px 24px -10px rgba(50,20,120,0.16);
-  --shadow-lg: 0 24px 48px -20px rgba(50,20,120,0.26);
+  --shadow-md: 0 1px 2px rgba(45,30,110,0.04), 0 12px 32px -16px rgba(45,30,110,0.18);
+  --shadow-lg: 0 2px 6px rgba(45,30,110,0.05), 0 28px 56px -24px rgba(45,30,110,0.32);
   --ring: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
-  --radius-sm: 8px; --radius-md: 10px; --radius-lg: 12px; --radius-xl: 14px; --radius-card: 22px;
+  --radius-sm: 8px; --radius-md: 10px; --radius-lg: 12px; --radius-xl: 14px; --radius-card: 20px;
 
   /* Motion. One easing curve for the whole app so nothing feels foreign. */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -64,7 +78,10 @@
 }
 
 .dark {
-  --background: #131119; --workspace: #131119; --card: #1e1b28; --card-secondary: #292536;
+  --background: #16141f; --workspace: #0f0d18; --card: #1e1b2a; --card-secondary: rgba(255, 255, 255, 0.06);
+
+  --glass: rgba(42, 38, 62, 0.58); --glass-bar: rgba(20, 18, 32, 0.72); --glass-solid: rgba(32, 29, 46, 0.96);
+  --glass-edge: rgba(255, 255, 255, 0.1); --glow: 0.55;
 
   --primary: #b69cff; --primary-hover: #c9b6ff; --primary-light: #3a2a6b; --on-primary: #1c0a52; --primary-edge: #7f5fe0;
   --secondary: #b69cff; --secondary-light: #3a2a6b;
@@ -87,7 +104,7 @@
   --accent-amber: #fbbf24;  --accent-amber-light: #573209;
   --accent-indigo: #98a2fb; --accent-indigo-light: #29306e;
 
-  --border: #383348; --border-light: #2d293b;
+  --border: rgba(255, 255, 255, 0.13); --border-light: rgba(255, 255, 255, 0.08);
   --scrollbar: #4b445f; --scrollbar-hover: #6b6285;
 
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.30);
@@ -98,7 +115,10 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
-  --background: #131119; --workspace: #131119; --card: #1e1b28; --card-secondary: #292536;
+  --background: #16141f; --workspace: #0f0d18; --card: #1e1b2a; --card-secondary: rgba(255, 255, 255, 0.06);
+
+  --glass: rgba(42, 38, 62, 0.58); --glass-bar: rgba(20, 18, 32, 0.72); --glass-solid: rgba(32, 29, 46, 0.96);
+  --glass-edge: rgba(255, 255, 255, 0.1); --glow: 0.55;
 
   --primary: #b69cff; --primary-hover: #c9b6ff; --primary-light: #3a2a6b; --on-primary: #1c0a52; --primary-edge: #7f5fe0;
   --secondary: #b69cff; --secondary-light: #3a2a6b;
@@ -121,7 +141,7 @@
   --accent-amber: #fbbf24;  --accent-amber-light: #573209;
   --accent-indigo: #98a2fb; --accent-indigo-light: #29306e;
 
-  --border: #383348; --border-light: #2d293b;
+  --border: rgba(255, 255, 255, 0.13); --border-light: rgba(255, 255, 255, 0.08);
   --scrollbar: #4b445f; --scrollbar-hover: #6b6285;
 
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.30);
@@ -140,40 +160,78 @@
   --color-success: var(--success); --color-warning: var(--warning); --color-danger: var(--danger); --color-info: var(--info);
   --color-border: var(--border); --color-border-light: var(--border-light);
   --color-on-primary: var(--on-primary);
-  --font-display: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  /* Two emphasis weights only. Everything written as bold or extrabold lands here. */
+  --font-weight-bold: 600; --font-weight-extrabold: 650; --font-weight-semibold: 600;
+  --font-display: var(--font-app), system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
-  background: var(--background); color: var(--foreground); min-height: 100dvh;
-  font-family: var(--font-nunito), ui-rounded, system-ui, sans-serif; font-weight: 500;
+  background: var(--workspace); color: var(--foreground); min-height: 100dvh;
+  font-family: var(--font-app), system-ui, sans-serif; font-weight: 450;
   text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
 }
-h1, h2, .display { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.02em; text-wrap: balance; }
+/* The field of colour the glass sits on. Fixed, so it never scrolls or repaints. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--glow);
+  background:
+    radial-gradient(44rem 34rem at 6% -6%, color-mix(in srgb, var(--pop-purple) 34%, transparent), transparent 70%),
+    radial-gradient(46rem 36rem at 98% 4%, color-mix(in srgb, var(--pop-blue) 32%, transparent), transparent 70%),
+    radial-gradient(40rem 34rem at 88% 96%, color-mix(in srgb, var(--pop-rose) 22%, transparent), transparent 70%),
+    radial-gradient(42rem 34rem at 8% 100%, color-mix(in srgb, var(--pop-teal) 24%, transparent), transparent 70%);
+}
+h1, h2, .display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+.page-width { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1rem; }
+@media (min-width: 640px) { .page-width { padding-inline: 1.5rem; } }
 .font-mono, .tabular { font-family: inherit; font-variant-numeric: tabular-nums; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
 ::selection { background: color-mix(in srgb, var(--primary) 20%, transparent); color: var(--foreground); }
-.card { background: var(--card); border: 2px solid var(--border); border-radius: var(--radius-card); }
-.card-flat { background: var(--card); border: 2px solid var(--border); border-radius: var(--radius-card); }
+.card, .card-flat {
+  background: var(--glass); border: 1px solid var(--glass-edge); border-radius: var(--radius-card);
+  box-shadow: 0 0 0 1px var(--border-light), var(--shadow-md);
+}
+.card-flat { box-shadow: 0 0 0 1px var(--border-light); }
+.glass { background: var(--glass-bar); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); }
+/* On a coloured surface the pane is clear glass with white text. */
+.world-surface .glass, .ink-surface .glass {
+  background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.26);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.popover {
+  background: var(--glass-solid); box-shadow: 0 0 0 1px var(--border), var(--shadow-lg);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card, .card-flat, .glass, .popover, .sidebar-surface { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 .card-hover { transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease); }
-.card-hover:hover { border-color: var(--pop, var(--primary)); box-shadow: 0 6px 0 var(--pop, var(--primary)); transform: translateY(-6px); }
-.card-hover:active { box-shadow: none; transform: none; }
+.card-hover:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--pop, var(--primary)) 45%, transparent), var(--shadow-lg); transform: translateY(-3px); }
+.card-hover:active { transform: none; }
 .clinical-gradient { background: linear-gradient(135deg, var(--primary-light) 0%, var(--card-secondary) 100%); }
-/* Buttons have a solid lower edge and sink onto it when pressed. */
-.primary-gradient { background: var(--primary); color: var(--on-primary); box-shadow: 0 4px 0 var(--primary-edge); font-weight: 800; }
+.primary-gradient {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 90%, white), var(--primary)); color: var(--on-primary);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 8px 18px -10px color-mix(in srgb, var(--primary) 80%, transparent); font-weight: 600;
+}
 .primary-gradient:hover { background: var(--primary-hover); }
 .primary-gradient:disabled { box-shadow: none; }
-.primary-gradient:not(:disabled):active { transform: translateY(4px) !important; box-shadow: none; }
-.ink-surface { background: var(--ink); color: var(--on-ink); }
+.ink-surface {
+  --pop: var(--pop-purple); color: var(--on-ink);
+  background:
+    radial-gradient(26rem 20rem at 100% 0%, color-mix(in srgb, var(--pop-blue) 45%, transparent), transparent 72%),
+    radial-gradient(24rem 18rem at 62% 120%, color-mix(in srgb, var(--pop-rose) 42%, transparent), transparent 72%),
+    var(--ink);
+}
 /* The staff sidebar follows the theme. It remaps the ink tokens so the logo and
    nav items inside it need no second set of styles. */
 .sidebar-surface {
   --on-ink: var(--foreground); --on-ink-muted: var(--foreground-secondary);
   --ink-raised: var(--primary-light); --ink-border: var(--border);
-  background: var(--card); color: var(--foreground); border-right: 2px solid var(--border);
+  background: var(--glass-bar); color: var(--foreground); border-right: 1px solid var(--border-light);
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
 }
 header.sidebar-surface { border-right: 0; border-bottom: 1px solid var(--border); }
 .section-surface { background: var(--card-secondary); }
@@ -200,6 +258,7 @@ button:not(:disabled):active, a[role="button"]:active { transform: translateY(1p
 @media print {
   @page { size: A4 landscape; margin: 12mm; }
   body { background: #fff; }
+  body::before { display: none; }
   .print-hidden, aside, nav, footer { display: none !important; }
   main { overflow: visible !important; }
   .print-area { padding: 0 !important; max-width: none !important; }
@@ -248,23 +307,26 @@ button:not(:disabled):active, a[role="button"]:active { transform: translateY(1p
 /* Sidebar navigation, inside .sidebar-surface. */
 .nav-item { color: var(--foreground-secondary); }
 .nav-item:hover { background: var(--card-secondary); color: var(--foreground); }
-.nav-item[data-active="true"] { background: var(--primary); color: var(--on-primary); font-weight: 800; }
+.nav-item[data-active="true"] { background: var(--primary-light); color: var(--primary); }
 
 /* Pills for the top navigation and the lesson tabs. */
-.tab-link { padding: 0.5rem 1rem; border-radius: 999px; font-weight: 700; color: var(--foreground-secondary); }
+.tab-link { padding: 0.45rem 0.9rem; border-radius: 999px; font-weight: 600; color: var(--foreground-secondary); }
 .tab-link:hover { background: var(--card-secondary); color: var(--foreground); }
 .tab-link[data-active="true"] { background: var(--primary-light); color: var(--primary); }
 
-/* The loud button, for coloured surfaces only. */
-.btn-highlight { background: var(--highlight); color: var(--on-highlight); box-shadow: 0 4px 0 var(--highlight-edge); font-weight: 800; }
-.btn-highlight:hover { background: color-mix(in srgb, var(--highlight) 82%, white); }
-.btn-highlight:active { transform: translateY(4px); box-shadow: none; }
+/* The main button on a coloured surface: white, with the surface's own colour. */
+.btn-highlight { background: #ffffff; color: var(--deep, var(--ink)); box-shadow: 0 10px 24px -12px rgba(10, 5, 50, 0.6); font-weight: 600; }
+.btn-highlight:hover { background: rgba(255, 255, 255, 0.88); }
 
 /* A banner in the colour of the topic. Pair with worldStyle(). */
 .world-surface {
   --on-ink-muted: color-mix(in srgb, white 88%, var(--deep)); --on-ink: #ffffff;
   --ink-border: color-mix(in srgb, white 45%, var(--deep));
-  background: var(--deep); color: var(--on-ink);
+  color: var(--on-ink);
+  background:
+    radial-gradient(24rem 18rem at 100% 0%, color-mix(in srgb, var(--pop) 42%, transparent), transparent 72%),
+    radial-gradient(22rem 16rem at 40% 130%, color-mix(in srgb, var(--pop-purple) 50%, transparent), transparent 72%),
+    var(--deep);
 }
 .ink-surface a:focus-visible, .ink-surface button:focus-visible,
 .world-surface a:focus-visible, .world-surface button:focus-visible { outline-color: var(--highlight); }

@@ -364,7 +364,7 @@ export default function LessonPlayer({
 
       {bunnyEmbedUrl ? (
         // Signed Bunny Stream adaptive HLS player (built-in speed, quality, captions, resume)
-        <div className="rounded-[24px] overflow-hidden mb-5" style={{ aspectRatio: "16/9", background: "#000" }}>
+        <div className="rounded-[20px] overflow-hidden mb-5" style={{ aspectRatio: "16/9", background: "#000" }}>
           <iframe
             key={lessonId}
             src={bunnyEmbedUrl}
@@ -378,7 +378,7 @@ export default function LessonPlayer({
         // Served from our own route, which checks the enrollment on every
         // request. controlsList hides the browser's download button - a
         // courtesy, not a control; the route is the actual gate.
-        <div className="rounded-[24px] overflow-hidden mb-3" style={{ aspectRatio: "16/9", background: "#000" }}>
+        <div className="rounded-[20px] overflow-hidden mb-3" style={{ aspectRatio: "16/9", background: "#000" }}>
           <video
             key={lessonId}
             ref={(el) => { mediaRef.current = el; }}
@@ -394,7 +394,7 @@ export default function LessonPlayer({
           />
         </div>
       ) : youtubeVideoId ? (
-        <div className="rounded-[24px] overflow-hidden mb-3" style={{ aspectRatio: "16/9", background: "#000" }}>
+        <div className="rounded-[20px] overflow-hidden mb-3" style={{ aspectRatio: "16/9", background: "#000" }}>
           <div ref={containerRef} className="w-full h-full" />
         </div>
       ) : audioFileId ? (
@@ -504,28 +504,28 @@ export default function LessonPlayer({
 
       <div className="flex items-start justify-between gap-x-8 gap-y-4 flex-wrap mb-5">
         <div className="min-w-0 flex-1 basis-72">
-          <p className="text-[15px] font-extrabold mb-1" style={{ color: "var(--world-text, var(--primary))" }}>{moduleName}, lesson {currentIndex + 1} of {totalLessons}</p>
-          <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>{title}</h1>
+          <p className="text-sm font-medium mb-1" style={{ color: "var(--world-text, var(--primary))" }}>{moduleName}, lesson {currentIndex + 1} of {totalLessons}</p>
+          <h1 className="text-2xl md:text-[1.75rem]" style={{ color: "var(--foreground)" }}>{title}</h1>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {prevLesson && (
             <Link href={`/learn/${courseSlug}/${prevLesson.slug}`} title={prevLesson.title}
-              className="px-4 py-2.5 rounded-xl text-[15px] font-extrabold border-2 inline-flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl text-[15px] font-extrabold border inline-flex items-center gap-1.5"
               style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
               <ArrowLeft size={14} weight="bold" /> Previous
             </Link>
           )}
           {!completed && nextLesson && (
             <Link href={`/learn/${courseSlug}/${nextLesson.slug}`} title={nextLesson.title}
-              className="px-4 py-2.5 rounded-xl text-[15px] font-extrabold border-2 inline-flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl text-[15px] font-extrabold border inline-flex items-center gap-1.5"
               style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
               Next <ArrowRight size={14} weight="bold" />
             </Link>
           )}
           {completed ? (
             <>
-              <span className="pop-in inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[15px] font-extrabold" style={{ background: "var(--highlight)", color: "var(--on-highlight)" }}>
-                <CheckCircle size={22} weight="fill" /> Completed
+              <span className="pop-in inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[15px] font-extrabold" style={{ background: "var(--success-light)", color: "var(--success)" }}>
+                <CheckCircle size={18} weight="fill" /> Completed
               </span>
               <Link href={nextLesson ? `/learn/${courseSlug}/${nextLesson.slug}` : `/learn/${courseSlug}`}
                 className="px-6 py-2.5 rounded-xl text-[15px] primary-gradient inline-flex items-center gap-1.5">
@@ -541,12 +541,12 @@ export default function LessonPlayer({
         </div>
       </div>
 
-      <div role="tablist" aria-label="Lesson content" className="flex gap-1 mb-6 p-1.5 rounded-full border-2 w-fit max-w-full overflow-x-auto" style={{ borderColor: "var(--border)" }}>
+      <div role="tablist" aria-label="Lesson content" className="flex gap-1 mb-6 p-1 rounded-full w-fit max-w-full overflow-x-auto card-flat" style={{ borderRadius: 999 }}>
         {tabs.map((t) => (
           <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`}
             aria-selected={activeTab === t.id} data-active={activeTab === t.id}
             onClick={() => setChosenTab(t.id)}
-            className="tab-link text-base whitespace-nowrap">
+            className="tab-link text-sm whitespace-nowrap">
             {t.label}
           </button>
         ))}
@@ -556,7 +556,7 @@ export default function LessonPlayer({
           drafted comments survive a look at another tab. */}
       {notes && (
         <div role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" hidden={activeTab !== "notes"}>
-          <div className="prose-content text-[17px] leading-relaxed max-w-[70ch]" style={{ color: "var(--foreground-secondary)" }}
+          <div className="prose-content text-base leading-relaxed max-w-[70ch]" style={{ color: "var(--foreground-secondary)" }}
             dangerouslySetInnerHTML={{ __html: notes }} />
         </div>
       )}

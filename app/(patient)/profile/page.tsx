@@ -47,9 +47,9 @@ export default async function ProfilePage() {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-14">
-      <header className="mb-8">
-        <h1 className="text-2xl md:text-4xl md:text-5xl tracking-tight" style={{ color: "var(--foreground)" }}>
+    <div className="page-width pt-8 pb-14 md:pt-10">
+      <header className="mb-6">
+        <h1 className="text-2xl md:text-[2rem]" style={{ color: "var(--foreground)" }}>
           Profile
         </h1>
         <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
@@ -102,16 +102,15 @@ export default async function ProfilePage() {
         </div>
 
         <aside className="space-y-6">
-          <div className="card p-6">
-            <h2 className="font-bold mb-4" style={{ color: "var(--foreground)" }}>Your learning</h2>
+          <div>
+            <h2 className="text-lg mb-3">Your learning</h2>
             <div className="grid grid-cols-2 gap-3">
               {stats.map((stat) => (
                 <StatCard key={stat.label} label={stat.label} value={stat.value} icon={stat.icon} accent={stat.accent} />
               ))}
             </div>
             <div
-              className="flex items-center gap-4 mt-5 pt-4 flex-wrap"
-              style={{ borderTop: "1px solid var(--border-light)" }}
+              className="flex items-center gap-4 mt-4 flex-wrap"
             >
               <Link href="/my-learning" className="text-[15px] font-bold inline-flex items-center gap-1.5" style={{ color: "var(--primary)" }}>
                 My Learning <ArrowRight size={13} weight="bold" />

@@ -90,7 +90,7 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
         </div>
         <button
           onClick={() => { setDraft({ ...DEFAULT_TEMPLATE }); setMessage(null); }}
-          className="text-[15px] font-bold px-4 py-2.5 rounded-xl border-2 inline-flex items-center gap-2"
+          className="text-[15px] font-bold px-4 py-2.5 rounded-xl border inline-flex items-center gap-2"
           style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
         >
           <ArrowCounterClockwise size={14} weight="bold" /> Reset to defaults
@@ -112,7 +112,7 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
                     maxLength={field.max}
                     rows={3}
                     onChange={(e) => set(field.key, e.target.value as any)}
-                    className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+                    className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
                     style={inputStyle}
                   />
                 ) : (
@@ -120,7 +120,7 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
                     value={value}
                     maxLength={field.max}
                     onChange={(e) => set(field.key, e.target.value as any)}
-                    className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+                    className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
                     style={inputStyle}
                   />
                 )}
@@ -140,14 +140,14 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
                 type="color"
                 value={draft.accent_color}
                 onChange={(e) => set("accent_color", e.target.value)}
-                className="w-11 h-11 rounded-xl border-2 cursor-pointer"
+                className="w-11 h-11 rounded-xl border cursor-pointer"
                 style={{ borderColor: "var(--border)", background: "var(--background)" }}
                 aria-label="Accent colour"
               />
               <input
                 value={draft.accent_color}
                 onChange={(e) => set("accent_color", e.target.value)}
-                className="flex-1 px-4 py-2.5 rounded-xl border-2 text-[15px] font-mono"
+                className="flex-1 px-4 py-2.5 rounded-xl border text-[15px] font-mono"
                 style={inputStyle}
               />
             </div>

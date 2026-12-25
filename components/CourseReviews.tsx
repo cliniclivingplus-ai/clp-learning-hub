@@ -103,7 +103,7 @@ export default function CourseReviews({
             placeholder="What did you find useful about this course? (optional)"
             rows={4}
             maxLength={2000}
-            className="w-full mt-4 px-4 py-2.5 rounded-xl border-2 text-[15px]"
+            className="w-full mt-4 px-4 py-2.5 rounded-xl border text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
           />
           {error && <p className="text-[13px] mt-2" style={{ color: "var(--danger)" }}>{error}</p>}

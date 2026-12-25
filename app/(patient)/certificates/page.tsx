@@ -31,24 +31,24 @@ export default async function CertificatesPage() {
   }));
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-14">
-      <div className="mb-8">
-        <h1 className="text-4xl md:text-6xl" style={{ color: "var(--foreground)" }}>Certificates</h1>
+    <div className="page-width pt-8 pb-14 md:pt-10">
+      <div className="mb-6">
+        <h1 className="text-2xl md:text-[2rem]" style={{ color: "var(--foreground)" }}>Certificates</h1>
         <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
           Every course you finish earns a verifiable certificate.
         </p>
       </div>
 
       {rows.length > 0 ? (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {rows.map((row) => (
             <div key={row.enrollmentId} className="card p-5 flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-4 flex-1 min-w-[200px]">
                 <div
-                  className="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0"
-                  style={{ background: "var(--deep-amber)" }}
+                  className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style={{ background: "var(--accent-amber-light)", color: "var(--accent-amber)" }}
                 >
-                  <Certificate size={34} weight="fill" color="white" />
+                  <Certificate size={24} weight="fill" />
                 </div>
                 <div className="min-w-0">
                   {row.course?.category && (
@@ -59,7 +59,7 @@ export default async function CertificatesPage() {
                       {row.course.category}
                     </span>
                   )}
-                  <h2 className="font-bold mt-2" style={{ color: "var(--foreground)" }}>
+                  <h2 className="text-base leading-snug mt-1.5" style={{ color: "var(--foreground)" }}>
                     {row.course?.title}
                   </h2>
                   {row.certificate ? (
@@ -89,8 +89,7 @@ export default async function CertificatesPage() {
         </div>
       ) : (
         <div
-          className="text-center py-20 rounded-2xl border"
-          style={{ borderColor: "var(--border)", background: "var(--card)" }}
+          className="card text-center px-6 py-16"
         >
           <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--accent-amber-light)", color: "var(--accent-amber)" }}><Certificate size={22} weight="fill" /></div>
           <p className="mb-1" style={{ color: "var(--foreground-secondary)" }}>

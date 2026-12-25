@@ -287,7 +287,7 @@ export default function PersonRow({
                   </p>
                 </div>
                 <button onClick={resetPassword} disabled={busy || password.length < 8}
-                  className="text-[15px] font-bold px-4 py-2 rounded-xl border-2 inline-flex items-center gap-2 disabled:opacity-60"
+                  className="text-[15px] font-bold px-4 py-2 rounded-xl border inline-flex items-center gap-2 disabled:opacity-60"
                   style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
                   <Key size={14} weight="bold" /> Change password
                 </button>
@@ -299,7 +299,7 @@ export default function PersonRow({
                     {person.role === "instructor" ? "they wrote or were assigned to stay" : "they were enrolled in stay"}, unaffected.
                   </p>
                   <button onClick={deleteAccount} disabled={busy}
-                    className="text-[15px] font-bold px-4 py-2 rounded-xl border-2 inline-flex items-center gap-2 disabled:opacity-60"
+                    className="text-[15px] font-bold px-4 py-2 rounded-xl border inline-flex items-center gap-2 disabled:opacity-60"
                     style={
                       armedForDelete
                         ? { borderColor: "var(--danger)", background: "var(--danger)", color: "white" }

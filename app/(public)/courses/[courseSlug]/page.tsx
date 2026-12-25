@@ -3,7 +3,7 @@ import { ArrowLeft, CaretDown, Certificate, Clock, PlayCircle, Stack } from "@ph
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import EnrollButton from "./EnrollButton";
-import { accentAt, accentFor, worldStyle } from "@/lib/categoryColor";
+import { accentFor, worldStyle } from "@/lib/categoryColor";
 import { categoryIcon } from "@/lib/categoryIcon";
 import CourseCover from "@/components/CourseCover";
 import CourseReviews from "@/components/CourseReviews";
@@ -84,75 +84,73 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
   const hasReviews = (course.review_count ?? 0) > 0;
 
   return (
-    <div style={worldStyle(accentFor(course.category))}>
-      <section className="world-surface relative overflow-hidden">
-        <span className="absolute right-0 top-0 w-44 h-44 rounded-bl-full" style={{ background: "var(--pop)" }} aria-hidden="true" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-12 lg:pb-16 lg:pr-[27rem]">
-          <Link href="/courses" className="text-[15px] inline-flex items-center gap-1.5 mb-8 hover:underline" style={{ color: "var(--on-ink-muted)" }}>
-            <ArrowLeft size={14} weight="bold" /> All courses
-          </Link>
+    <div className="page-width pt-5 pb-14" style={worldStyle(accentFor(course.category))}>
+      <Link href="/courses" className="text-sm font-medium mb-4 inline-flex items-center gap-1.5 hover:underline" style={{ color: "var(--foreground-secondary)" }}>
+        <ArrowLeft size={14} weight="bold" /> All courses
+      </Link>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_21rem] gap-6 items-start">
+        <section className="world-surface rounded-[20px] overflow-hidden px-6 py-7 sm:px-8 sm:py-9">
           {course.category && (
-            <p className="flex w-fit items-center gap-2 rounded-full pl-2.5 pr-4 py-1.5 mb-4 font-extrabold" style={{ background: "var(--highlight)", color: "var(--on-highlight)" }}>
-              <TopicIcon size={20} weight="fill" /> {course.category}
+            <p className="flex items-center gap-1.5 text-sm font-medium mb-2" style={{ color: "var(--on-ink-muted)" }}>
+              <TopicIcon size={17} weight="fill" /> {course.category}
             </p>
           )}
-          <h1 className="text-4xl md:text-6xl leading-[1.02]">{course.title}</h1>
-          <p className="text-lg leading-relaxed mt-5 max-w-[62ch]" style={{ color: "var(--on-ink-muted)" }}>
+          <h1 className="text-2xl md:text-[2rem] leading-tight max-w-[28ch]">{course.title}</h1>
+          <p className="text-[15px] leading-relaxed mt-3 max-w-[64ch]" style={{ color: "var(--on-ink-muted)" }}>
             {course.description}
           </p>
           {hasReviews && (
-            <p className="flex items-center gap-2 mt-6 text-[15px]">
+            <p className="flex items-center gap-2 mt-4 text-sm">
               <Stars value={rating} size={15} />
-              <span className="font-bold">{rating.toFixed(1)}</span>
+              <span className="font-semibold">{rating.toFixed(1)}</span>
               <span style={{ color: "var(--on-ink-muted)" }}>
                 from {course.review_count} review{course.review_count !== 1 ? "s" : ""}
               </span>
             </p>
           )}
-        </div>
-      </section>
+        </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_23rem] lg:gap-12">
-        {/* First in the source so a phone shows the enrol button before the
-            curriculum; on desktop it sits beside it and overlaps the banner. */}
-        <aside className="lg:col-start-2 lg:row-start-1 -mt-6 lg:-mt-56">
-          <div className="card overflow-hidden lg:sticky lg:top-24" style={{ boxShadow: "var(--shadow-lg)" }}>
+        {/* Second in the source so a phone shows the enrol button before the
+            curriculum; on desktop it stays in view beside it. */}
+        <aside className="lg:row-span-2 lg:sticky lg:top-20">
+          <div className="card overflow-hidden">
             <CourseCover title={course.title} category={course.category} thumbnailUrl={course.thumbnail_url} />
-            <div className="p-6">
+            <div className="p-5">
               <EnrollButton courseId={course.id} courseSlug={course.slug} isLoggedIn={!!user} alreadyEnrolled={alreadyEnrolled} />
-              <ul className="mt-6 space-y-3 text-base font-bold">
-                <li className="flex items-center gap-3"><Stack size={24} weight="fill" style={{ color: "var(--world-text)" }} /> {modules.length} module{modules.length !== 1 ? "s" : ""}</li>
-                <li className="flex items-center gap-3"><PlayCircle size={24} weight="fill" style={{ color: "var(--world-text)" }} /> {totalLessons} lesson{totalLessons !== 1 ? "s" : ""}</li>
-                <li className="flex items-center gap-3"><Clock size={24} weight="fill" style={{ color: "var(--world-text)" }} /> Learn at your own pace</li>
-                <li className="flex items-center gap-3"><Certificate size={24} weight="fill" style={{ color: "var(--world-text)" }} /> Certificate when you finish</li>
+              <ul className="mt-5 space-y-2.5 text-sm">
+                <li className="flex items-center gap-2.5"><Stack size={18} style={{ color: "var(--world-text)" }} /> {modules.length} module{modules.length !== 1 ? "s" : ""}</li>
+                <li className="flex items-center gap-2.5"><PlayCircle size={18} style={{ color: "var(--world-text)" }} /> {totalLessons} lesson{totalLessons !== 1 ? "s" : ""}</li>
+                <li className="flex items-center gap-2.5"><Clock size={18} style={{ color: "var(--world-text)" }} /> Learn at your own pace</li>
+                <li className="flex items-center gap-2.5"><Certificate size={18} style={{ color: "var(--world-text)" }} /> Certificate when you finish</li>
               </ul>
             </div>
           </div>
         </aside>
 
-        <div className="lg:col-start-1 lg:row-start-1 py-12 min-w-0">
+        <div className="min-w-0">
           {modules.length > 0 && (
             <section>
-              <h2 className="text-3xl md:text-4xl mb-6">What you will learn</h2>
+              <h2 className="text-lg mb-3">What you will learn</h2>
               <div className="space-y-3">
                 {modules.map((mod, i) => {
                   const lessons = (mod.lessons || []).sort((a: any, b: any) => a.order - b.order);
                   return (
-                    <details key={mod.id} open={i === 0} className="card overflow-hidden" style={worldStyle(accentAt(i))}>
-                      <summary className="flex items-center gap-4 px-5 py-4">
-                        <span className="display text-xl w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 text-white" style={{ background: "var(--deep)" }}>{i + 1}</span>
+                    <details key={mod.id} open={i === 0} className="card overflow-hidden">
+                      <summary className="flex items-center gap-3.5 px-4 sm:px-5 py-3.5">
+                        <span className="text-[15px] font-semibold w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "var(--tint)", color: "var(--world-text)" }}>{i + 1}</span>
                         <span className="flex-1 min-w-0">
-                          <span className="block font-extrabold text-lg leading-snug">{mod.title}</span>
-                          <span className="block text-[15px] mt-0.5" style={{ color: "var(--foreground-muted)" }}>
+                          <span className="block font-semibold text-base leading-snug">{mod.title}</span>
+                          <span className="block text-[13px] mt-0.5" style={{ color: "var(--foreground-muted)" }}>
                             {lessons.length} lesson{lessons.length !== 1 ? "s" : ""}
                           </span>
                         </span>
                         <CaretDown size={16} weight="bold" className="caret flex-shrink-0" />
                       </summary>
-                      <ul className="pb-4">
+                      <ul>
                         {lessons.map((lesson: any) => (
-                          <li key={lesson.id} className="flex items-start gap-3 pl-[5.25rem] pr-5 py-2 text-base" style={{ color: "var(--foreground-secondary)" }}>
-                            <PlayCircle size={21} weight="fill" className="flex-shrink-0 mt-0.5" style={{ color: "var(--world-text)" }} />
+                          <li key={lesson.id} className="flex items-center gap-3.5 px-4 sm:px-5 py-2.5 border-t text-[15px] leading-snug" style={{ borderColor: "var(--border-light)", color: "var(--foreground-secondary)" }}>
+                            <span className="w-9 flex justify-center flex-shrink-0"><PlayCircle size={20} style={{ color: "var(--world-text)" }} /></span>
                             <span>{lesson.title}</span>
                           </li>
                         ))}
@@ -164,7 +162,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
             </section>
           )}
 
-          <div className="mt-14">
+          <div className="mt-10">
             <CourseReviews
               courseId={course.id}
               reviews={(reviews as any[]) || []}

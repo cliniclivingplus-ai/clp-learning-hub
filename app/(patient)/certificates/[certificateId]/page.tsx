@@ -34,7 +34,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ ce
   const verifyUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/verify/${certificate.id}`;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 print-area">
+    <div className="page-width py-8 print-area">
       <div className="mb-6 flex items-center justify-between gap-4 flex-wrap print-hidden">
         <Link href="/certificates" className="text-[15px] font-bold" style={{ color: "var(--primary)" }}>
           <span className="inline-flex items-center gap-1.5"><ArrowLeft size={14} weight="bold" /> All certificates</span>

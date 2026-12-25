@@ -245,7 +245,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
         onKeyDown={(e) => e.key === "Enter" && handleAddModule()}
         placeholder="e.g. Understanding Your Gut"
         aria-label="Module title"
-        className="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl border-2 text-[15px]"
+        className="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl border text-[15px]"
         style={inputStyle}
       />
       <button
@@ -321,26 +321,26 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
           <div>
             <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Course Title</label>
             <input type="text" value={settingsTitle} onChange={e => setSettingsTitle(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle} />
+              className="w-full px-4 py-2.5 rounded-xl border text-[15px]" style={inputStyle} />
           </div>
           <div>
             <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>URL Slug</label>
             <div className="flex items-center gap-2">
               <span className="text-[15px] px-3 py-2.5 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>/courses/</span>
               <input type="text" value={settingsSlug} onChange={e => setSettingsSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""))}
-                className="flex-1 px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle} />
+                className="flex-1 px-4 py-2.5 rounded-xl border text-[15px]" style={inputStyle} />
             </div>
           </div>
           <div>
             <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Description</label>
             <textarea value={settingsDescription} onChange={e => setSettingsDescription(e.target.value)} rows={3}
-              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px] resize-none" style={inputStyle} />
+              className="w-full px-4 py-2.5 rounded-xl border text-[15px] resize-none" style={inputStyle} />
           </div>
           <div>
             <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Category</label>
             <input type="text" value={settingsCategory} onChange={e => setSettingsCategory(e.target.value)}
               placeholder="e.g. Heart Health"
-              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle} />
+              className="w-full px-4 py-2.5 rounded-xl border text-[15px]" style={inputStyle} />
           </div>
           {settingsError && <p className="text-[13px]" style={{ color: "var(--danger)" }}>{settingsError}</p>}
           <div className="flex items-center justify-between gap-3 pt-2">
@@ -733,7 +733,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
           ) : (
             <button
               onClick={() => setShowModuleForm(true)}
-              className="w-full py-3 rounded-xl border-2 border-dashed text-[15px] font-bold inline-flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl border border-dashed text-[15px] font-bold inline-flex items-center justify-center gap-2"
               style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
             >
               <Plus size={15} weight="bold" /> Add another module

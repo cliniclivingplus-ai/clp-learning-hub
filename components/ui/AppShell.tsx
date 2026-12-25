@@ -50,7 +50,7 @@ export default function AppShell({
   }, [open]);
 
   return (
-    <div className="min-h-screen lg:flex" style={{ background: "var(--workspace)" }}>
+    <div className="min-h-screen lg:flex">
       {/* Phone header. Hidden once the sidebar is permanently visible. */}
       <header className="print-hidden lg:hidden sticky top-0 z-30 flex items-center gap-3 px-4 h-16 sidebar-surface">
         <button

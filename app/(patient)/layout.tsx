@@ -13,7 +13,7 @@ export default async function PatientLayout({ children }: { children: React.Reac
   if (patient?.role === "instructor") redirect("/instructor");
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--background)" }}>
+    <div className="min-h-screen">
       <SiteHeader user={{ name: patient?.name || "Learner", email: patient?.email || "", role: "patient" }} />
       <main>{children}</main>
       <AskClpAssistant />

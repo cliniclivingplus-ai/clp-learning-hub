@@ -173,7 +173,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
           <div>
             <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Course Title</label>
             <input type="text" value={settingsTitle} onChange={e => setSettingsTitle(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+              className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
           <div>
@@ -181,21 +181,21 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
             <div className="flex items-center gap-2">
               <span className="text-[15px] px-3 py-2.5 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>/courses/</span>
               <input type="text" value={settingsSlug} onChange={e => setSettingsSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""))}
-                className="flex-1 px-4 py-2.5 rounded-xl border-2 text-[15px]"
+                className="flex-1 px-4 py-2.5 rounded-xl border text-[15px]"
                 style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
             </div>
           </div>
           <div>
             <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Description</label>
             <textarea value={settingsDescription} onChange={e => setSettingsDescription(e.target.value)} rows={3}
-              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px] resize-none"
+              className="w-full px-4 py-2.5 rounded-xl border text-[15px] resize-none"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
           <div>
             <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Category</label>
             <input type="text" value={settingsCategory} onChange={e => setSettingsCategory(e.target.value)}
               placeholder="e.g. Heart Health"
-              className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+              className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
           {settingsError && <p className="text-[13px]" style={{ color: "var(--danger)" }}>{settingsError}</p>}
@@ -286,7 +286,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
           <input type="text" value={newModuleTitle} onChange={e => setNewModuleTitle(e.target.value)}
             onKeyDown={e => e.key === "Enter" && handleAddModule()}
             placeholder="e.g. Introduction to the Gut Microbiome"
-            className="flex-1 px-4 py-2.5 rounded-xl border-2 text-[15px]"
+            className="flex-1 px-4 py-2.5 rounded-xl border text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           <button onClick={handleAddModule} disabled={addingModule || !newModuleTitle.trim()}
             className="px-5 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60">

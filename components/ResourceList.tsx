@@ -98,7 +98,7 @@ export default function ResourceList({
       )}
 
       <button type="button" onClick={handlePick} disabled={uploading}
-        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed text-[15px] font-semibold disabled:opacity-60"
+        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-dashed text-[15px] font-semibold disabled:opacity-60"
         style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
         {uploading ? (
           <><Spinner size={16} className="animate-spin" /> Uploading...</>

@@ -140,14 +140,14 @@ export default function DriveMediaPicker({ kind, currentFileId, onSelect }: Driv
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={`Search ${files.length} ${kind} files…`}
                   autoFocus
-                  className="w-full pl-8 pr-3 py-2 rounded-xl border-2 text-[13px]"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl border text-[13px]"
                   style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
                 />
               </div>
               <select
                 value={folder}
                 onChange={(e) => setFolder(e.target.value)}
-                className="px-3 py-2 rounded-xl border-2 text-[13px]"
+                className="px-3 py-2 rounded-xl border text-[13px]"
                 style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
               >
                 {folders.map((f) => (

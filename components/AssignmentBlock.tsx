@@ -157,7 +157,7 @@ export default function AssignmentBlock({
             onChange={(e) => setResponse(e.target.value)}
             rows={6}
             placeholder="Type your response here..."
-            className="w-full px-4 py-3 rounded-xl border-2 text-[15px] resize-none mb-3"
+            className="w-full px-4 py-3 rounded-xl border text-[15px] resize-none mb-3"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
           />
 

@@ -160,7 +160,7 @@ export default function AdminPeoplePage() {
   ];
 
   return (
-    <div className="p-5 sm:p-8 max-w-5xl mx-auto">
+    <div className="p-5 sm:p-8 max-w-6xl mx-auto">
       <div className="flex items-start justify-between gap-4 flex-wrap mb-8">
         <div>
           <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>People</h1>
@@ -190,12 +190,12 @@ export default function AdminPeoplePage() {
             <div>
               <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Full name</label>
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Priya Ramanathan"
-                className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle} />
+                className="w-full px-4 py-2.5 rounded-xl border text-[15px]" style={inputStyle} />
             </div>
             <div>
               <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Email address</label>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="priya@example.com"
-                className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle} />
+                className="w-full px-4 py-2.5 rounded-xl border text-[15px]" style={inputStyle} />
               <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                 This is what they'll sign in with.
               </p>
@@ -207,7 +207,7 @@ export default function AdminPeoplePage() {
               <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Password</label>
               <input type="text" value={password} onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters" autoComplete="off"
-                className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px] font-mono" style={inputStyle} />
+                className="w-full px-4 py-2.5 rounded-xl border text-[15px] font-mono" style={inputStyle} />
               <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                 A temporary password to hand over directly. They can change it later from their profile.
               </p>
@@ -215,7 +215,7 @@ export default function AdminPeoplePage() {
             <div>
               <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Role</label>
               <select value={role} onChange={(e) => setRole(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle}>
+                className="w-full px-4 py-2.5 rounded-xl border text-[15px]" style={inputStyle}>
                 <option value="patient">Learner</option>
                 <option value="instructor">Instructor</option>
               </select>
@@ -228,7 +228,7 @@ export default function AdminPeoplePage() {
                   if (e.target.value === "single_course" && selectedCourseIds.length > 1) setSelectedCourseIds(selectedCourseIds.slice(0, 1));
                   if (e.target.value === "all_access") setSelectedCourseIds([]);
                 }}
-                  className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]" style={inputStyle}>
+                  className="w-full px-4 py-2.5 rounded-xl border text-[15px]" style={inputStyle}>
                   <option value="single_course">Single Course</option>
                   <option value="selected_courses">Selected Courses</option>
                   <option value="all_access">All Access</option>

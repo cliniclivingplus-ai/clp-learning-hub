@@ -76,7 +76,7 @@ export function DisplayNameCard({
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={100}
-          className="flex-1 min-w-[180px] px-4 py-2.5 rounded-xl border-2 text-[15px]"
+          className="flex-1 min-w-[180px] px-4 py-2.5 rounded-xl border text-[15px]"
           style={inputStyle}
         />
         <button
@@ -134,7 +134,7 @@ export function PasswordCard({ recoveryHint }: { recoveryHint?: string }) {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="New password"
           autoComplete="new-password"
-          className="px-4 py-2.5 rounded-xl border-2 text-[15px]"
+          className="px-4 py-2.5 rounded-xl border text-[15px]"
           style={inputStyle}
         />
         <input
@@ -143,7 +143,7 @@ export function PasswordCard({ recoveryHint }: { recoveryHint?: string }) {
           onChange={(e) => setConfirm(e.target.value)}
           placeholder="Confirm new password"
           autoComplete="new-password"
-          className="px-4 py-2.5 rounded-xl border-2 text-[15px]"
+          className="px-4 py-2.5 rounded-xl border text-[15px]"
           style={inputStyle}
         />
       </div>
@@ -154,7 +154,7 @@ export function PasswordCard({ recoveryHint }: { recoveryHint?: string }) {
       <button
         onClick={save}
         disabled={saving || !password || !confirm}
-        className="mt-3 text-[15px] font-bold px-4 py-2.5 rounded-xl border-2 disabled:opacity-60"
+        className="mt-3 text-[15px] font-bold px-4 py-2.5 rounded-xl border disabled:opacity-60"
         style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
       >
         {saving ? "Updating…" : "Update password"}

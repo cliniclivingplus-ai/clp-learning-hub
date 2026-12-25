@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Nunito } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
-const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
+const appFont = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-app", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "CLP Learning Hub", template: "%s | CLP Learning Hub" },
@@ -24,7 +24,7 @@ const THEME_SCRIPT = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={nunito.variable} suppressHydrationWarning>
+    <html lang="en" className={appFont.variable} suppressHydrationWarning>
       <head>
         {/* next/script rather than a raw tag: React 19 warns that scripts
             rendered inside a component are not executed on the client. */}

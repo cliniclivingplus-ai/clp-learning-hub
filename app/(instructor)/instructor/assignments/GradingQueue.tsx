@@ -138,7 +138,7 @@ export default function GradingQueue({
                       onChange={(e) => setFeedback(e.target.value)}
                       placeholder="Feedback for the learner (optional for approval, recommended for revisions)"
                       rows={3}
-                      className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+                      className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
                       style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
                     />
                     <div className="flex gap-2 flex-wrap">

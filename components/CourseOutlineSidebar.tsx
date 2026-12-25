@@ -2,7 +2,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import ProgressBar from "@/components/ui/ProgressBar";
-import { accentAt, worldStyle } from "@/lib/categoryColor";
 import {
   Check, Lock, PlayCircle, SpeakerHigh, CaretDown, CaretRight,
   ListBullets, X, FileText,
@@ -68,13 +67,13 @@ export default function CourseOutlineSidebar({
       <div className="p-5 world-surface">
         <Link
           href={`/learn/${courseSlug}`}
-          className="display text-xl leading-snug line-clamp-2 hover:underline"
+          className="display text-base leading-snug line-clamp-2 hover:underline"
         >
           {courseTitle}
         </Link>
         <div className="mt-3">
           <ProgressBar pct={pct} label="Course progress" onInk />
-          <p className="text-[15px] font-bold mt-2">{completedCount} of {totalLessons} lessons done</p>
+          <p className="text-[13px] mt-2">{completedCount} of {totalLessons} lessons done</p>
         </div>
       </div>
 
@@ -83,13 +82,13 @@ export default function CourseOutlineSidebar({
           const isOpen = openModules.has(mod.id);
           const modDone = mod.lessons.filter((l) => l.completed).length;
           return (
-            <div key={mod.id} className={mi > 0 ? "border-t" : ""} style={{ ...worldStyle(accentAt(mi)), borderColor: "var(--border)" }}>
+            <div key={mod.id} className={mi > 0 ? "border-t" : ""} style={{ borderColor: "var(--border-light)" }}>
               <button
                 type="button"
                 onClick={() => toggleModule(mod.id)}
                 className="w-full px-4 py-3 flex items-center gap-2.5 text-left transition-colors"
               >
-                <span className="display w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-white" style={{ background: "var(--deep)" }}>
+                <span className="w-8 h-8 rounded-lg text-sm font-semibold flex items-center justify-center flex-shrink-0" style={{ background: "var(--tint)", color: "var(--world-text)" }}>
                   {mi + 1}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -114,7 +113,7 @@ export default function CourseOutlineSidebar({
                       return (
                         <div
                           key={les.id}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-[15px] cursor-not-allowed"
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm cursor-not-allowed"
                           style={{ color: "var(--foreground-muted)", borderTop: "1px solid var(--border-light)" }}
                         >
                           <Lock size={12} className="flex-shrink-0" />
@@ -127,12 +126,12 @@ export default function CourseOutlineSidebar({
                         key={les.id}
                         href={`/learn/${courseSlug}/${les.slug}`}
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-3 text-[15px] transition-colors"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors"
                         style={{
                           borderTop: "1px solid var(--border-light)",
                           background: isCurrent ? "var(--tint)" : "transparent",
                           color: isCurrent ? "var(--world-text)" : les.completed ? "var(--foreground-secondary)" : "var(--foreground)",
-                          fontWeight: isCurrent ? 800 : 600,
+                          fontWeight: isCurrent ? 600 : 500,
                         }}
                       >
                         <span
@@ -172,7 +171,7 @@ export default function CourseOutlineSidebar({
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl border-2 text-[15px] font-bold"
+          className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl border text-[15px] font-bold"
           style={{ borderColor: "var(--border)", background: "var(--card)", color: "var(--foreground)" }}
         >
           <span className="inline-flex items-center gap-2">
@@ -189,8 +188,8 @@ export default function CourseOutlineSidebar({
       </div>
 
       {/* Desktop sticky sidebar */}
-      <aside className="hidden lg:block w-[22rem] flex-shrink-0 self-stretch">
-        <div className="card overflow-hidden sticky top-[5.5rem] max-h-[calc(100vh-7rem)] flex flex-col">
+      <aside className="hidden lg:block w-80 flex-shrink-0 self-stretch">
+        <div className="card overflow-hidden sticky top-20 max-h-[calc(100vh-6.5rem)] flex flex-col">
           {content}
         </div>
       </aside>

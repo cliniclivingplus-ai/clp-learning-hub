@@ -15,11 +15,11 @@ export default async function PublicLayout({ children }: { children: React.React
   }
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "var(--background)" }}>
+    <div className="min-h-screen flex flex-col">
       <SiteHeader user={headerUser} />
       <main className="flex-1">{children}</main>
       <footer className="print-hidden border-t" style={{ borderColor: "var(--border)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="page-width py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <Logo href="/" sub="Clinic Living Plus" />
           <nav className="flex gap-6 text-[15px]" style={{ color: "var(--foreground-secondary)" }} aria-label="Footer">
             <Link href="/courses" className="hover:underline">Courses</Link>

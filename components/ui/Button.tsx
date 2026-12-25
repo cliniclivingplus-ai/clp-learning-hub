@@ -13,9 +13,9 @@ const SIZES: Record<Size, string> = {
 function styleFor(variant: Variant): React.CSSProperties {
   switch (variant) {
     case "primary":
-      return { background: "var(--primary)", color: "var(--on-primary)", boxShadow: "0 4px 0 var(--primary-edge)" };
+      return {}; // .primary-gradient, see classFor
     case "secondary":
-      return { background: "var(--card)", color: "var(--foreground-secondary)", border: "2px solid var(--border)" };
+      return { background: "var(--card)", color: "var(--foreground-secondary)", border: "1px solid var(--border)" };
     case "danger":
       return { background: "var(--danger)", color: "#fff" };
     case "ghost":
@@ -26,7 +26,9 @@ function styleFor(variant: Variant): React.CSSProperties {
 const BASE =
   "inline-flex items-center justify-center font-extrabold whitespace-nowrap " +
   "transition-[transform,box-shadow,background-color,opacity] duration-200 " +
-  "disabled:opacity-50 disabled:pointer-events-none hover:brightness-[0.97] active:translate-y-0.5";
+  "disabled:opacity-50 disabled:pointer-events-none hover:brightness-[0.97] active:translate-y-px";
+
+const classFor = (variant: Variant) => (variant === "primary" ? "primary-gradient" : "");
 
 type BaseProps = {
   variant?: Variant;
@@ -47,7 +49,7 @@ export function Button({
   ...rest
 }: BaseProps & Omit<ComponentProps<"button">, "className">) {
   return (
-    <button className={`${BASE} ${SIZES[size]} ${className}`} style={styleFor(variant)} {...rest}>
+    <button className={`${BASE} ${SIZES[size]} ${classFor(variant)} ${className}`} style={styleFor(variant)} {...rest}>
       {icon}
       {children}
       {iconRight}
@@ -65,7 +67,7 @@ export function ButtonLink({
   ...rest
 }: BaseProps & ComponentProps<typeof Link>) {
   return (
-    <Link className={`${BASE} ${SIZES[size]} ${className}`} style={styleFor(variant)} {...rest}>
+    <Link className={`${BASE} ${SIZES[size]} ${classFor(variant)} ${className}`} style={styleFor(variant)} {...rest}>
       {icon}
       {children}
       {iconRight}

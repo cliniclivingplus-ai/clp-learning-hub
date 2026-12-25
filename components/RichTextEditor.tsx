@@ -46,7 +46,7 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
   );
 
   return (
-    <div className="rounded-xl border-2 overflow-hidden" style={{ borderColor: "var(--border)" }}>
+    <div className="rounded-xl border overflow-hidden" style={{ borderColor: "var(--border)" }}>
       <div className="flex items-center gap-1 px-3 py-2 border-b flex-wrap" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
         <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")} label="B" title="Bold" />
         <ToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive("italic")} label="I" title="Italic" />

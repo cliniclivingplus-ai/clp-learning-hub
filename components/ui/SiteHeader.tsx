@@ -56,10 +56,10 @@ export default function SiteHeader({ user }: { user: HeaderUser }) {
 
   return (
     <header
-      className="print-hidden sticky top-0 z-40 border-b-2"
-      style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
+      className="glass print-hidden sticky top-0 z-40 border-b"
+      style={{ borderColor: "var(--border-light)", color: "var(--foreground)" }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-6">
+      <div className="page-width h-16 flex items-center gap-6">
         <Logo href={user ? homeFor(user.role) : "/"} />
 
         <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
@@ -82,12 +82,12 @@ export default function SiteHeader({ user }: { user: HeaderUser }) {
                 aria-expanded={account} aria-label="Account menu"
                 className="flex items-center gap-2 p-1.5 rounded-lg"
               >
-                <Avatar name={user.name || user.email} size={36} />
+                <Avatar name={user.name || user.email} size={32} />
                 <span className="text-[15px] font-bold max-w-[16ch] truncate">{user.name || user.email}</span>
                 <CaretDown size={12} weight="bold" />
               </button>
               {account && (
-                <div className="card absolute right-0 top-full mt-2 w-60 p-2" style={{ boxShadow: "var(--shadow-lg)" }}>
+                <div className="card popover absolute right-0 top-full mt-2 w-60 p-2">
                   <p className="px-3 py-2 text-[13px] truncate" style={{ color: "var(--foreground-muted)" }}>{user.email}</p>
                   <Link href={profileHref} className="block px-3 py-2 rounded-lg text-[15px] hover:bg-card-secondary">
                     Profile and settings
@@ -97,7 +97,7 @@ export default function SiteHeader({ user }: { user: HeaderUser }) {
               )}
             </div>
           ) : (
-            <Link href="/login" className="primary-gradient px-5 py-2 mb-1 rounded-xl text-[15px] font-bold">Sign in</Link>
+            <Link href="/login" className="primary-gradient px-4 py-2 rounded-xl text-[15px] font-bold">Sign in</Link>
           )}
           <button
             onClick={() => setMenu((v) => !v)}
@@ -114,7 +114,7 @@ export default function SiteHeader({ user }: { user: HeaderUser }) {
           {links.map((l) => (
             <Link
               key={l.href} href={l.href} aria-current={isActive(l.href) ? "page" : undefined}
-              className="block px-3 py-3 rounded-lg text-lg font-bold"
+              className="block px-3 py-2.5 rounded-lg text-base font-bold"
               style={isActive(l.href) ? { background: "var(--primary-light)", color: "var(--primary)" } : undefined}
             >
               {l.label}
@@ -122,7 +122,7 @@ export default function SiteHeader({ user }: { user: HeaderUser }) {
           ))}
           {user && (
             <>
-              <Link href={profileHref} className="block px-3 py-3 rounded-lg text-lg font-bold">Profile and settings</Link>
+              <Link href={profileHref} className="block px-3 py-2.5 rounded-lg text-base font-bold">Profile and settings</Link>
               <SignOutButton />
             </>
           )}

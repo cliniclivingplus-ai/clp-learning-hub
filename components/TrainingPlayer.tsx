@@ -50,7 +50,7 @@ export default function TrainingPlayer({
   return (
     <div>
       {bunnyEmbedUrl ? (
-        <div className="aspect-video rounded-[22px] overflow-hidden bg-black">
+        <div className="aspect-video rounded-[20px] overflow-hidden bg-black">
           <iframe
             src={bunnyEmbedUrl}
             title={title}
@@ -61,7 +61,7 @@ export default function TrainingPlayer({
           />
         </div>
       ) : driveFileId ? (
-        <div className="aspect-video rounded-[22px] overflow-hidden bg-black">
+        <div className="aspect-video rounded-[20px] overflow-hidden bg-black">
           <video
             src={`/api/training/lessons/${lessonId}/video`}
             aria-label={title}
@@ -72,7 +72,7 @@ export default function TrainingPlayer({
           />
         </div>
       ) : (
-        <div className="aspect-[3/1] min-h-40 rounded-[22px] flex flex-col items-center justify-center gap-2" style={{ background: "var(--tint)", color: "var(--world-text)" }}>
+        <div className="aspect-[3/1] min-h-40 rounded-[20px] flex flex-col items-center justify-center gap-2" style={{ background: "var(--tint)", color: "var(--world-text)" }}>
           <VideoCameraSlash size={36} weight="fill" />
           <p className="font-bold">The video has not been added yet</p>
         </div>

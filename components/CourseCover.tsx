@@ -1,4 +1,4 @@
-import { accentFor } from "@/lib/categoryColor";
+import { accentFor, worldStyle } from "@/lib/categoryColor";
 import { categoryIcon } from "@/lib/categoryIcon";
 
 /**
@@ -20,14 +20,14 @@ export default function CourseCover({
   const TopicIcon = categoryIcon(category);
   return (
     <div
-      className={`aspect-video overflow-hidden relative flex items-center justify-center ${className}`}
-      style={{ background: `var(--pop-${accent})` }}
+      className={`world-surface aspect-video overflow-hidden relative flex items-center justify-center ${className}`}
+      style={worldStyle(accent)}
       role="img"
       aria-label={`${title} cover`}
     >
-      <span className="absolute left-0 bottom-0 h-[62%] aspect-square rounded-tr-full" style={{ background: `var(--deep-${accent})` }} />
-      <span className="absolute right-0 top-0 h-1/2 aspect-square rounded-bl-full" style={{ background: "var(--highlight)" }} />
-      <TopicIcon weight="fill" className="relative w-[30%] h-auto" color="white" />
+      <span className="glass w-[22%] min-w-7 aspect-square rounded-[24%] flex items-center justify-center">
+        <TopicIcon weight="duotone" className="w-1/2 h-auto" color="white" />
+      </span>
     </div>
   );
 }

@@ -72,23 +72,19 @@ export default async function CoursesPage({
 
   return (
     <div>
-      <section className="ink-surface relative overflow-hidden">
-        <span className="hidden md:block absolute right-0 bottom-0 w-40 h-40 rounded-tl-full" style={{ background: "var(--pop-rose)" }} aria-hidden="true" />
-        <span className="hidden md:block absolute right-40 bottom-0 w-20 h-20 rounded-tr-full" style={{ background: "var(--highlight)" }} aria-hidden="true" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 relative">
-          <h1 className="text-4xl md:text-6xl">Find your next course</h1>
-          <p className="text-lg mt-3" style={{ color: "var(--on-ink-muted)" }}>
-            Pick one and ask to join. Your care team approves each request.
-          </p>
-        </div>
-      </section>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-10">
+      <div className="page-width pt-8 pb-14 md:pt-10">
+      <header className="mb-6">
+        <h1 className="text-2xl md:text-[2rem]">Find your next course</h1>
+        <p className="text-[15px] mt-1.5" style={{ color: "var(--foreground-secondary)" }}>
+          Pick one and ask to join. Your care team approves each request.
+        </p>
+      </header>
       <Suspense fallback={<div className="mb-8 h-24" />}>
         <CourseFilters categories={categories as string[]} />
       </Suspense>
 
       {total > 0 && (
-        <p className="text-base font-bold mb-5" style={{ color: "var(--foreground-muted)" }}>
+        <p className="text-sm mb-4" style={{ color: "var(--foreground-muted)" }}>
           <span className="font-semibold" style={{ color: "var(--foreground-secondary)" }}>{total}</span>
           {" "}course{total !== 1 ? "s" : ""}{hasFilters ? " matching" : " available"}
         </p>
@@ -96,7 +92,7 @@ export default async function CoursesPage({
 
       {courses && courses.length > 0 ? (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {courses.map((course: any) => {
               const tally = counts.get(course.id);
               return (

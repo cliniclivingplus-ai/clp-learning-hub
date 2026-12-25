@@ -73,7 +73,7 @@ export default function PublishButton({
         ref={dialogRef}
         aria-labelledby="unpublish-title"
         aria-describedby="unpublish-body"
-        className="card m-auto w-[calc(100%-2rem)] max-w-md p-6 backdrop:bg-black/50"
+        className="card popover m-auto w-[calc(100%-2rem)] max-w-md p-6 backdrop:bg-black/50"
         style={{ color: "var(--foreground)" }}
       >
         <h2 id="unpublish-title" className="text-xl">Unpublish this course?</h2>

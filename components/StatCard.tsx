@@ -9,7 +9,7 @@ const HUE: Partial<Record<StatAccent, string>> = {
   success: "teal", warning: "amber", danger: "rose", info: "blue", primary: "purple",
 };
 
-/** A solid colour tile with one big number. */
+/** One number with its icon and label. */
 export default function StatCard({
   label, value, icon, accent = "blue", highlight = false,
 }: {
@@ -23,16 +23,20 @@ export default function StatCard({
   const hue = HUE[accent] ?? accent;
   return (
     <div
-      className="relative overflow-hidden rounded-[22px] p-5 text-white"
-      style={{
-        background: `var(--deep-${hue})`,
-        boxShadow: highlight ? "0 0 0 4px var(--highlight)" : undefined,
-      }}
+      className="card p-4 flex items-center gap-3.5"
+      style={highlight ? { boxShadow: `0 0 0 2px var(--accent-${hue}), var(--shadow-md)` } : undefined}
     >
-      <span className="absolute -right-5 -top-5 w-20 h-20 rounded-full" style={{ background: `var(--pop-${hue})` }} aria-hidden="true" />
-      <span className="absolute right-3.5 top-3.5" aria-hidden="true">{icon}</span>
-      <div className="display text-4xl leading-none pt-4">{value}</div>
-      <div className="text-[15px] font-bold mt-2 leading-snug">{label}</div>
+      <span
+        className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 [&_svg]:w-5 [&_svg]:h-5"
+        style={{ background: `var(--accent-${hue}-light)`, color: `var(--accent-${hue})` }}
+        aria-hidden="true"
+      >
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <div className="display text-2xl leading-none tabular">{value}</div>
+        <div className="text-[13px] mt-1 leading-snug" style={{ color: "var(--foreground-secondary)" }}>{label}</div>
+      </div>
     </div>
   );
 }

@@ -49,7 +49,7 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
   const hasFilters = Boolean(query || activeCategory || activeSort !== "newest");
 
   return (
-    <div className="mb-8 space-y-4" style={{ opacity: isPending ? 0.6 : 1 }}>
+    <div className="mb-6 space-y-3" style={{ opacity: isPending ? 0.6 : 1 }}>
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[220px]">
           <MagnifyingGlass
@@ -72,7 +72,7 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
             onChange={(e) => setQuery(e.target.value)}
             placeholder="What do you want to learn?"
             aria-label="Search courses"
-            className="w-full pl-12 pr-10 py-3.5 rounded-2xl text-base font-bold border-2 transition-shadow"
+            className="w-full pl-12 pr-10 py-2.5 rounded-xl text-[15px] border transition-shadow"
             style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
           />
         </div>
@@ -81,7 +81,7 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
           value={activeSort}
           onChange={(e) => push({ sort: e.target.value === "newest" ? "" : e.target.value })}
           aria-label="Sort courses"
-          className="px-3 py-3.5 rounded-2xl text-base font-bold border-2"
+          className="px-3 py-2.5 rounded-xl text-[15px] border"
           style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
         >
           {SORTS.map((sort) => (
@@ -91,18 +91,18 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
       </div>
 
       {categories.length > 0 && (
-        <div className="flex gap-2.5 flex-wrap items-center">
+        <div className="flex gap-2 flex-wrap items-center">
           <button
             onClick={() => push({ category: "" })}
             aria-pressed={!activeCategory}
-            className="text-[15px] font-extrabold pl-3 pr-4 py-2 rounded-full border-2 inline-flex items-center gap-2"
+            className="text-sm font-medium pl-2.5 pr-3.5 py-1.5 rounded-full border inline-flex items-center gap-2"
             style={
               !activeCategory
                 ? { background: "var(--foreground)", borderColor: "var(--foreground)", color: "var(--background)" }
-                : { background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }
+                : { background: "var(--glass)", borderColor: "var(--border)", color: "var(--foreground)" }
             }
           >
-            <SquaresFour size={19} weight="fill" /> Everything
+            <SquaresFour size={16} weight="fill" /> Everything
           </button>
           {categories.map((category) => {
             const active = activeCategory === category;
@@ -113,14 +113,14 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
                 key={category}
                 onClick={() => push({ category: active ? "" : category })}
                 aria-pressed={active}
-                className="text-[15px] font-extrabold pl-3 pr-4 py-2 rounded-full border-2 inline-flex items-center gap-2"
+                className="text-sm font-medium pl-2.5 pr-3.5 py-1.5 rounded-full border inline-flex items-center gap-2"
                 style={
                   active
                     ? { background: `var(--deep-${hue})`, borderColor: `var(--deep-${hue})`, color: "white" }
-                    : { background: `var(--accent-${hue}-light)`, borderColor: "transparent", color: `var(--accent-${hue})` }
+                    : { background: "var(--glass)", borderColor: "var(--border)", color: `var(--accent-${hue})` }
                 }
               >
-                <TopicIcon size={19} weight="fill" /> {category}
+                <TopicIcon size={16} weight="fill" /> {category}
               </button>
             );
           })}

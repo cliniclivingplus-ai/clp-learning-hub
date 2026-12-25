@@ -91,31 +91,38 @@ Do not conflate the two tables.
 
 ---
 
-## Design Tokens (v3)
+## Design Tokens (v4, glass)
 
-Bright and playful. Violet leads, yellow is the loud button, and every course
-topic owns a hue. All tokens live in `app/globals.css`: light in `:root`, dark in
-`.dark` and again in the prefers-color-scheme block. Change the two dark copies
-together. Light is the default theme; anyone can pick dark or system in Profile.
+Panes of frosted glass over a soft field of colour (`body::before`). Violet leads
+and every course topic owns a hue. All tokens live in `app/globals.css`: light in
+`:root`, dark in `.dark` and again in the prefers-color-scheme block. Change the
+two dark copies together. Light is the default theme; anyone can pick dark or
+system in Profile.
 
-Main colours (light)
-  Primary:    #6633ee (buttons have a solid lower edge, --primary-edge)
-  Ink:        #4a1fc4 violet banner, with --on-ink and --on-ink-muted
-  Highlight:  #ffd233 (.btn-highlight, on coloured surfaces only)
-  Foreground: #1f1733 on #ffffff; staff workspace #f6f4fc; border #e6e1f3
+Surfaces:
+  .card           a pane in the page (translucent, 1px edge, soft shadow)
+  .glass          blurs what is behind it: top bar, tiles on a coloured banner
+  .popover        nearly solid, for menus and dialogs over other text
+  .world-surface  gradient banner in the topic's colour, white text
+  .ink-surface    the same in brand violet
+  --card          stays solid, for form fields
 
 Hues: blue, purple, teal, rose, amber, indigo. Each has four strengths:
-  --pop-x           vivid artwork and shapes, never behind small text
-  --deep-x          banners and tiles, safe under white text
+  --pop-x           vivid glows and artwork, never behind small text
+  --deep-x          banners, safe under white text
   --accent-x        text and icons on the page (changes with the theme)
-  --accent-x-light  soft tint
+  --accent-x-light  soft tint, used for icon tiles
 
-Wrap an area in worldStyle(accentFor(category)) or worldStyle(accentAt(index)) to
-give it a colour; children then use --deep, --pop, --tint and --world-text.
+Wrap an area in worldStyle(accentFor(category)) to give it a colour; children
+then use --deep, --pop, --tint and --world-text. One hue per course page.
 
-Radius: buttons 14px (rounded-xl), cards 22px (--radius-card), 2px borders
-Font:   Nunito throughout; h1, h2 and .display are weight 900
-Art:    components/Mosaic (brand), components/CourseCover (courses)
+Type:   Plus Jakarta Sans. Page title 24/32px, section title 18-20px, rows 15px,
+        details 13-14px. Weights: 450 body, 600 emphasis, 700 titles.
+Width:  learner and public pages use .page-width (76rem), same as the header, so
+        content lines up with the logo. Staff pages use max-w-6xl, forms max-w-3xl.
+        Course pages are a list plus a 20rem side card that stays in view.
+Radius: buttons 14px (rounded-xl), cards 20px (--radius-card), 1px borders.
+Buttons: .primary-gradient; .btn-highlight (white) on coloured banners only.
 
 Layout: visitors and learners share the top bar (components/ui/SiteHeader).
 Admins and instructors use the sidebar (components/ui/AppShell).

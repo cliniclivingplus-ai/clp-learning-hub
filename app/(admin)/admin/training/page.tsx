@@ -137,7 +137,7 @@ export default function TrainingPage() {
 
   if (loading) {
     return (
-      <div className="p-5 sm:p-8 max-w-5xl mx-auto space-y-5" aria-busy="true" aria-label="Loading training">
+      <div className="p-5 sm:p-8 max-w-6xl mx-auto space-y-5" aria-busy="true" aria-label="Loading training">
         <div className="skeleton h-9 w-56 rounded-lg" />
         <div className="skeleton h-28 rounded-2xl" />
         <div className="skeleton h-80 rounded-2xl" />
@@ -146,7 +146,7 @@ export default function TrainingPage() {
   }
 
   return (
-    <div className="p-5 sm:p-8 max-w-5xl mx-auto">
+    <div className="p-5 sm:p-8 max-w-6xl mx-auto">
       <div className="flex items-center justify-between gap-4 flex-wrap mb-5">
         <div>
           <h1 className="text-2xl md:text-3xl">Staff Training</h1>
@@ -174,7 +174,7 @@ export default function TrainingPage() {
       )}
 
       {totalLessons > 0 && (
-        <section className="ink-surface rounded-[22px] px-5 py-5 sm:px-7 mb-6 flex items-center gap-x-8 gap-y-4 flex-wrap">
+        <section className="ink-surface rounded-[20px] px-5 py-5 sm:px-7 mb-6 flex items-center gap-x-8 gap-y-4 flex-wrap">
           <div className="flex-1 min-w-60">
             <p className="text-[15px] font-bold" style={{ color: "var(--on-ink-muted)" }}>
               {next ? `${totalDone > 0 ? "Up next" : "Start here"}, ${next.moduleTitle}` : "Nothing left to watch"}
@@ -223,7 +223,7 @@ export default function TrainingPage() {
                   key={mod.id}
                   onClick={() => { setSelectedId(mod.id); setSearch(""); }}
                   aria-current={active ? "true" : undefined}
-                  className="flex items-center gap-3 p-2 pr-3 rounded-xl text-left flex-shrink-0 w-52 lg:w-full hover:bg-card-secondary border-2"
+                  className="flex items-center gap-3 p-2 pr-3 rounded-xl text-left flex-shrink-0 w-52 lg:w-full hover:bg-card-secondary border"
                   style={{
                     ...worldStyle(accentAt(i)),
                     background: active ? "var(--card)" : undefined,
@@ -265,7 +265,7 @@ export default function TrainingPage() {
           ) : (
             <button
               onClick={() => setShowModuleForm(true)}
-              className="w-full mt-3 py-2.5 rounded-xl text-[15px] font-bold border-2 border-dashed inline-flex items-center justify-center gap-1.5"
+              className="w-full mt-3 py-2.5 rounded-xl text-[15px] font-bold border border-dashed inline-flex items-center justify-center gap-1.5"
               style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
             >
               <Plus size={14} weight="bold" /> Add topic

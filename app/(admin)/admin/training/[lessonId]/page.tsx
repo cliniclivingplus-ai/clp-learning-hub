@@ -65,7 +65,7 @@ export default async function TrainingLessonPage({
   const pct = Math.round((watched.size / topic.lessons.length) * 100);
 
   return (
-    <div className="p-5 sm:p-8 max-w-7xl mx-auto" style={worldStyle(accentAt(topicIndex))}>
+    <div className="p-5 sm:p-8 max-w-6xl mx-auto" style={worldStyle(accentAt(topicIndex))}>
       <div className="flex items-center justify-between gap-3 mb-4">
         <Link href={`${basePath}/training`} className="inline-flex items-center gap-1.5 text-[15px] font-bold hover:underline" style={{ color: "var(--foreground-secondary)" }}>
           <ArrowLeft size={14} weight="bold" /> All training

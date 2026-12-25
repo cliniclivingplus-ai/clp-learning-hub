@@ -92,7 +92,7 @@ export default function AskClpAssistant() {
 
       {open && (
         <div
-          className="print-hidden fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-md h-[78vh] max-h-[640px] card shadow-2xl flex flex-col overflow-hidden"
+          className="print-hidden fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-md h-[78vh] max-h-[640px] card popover flex flex-col overflow-hidden"
           style={{ border: "1px solid var(--border)" }}
         >
           <div
@@ -128,7 +128,7 @@ export default function AskClpAssistant() {
                       key={s}
                       type="button"
                       onClick={() => ask(s)}
-                      className="w-full text-left text-[13px] px-3 py-2.5 rounded-xl border-2 transition-colors"
+                      className="w-full text-left text-[13px] px-3 py-2.5 rounded-xl border transition-colors"
                       style={{
                         borderColor: "var(--border)",
                         background: "var(--card-secondary)",
@@ -236,7 +236,7 @@ export default function AskClpAssistant() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask a clinical or course question…"
-              className="flex-1 px-3.5 py-2 rounded-xl border-2 text-[13px]"
+              className="flex-1 px-3.5 py-2 rounded-xl border text-[13px]"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
             />
             <button

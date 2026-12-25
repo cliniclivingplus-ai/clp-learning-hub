@@ -58,8 +58,8 @@ export default function SidebarNav({ items }: { items: NavItem[] }) {
               className="nav-item flex items-center gap-3 px-2.5 py-1.5 rounded-xl text-[15px] font-bold"
             >
               <span
-                className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-white"
-                style={{ background: `var(--deep-${HUES[item.icon] ?? "purple"})` }}
+                className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
+                style={{ background: `var(--accent-${HUES[item.icon] ?? "purple"}-light)`, color: `var(--accent-${HUES[item.icon] ?? "purple"})` }}
               >
                 <IconComponent size={17} weight="fill" />
               </span>

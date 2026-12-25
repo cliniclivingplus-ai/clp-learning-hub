@@ -87,7 +87,7 @@ export default function EnrollButton({
     <div className="flex flex-col gap-3">
       {/* Confirmation popup */}
       {showConfirm && (
-        <div className="rounded-xl border-2 p-4" style={{ borderColor: "var(--warning)", background: "var(--warning-light)" }}>
+        <div className="rounded-xl border p-4" style={{ borderColor: "var(--warning)", background: "var(--warning-light)" }}>
           <p className="text-[15px] font-bold mb-1" style={{ color: "var(--warning)" }}>
             You have already completed this course
           </p>

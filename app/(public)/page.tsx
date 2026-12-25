@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, Certificate, HandWaving, CaretDown, PlayCircle, SealCheck } from "@phosphor-icons/react/ssr";
+import { ArrowRight, Certificate, HandWaving, CaretDown, PlayCircle, SealCheck, Heartbeat, ForkKnife, Plant, Moon, Brain, FlowerLotus } from "@phosphor-icons/react/ssr";
 import { createClient } from "@/lib/supabase/server";
 import { getCurriculumCounts } from "@/lib/curriculumCounts";
-import { accentFor } from "@/lib/categoryColor";
+import { accentFor, worldStyle } from "@/lib/categoryColor";
 import { categoryIcon } from "@/lib/categoryIcon";
 import CourseCard from "@/components/CourseCard";
-import Mosaic from "@/components/Mosaic";
 
 const STEPS = [
   { title: "Ask to join", body: "Pick a course and send a request. There is nothing to pay.", icon: HandWaving, hue: "rose" },
@@ -13,6 +12,8 @@ const STEPS = [
   { title: "Watch and try", body: "Short lessons, notes and quizzes. Your place is always saved.", icon: PlayCircle, hue: "blue" },
   { title: "Show it off", body: "Finish every lesson to earn a certificate anyone can verify.", icon: Certificate, hue: "amber" },
 ];
+
+const HERO_ICONS = [Heartbeat, FlowerLotus, Brain, ForkKnife, Moon, Plant];
 
 const FAQS = [
   { q: "Do I have to pay for courses?", a: "No. Courses are part of your care at Clinic Living Plus, and access is given by your care team." },
@@ -35,29 +36,33 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="ink-surface overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
+      <section className="page-width pt-6">
+        <div className="ink-surface rounded-[20px] overflow-hidden px-6 py-10 sm:px-12 sm:py-14 grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-10 items-center">
           <div>
-            <h1 className="text-5xl sm:text-7xl leading-[0.98]">Get good at feeling good</h1>
-            <p className="text-xl leading-relaxed max-w-[44ch] mt-6" style={{ color: "var(--on-ink-muted)" }}>
+            <h1 className="text-4xl sm:text-5xl leading-[1.08]">Get good at feeling good</h1>
+            <p className="text-base sm:text-lg leading-relaxed max-w-[46ch] mt-4" style={{ color: "var(--on-ink-muted)" }}>
               Bite-size video courses from the Clinic Living Plus care team. Learn how food, hormones
               and habits work, then put it into practice.
             </p>
-            <div className="flex items-center gap-4 flex-wrap mt-9">
-              <Link href="/courses" className="btn-highlight inline-flex items-center gap-2 px-7 py-4 rounded-2xl text-lg">
-                Find a course <ArrowRight size={20} weight="bold" />
+            <div className="flex items-center gap-2 flex-wrap mt-7">
+              <Link href="/courses" className="btn-highlight inline-flex items-center gap-2 px-5 py-3 rounded-xl text-[15px]">
+                Find a course <ArrowRight size={16} weight="bold" />
               </Link>
-              <a href="#how-it-works" className="px-5 py-4 rounded-2xl font-extrabold text-lg hover:underline">How it works</a>
+              <a href="#how-it-works" className="px-5 py-3 rounded-xl font-semibold text-[15px] hover:underline">How it works</a>
             </div>
           </div>
-          <Mosaic className="w-full max-w-[34rem] lg:ml-auto" />
+          <div className="hidden lg:grid grid-cols-3 gap-3 w-full max-w-sm ml-auto" aria-hidden="true">
+            {HERO_ICONS.map((HeroIcon, i) => (
+              <span key={i} className="glass aspect-square rounded-2xl flex items-center justify-center"><HeroIcon size={40} weight="duotone" /></span>
+            ))}
+          </div>
         </div>
       </section>
 
       {categories.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 md:pt-20">
-          <h2 className="text-3xl md:text-5xl mb-8">What do you want to work on?</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <section className="page-width pt-12 md:pt-14">
+          <h2 className="text-xl md:text-2xl mb-5">What do you want to work on?</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
             {categories.map((category) => {
               const hue = accentFor(category);
               const TopicIcon = categoryIcon(category);
@@ -65,12 +70,13 @@ export default async function HomePage() {
                 <Link
                   key={category}
                   href={`/courses?category=${encodeURIComponent(category)}`}
-                  className="relative overflow-hidden rounded-[22px] p-5 h-40 flex items-end text-white transition-transform hover:-translate-y-1.5"
-                  style={{ background: `var(--deep-${hue})` }}
+                  className="card card-hover p-4 flex items-center gap-3"
+                  style={worldStyle(hue)}
                 >
-                  <span className="absolute -right-6 -top-6 w-28 h-28 rounded-full" style={{ background: `var(--pop-${hue})` }} aria-hidden="true" />
-                  <TopicIcon size={42} weight="fill" className="absolute right-4 top-4" aria-hidden="true" />
-                  <span className="display text-xl leading-tight relative">{category}</span>
+                  <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "var(--tint)", color: "var(--world-text)" }}>
+                    <TopicIcon size={20} weight="fill" aria-hidden="true" />
+                  </span>
+                  <span className="text-[15px] font-semibold leading-snug min-w-0">{category}</span>
                 </Link>
               );
             })}
@@ -79,14 +85,14 @@ export default async function HomePage() {
       )}
 
       {courses.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-20">
-          <div className="flex items-end justify-between gap-6 flex-wrap mb-8">
-            <h2 className="text-3xl md:text-5xl">Fresh from the clinic</h2>
-            <Link href="/courses" className="inline-flex items-center gap-1.5 font-extrabold text-lg" style={{ color: "var(--primary)" }}>
-              See all courses <ArrowRight size={18} weight="bold" />
+        <section className="page-width py-12 md:py-14">
+          <div className="flex items-end justify-between gap-6 flex-wrap mb-5">
+            <h2 className="text-xl md:text-2xl">Fresh from the clinic</h2>
+            <Link href="/courses" className="inline-flex items-center gap-1.5 font-semibold text-[15px]" style={{ color: "var(--primary)" }}>
+              See all courses <ArrowRight size={15} weight="bold" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {courses.map((course) => {
               const tally = counts.get(course.id);
               return <CourseCard key={course.id} course={course} modules={tally?.modules ?? 0} lessons={tally?.lessons ?? 0} />;
@@ -95,35 +101,35 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section id="how-it-works" className="scroll-mt-16 max-w-7xl mx-auto px-4 sm:px-6 pb-16 md:pb-20">
-        <h2 className="text-3xl md:text-5xl mb-8">How it works</h2>
-        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-[28px] overflow-hidden">
+      <section id="how-it-works" className="scroll-mt-16 page-width pb-12 md:pb-14">
+        <h2 className="text-xl md:text-2xl mb-5">How it works</h2>
+        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {STEPS.map((step, i) => {
             const StepIcon = step.icon;
             return (
-              <li key={step.title} className="p-7 text-white flex flex-col" style={{ background: `var(--deep-${step.hue})` }}>
-                <span className="w-16 h-16 rounded-2xl flex items-center justify-center mb-8" style={{ background: `var(--pop-${step.hue})` }}>
-                  <StepIcon size={36} weight="fill" />
+              <li key={step.title} className="card p-5">
+                <span className="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style={{ background: `var(--accent-${step.hue}-light)`, color: `var(--accent-${step.hue})` }}>
+                  <StepIcon size={20} weight="fill" />
                 </span>
-                <h3 className="display text-2xl mb-2">{i + 1}. {step.title}</h3>
-                <p className="text-[17px] leading-relaxed">{step.body}</p>
+                <h3 className="text-base font-semibold mb-1">{i + 1}. {step.title}</h3>
+                <p className="text-sm leading-relaxed" style={{ color: "var(--foreground-secondary)" }}>{step.body}</p>
               </li>
             );
           })}
         </ol>
       </section>
 
-      <section style={{ background: "var(--card-secondary)" }}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 md:py-20">
-          <h2 className="text-3xl md:text-5xl mb-8">Good questions</h2>
+      <section>
+        <div className="page-width pb-14 grid grid-cols-1 lg:grid-cols-[20rem_minmax(0,1fr)] gap-x-6">
+          <h2 className="text-xl md:text-2xl mb-5">Good questions</h2>
           <div className="space-y-3">
             {FAQS.map((f) => (
-              <details key={f.q} className="card px-6">
-                <summary className="flex items-center justify-between gap-4 py-5 font-extrabold text-lg">
+              <details key={f.q} className="card px-5">
+                <summary className="flex items-center justify-between gap-4 py-3.5 font-semibold text-[15px]">
                   {f.q}
-                  <CaretDown size={20} weight="bold" className="caret flex-shrink-0" style={{ color: "var(--primary)" }} />
+                  <CaretDown size={16} weight="bold" className="caret flex-shrink-0" style={{ color: "var(--primary)" }} />
                 </summary>
-                <p className="pb-6 text-[17px] leading-relaxed max-w-[65ch]" style={{ color: "var(--foreground-secondary)" }}>{f.a}</p>
+                <p className="pb-4 text-[15px] leading-relaxed max-w-[65ch]" style={{ color: "var(--foreground-secondary)" }}>{f.a}</p>
               </details>
             ))}
           </div>

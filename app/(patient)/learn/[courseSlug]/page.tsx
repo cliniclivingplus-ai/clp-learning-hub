@@ -1,8 +1,8 @@
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { ArrowLeft, ArrowRight, CaretDown, Check, PlayCircle, FilePdf, Lock } from "@phosphor-icons/react/ssr";
+import { ArrowLeft, ArrowRight, CaretDown, Certificate, Check, FilePdf, FileText, Lock, PlayCircle, SpeakerHigh, Stack } from "@phosphor-icons/react/ssr";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { accentAt, accentFor, worldStyle } from "@/lib/categoryColor";
+import { accentFor, worldStyle } from "@/lib/categoryColor";
 import { categoryIcon } from "@/lib/categoryIcon";
 import ProgressBar from "@/components/ui/ProgressBar";
 import ModuleAssessmentWrapper from "./ModuleAssessmentWrapper";
@@ -54,7 +54,7 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
   // trips in series when neither query needs the other's result.
   const [{ data: course }, { data: progress }] = await Promise.all([
     supabase.from("courses")
-      .select(`id, title, slug, category, modules (id, title, order, drip_days, resources(id, url, name, order_index), lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id))`)
+      .select(`id, title, slug, category, modules (id, title, order, drip_days, resources(id, url, name, order_index), lessons!lessons_module_id_fkey (id, title, slug, order, youtube_video_id, drive_file_id, audio_file_id, bunny_video_id))`)
       .eq("id", courseRef.id).single(),
     supabase.from("lesson_progress").select("lesson_id, completed").eq("enrollment_id", enrollment.id),
   ]);
@@ -100,36 +100,60 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
       .order("attempted_at", { ascending: false }),
   ]);
 
-  return (
-    <div style={worldStyle(accentFor(course.category))}>
-      <section className="world-surface relative overflow-hidden">
-        <span className="absolute -right-20 -top-20 w-72 h-72 rounded-full" style={{ background: "var(--pop)" }} aria-hidden="true" />
-        <TopicIcon size={150} weight="fill" className="hidden md:block absolute right-14 top-8" aria-hidden="true" />
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-10 md:pb-12">
-          <Link href="/my-learning" className="text-[15px] mb-8 inline-flex items-center gap-1.5 hover:underline" style={{ color: "var(--on-ink-muted)" }}>
-            <ArrowLeft size={14} weight="bold" /> My learning
-          </Link>
-          <h1 className="text-4xl md:text-6xl leading-[1.02] max-w-[18ch]">{course.title}</h1>
-          <div className="mt-8 flex items-end justify-between gap-6 flex-wrap">
-            <div className="flex-1 min-w-[240px] max-w-md">
-              <ProgressBar pct={pct} label="Course progress" onInk />
-              <p className="text-[15px] mt-2.5" style={{ color: "var(--on-ink-muted)" }}>
-                {completedCount} of {totalLessons} lessons done{isReviewing || pct === 100 ? ". Course complete, and every lesson stays open." : ""}
-              </p>
-            </div>
-            {firstIncomplete && (
-              <Link href={`/learn/${courseSlug}/${firstIncomplete.slug}`}
-                className="btn-highlight inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl text-lg">
-                {isReviewing ? "Review course" : completedCount === 0 ? "Start course" : "Continue"} <ArrowRight size={15} weight="bold" />
-              </Link>
-            )}
-          </div>
-        </div>
-      </section>
+  const started = completedCount > 0;
+  const facts = [
+    { icon: Stack, text: `${modules.length} module${modules.length !== 1 ? "s" : ""}` },
+    { icon: PlayCircle, text: `${totalLessons} lesson${totalLessons !== 1 ? "s" : ""}` },
+    { icon: Certificate, text: "Certificate when you finish" },
+  ];
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-14">
-      <h2 className="text-3xl mb-5">Your path</h2>
-      <div className="space-y-4">
+  return (
+    <div className="page-width pt-5 pb-14" style={worldStyle(accentFor(course.category))}>
+      <Link href="/my-learning" className="text-sm font-medium mb-4 inline-flex items-center gap-1.5 hover:underline" style={{ color: "var(--foreground-secondary)" }}>
+        <ArrowLeft size={14} weight="bold" /> My learning
+      </Link>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] gap-6 items-start">
+        <section className="world-surface rounded-[20px] overflow-hidden px-6 py-7 sm:px-8 sm:py-9 flex items-center justify-between gap-8">
+          <div className="min-w-0">
+            {course.category && <p className="text-sm font-medium mb-2" style={{ color: "var(--on-ink-muted)" }}>{course.category}</p>}
+            <h1 className="text-2xl md:text-[2rem] leading-tight max-w-[26ch]">{course.title}</h1>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1.5 mt-4 text-sm" style={{ color: "var(--on-ink-muted)" }}>
+              {facts.map((f) => (
+                <li key={f.text} className="inline-flex items-center gap-1.5"><f.icon size={16} /> {f.text}</li>
+              ))}
+            </ul>
+          </div>
+          <span className="glass hidden sm:flex w-24 h-24 rounded-3xl items-center justify-center flex-shrink-0" aria-hidden="true">
+            <TopicIcon size={46} weight="duotone" />
+          </span>
+        </section>
+
+        {/* Second in the source, so a phone shows it right under the title.
+            On a computer it stays in view beside the lesson list. */}
+        <aside className="card p-5 lg:row-span-2 lg:sticky lg:top-20" aria-label="Your progress">
+          <div className="flex items-baseline justify-between gap-3 mb-2.5">
+            <h2 className="text-base">Your progress</h2>
+            <span className="text-sm font-semibold tabular" style={{ color: "var(--world-text)" }}>{pct}%</span>
+          </div>
+          <ProgressBar pct={pct} label="Course progress" />
+          <p className="text-[13px] mt-2" style={{ color: "var(--foreground-secondary)" }}>
+            {completedCount} of {totalLessons} lessons done{isReviewing || pct === 100 ? ". Every lesson stays open." : ""}
+          </p>
+          {firstIncomplete && (
+            <div className="mt-5 pt-5 border-t" style={{ borderColor: "var(--border-light)" }}>
+              <p className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>{started ? "Up next" : "First lesson"}</p>
+              <p className="text-[15px] font-semibold leading-snug mt-0.5 mb-4">{firstIncomplete.title}</p>
+              <Link href={`/learn/${courseSlug}/${firstIncomplete.slug}`}
+                className="primary-gradient w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-[15px]">
+                {isReviewing ? "Review course" : started ? "Continue" : "Start course"} <ArrowRight size={15} weight="bold" />
+              </Link>
+            </div>
+          )}
+        </aside>
+
+        <div className="space-y-3 min-w-0">
+        <h2 className="text-lg pt-1">Course content</h2>
         {modules.map((mod, mi) => {
           const modQuiz = moduleQuizzes?.find(q => q.module_id === mod.id);
           const modAssessment = assessments?.find(a => a.module_id === mod.id);
@@ -138,67 +162,73 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
 
           const isLocked = mod.drip.locked;
           const modDone = mod.lessons.filter((l: any) => completedIds.has(l.id)).length;
-          const modPct = mod.lessons.length > 0 ? Math.round((modDone / mod.lessons.length) * 100) : 0;
 
           return (
-            <details key={mod.id} open={mod.id === currentModuleId} className="card overflow-hidden" style={worldStyle(accentAt(mi))}>
-              <summary className="px-5 py-4 flex items-center gap-4">
+            <details key={mod.id} open={mod.id === currentModuleId} className="card overflow-hidden">
+              <summary className="px-4 sm:px-5 py-3.5 flex items-center gap-3.5">
                 <span
-                  className="display w-14 h-14 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0 text-white"
-                  style={{ background: isLocked ? "var(--foreground-muted)" : "var(--deep)" }}
+                  className="w-9 h-9 rounded-xl flex items-center justify-center text-[15px] font-semibold flex-shrink-0"
+                  style={isLocked
+                    ? { background: "var(--card-secondary)", color: "var(--foreground-muted)" }
+                    : allModLessonsComplete
+                      ? { background: "var(--deep)", color: "white" }
+                      : { background: "var(--tint)", color: "var(--world-text)" }}
                 >
-                  {isLocked ? <Lock size={24} weight="fill" /> : allModLessonsComplete ? <Check size={28} weight="bold" /> : mi + 1}
+                  {isLocked ? <Lock size={16} weight="fill" /> : allModLessonsComplete ? <Check size={17} weight="bold" /> : mi + 1}
                 </span>
                 <span className="flex-1 min-w-0">
-                  <span className="block font-extrabold text-lg leading-snug">{mod.title}</span>
-                  {isLocked ? (
-                    <span className="block text-[15px] font-bold mt-0.5" style={{ color: "var(--warning)" }}>
-                      Opens in {mod.drip.daysRemaining} day{mod.drip.daysRemaining === 1 ? "" : "s"} ({formatUnlockDate(mod.drip.unlockDate)})
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-3 mt-1.5">
-                      <ProgressBar pct={modPct} label={`Progress in ${mod.title}`} className="w-full max-w-56" />
-                      <span className="text-[15px] font-bold whitespace-nowrap" style={{ color: "var(--foreground-muted)" }}>
-                        {modDone} of {mod.lessons.length}
-                      </span>
-                    </span>
-                  )}
+                  <span className="block font-semibold text-base leading-snug">{mod.title}</span>
+                  <span className="block text-[13px] mt-0.5" style={{ color: isLocked ? "var(--warning)" : "var(--foreground-muted)" }}>
+                    {isLocked
+                      ? `Opens in ${mod.drip.daysRemaining} day${mod.drip.daysRemaining === 1 ? "" : "s"} (${formatUnlockDate(mod.drip.unlockDate)})`
+                      : `${modDone} of ${mod.lessons.length} done`}
+                  </span>
                 </span>
-                <CaretDown size={20} weight="bold" className="caret flex-shrink-0" />
+                <CaretDown size={16} weight="bold" className="caret flex-shrink-0" style={{ color: "var(--foreground-muted)" }} />
               </summary>
               {!isLocked && mod.resources.map((r: any) => (
                 <a key={r.id} href={r.url} target="_blank" rel="noopener"
-                  className="flex items-center gap-3 px-5 py-3 border-t-2"
+                  className="flex items-center gap-3.5 px-4 sm:px-5 py-2.5 border-t text-[15px] font-medium hover:bg-card-secondary"
                   style={{ borderColor: "var(--border-light)", color: "var(--primary)" }}>
-                  <FilePdf size={16} weight="fill" className="flex-shrink-0" />
-                  <span className="text-[15px] font-bold">{r.name}</span>
+                  <span className="w-9 flex justify-center flex-shrink-0"><FilePdf size={18} /></span>
+                  {r.name}
                 </a>
               ))}
-              {mod.lessons.map((lesson: any, li: number) => {
+              {mod.lessons.map((lesson: any) => {
                 const done = completedIds.has(lesson.id);
-                if (isLocked) {
-                  return (
-                    <div key={lesson.id}
-                      className="flex items-center gap-3 px-5 py-3 border-t-2 cursor-not-allowed"
-                      style={{ borderColor: "var(--border-light)" }}>
-                      <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-[15px] font-extrabold"
-                        style={{ background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>
-                        <Lock size={11} weight="bold" />
-                      </div>
-                      <span className="text-[15px] flex-1" style={{ color: "var(--foreground-muted)" }}>{lesson.title}</span>
-                    </div>
-                  );
-                }
-                return (
-                  <Link key={lesson.id} href={`/learn/${courseSlug}/${lesson.slug}`}
-                    className="flex items-center gap-3 px-5 py-3.5 border-t-2 hover:bg-card-secondary"
-                    style={{ borderColor: "var(--border-light)", }}>
-                    <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-[15px] font-extrabold"
-                      style={{ background: done ? "var(--deep)" : "var(--tint)", color: done ? "white" : "var(--world-text)" }}>
-                      {done ? <Check size={18} weight="bold" /> : li + 1}
-                    </div>
-                    <span className="text-base font-bold flex-1" style={{ color: done ? "var(--foreground-muted)" : "var(--foreground)" }}>{lesson.title}</span>
-                    {(lesson.drive_file_id || lesson.youtube_video_id) && <PlayCircle size={24} weight="fill" style={{ color: "var(--world-text)" }} />}
+                const isNext = lesson.id === firstIncomplete?.id;
+                const LessonIcon = isLocked ? Lock
+                  : lesson.bunny_video_id || lesson.drive_file_id || lesson.youtube_video_id ? PlayCircle
+                  : lesson.audio_file_id ? SpeakerHigh : FileText;
+                const row = (
+                  <>
+                    <span className="w-9 flex justify-center flex-shrink-0">
+                      {done ? (
+                        <span className="w-[22px] h-[22px] rounded-full flex items-center justify-center text-white" style={{ background: "var(--deep)" }}>
+                          <Check size={13} weight="bold" />
+                        </span>
+                      ) : (
+                        <LessonIcon size={isLocked ? 16 : 22} style={{ color: isLocked ? "var(--foreground-muted)" : "var(--world-text)" }} />
+                      )}
+                    </span>
+                    <span className="text-[15px] leading-snug flex-1 min-w-0"
+                      style={{ color: isLocked ? "var(--foreground-muted)" : done ? "var(--foreground-secondary)" : "var(--foreground)", fontWeight: isNext ? 600 : 500 }}>
+                      {lesson.title}{done && <span className="sr-only"> (done)</span>}
+                    </span>
+                    {isNext && (
+                      <span className="text-[13px] font-semibold flex-shrink-0" style={{ color: "var(--world-text)" }}>
+                        {started ? "Up next" : "Start here"}
+                      </span>
+                    )}
+                  </>
+                );
+                const rowClass = "flex items-center gap-3.5 px-4 sm:px-5 py-2.5 min-h-12 border-t";
+                return isLocked ? (
+                  <div key={lesson.id} className={`${rowClass} cursor-not-allowed`} style={{ borderColor: "var(--border-light)" }}>{row}</div>
+                ) : (
+                  <Link key={lesson.id} href={`/learn/${courseSlug}/${lesson.slug}`} className={`${rowClass} hover:bg-card-secondary`}
+                    style={{ borderColor: "var(--border-light)", background: isNext ? "color-mix(in srgb, var(--tint) 55%, transparent)" : undefined }}>
+                    {row}
                   </Link>
                 );
               })}

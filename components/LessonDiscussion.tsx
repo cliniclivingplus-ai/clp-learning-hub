@@ -150,7 +150,7 @@ export default function LessonDiscussion({
                   placeholder="Write a reply…"
                   rows={2}
                   maxLength={4000}
-                  className="w-full px-3 py-2 rounded-xl border-2 text-[15px]"
+                  className="w-full px-3 py-2 rounded-xl border text-[15px]"
                   style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
                 />
                 <div className="flex gap-2 mt-2">
@@ -201,7 +201,7 @@ export default function LessonDiscussion({
           placeholder="Ask a question about this lesson…"
           rows={3}
           maxLength={4000}
-          className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
+          className="w-full px-4 py-2.5 rounded-xl border text-[15px]"
           style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
         />
         {error && <p className="text-[13px] mt-2" style={{ color: "var(--danger)" }}>{error}</p>}
