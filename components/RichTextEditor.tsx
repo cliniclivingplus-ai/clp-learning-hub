@@ -34,7 +34,7 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
     <button
       onClick={(e) => { e.preventDefault(); onClick(); }}
       title={title}
-      className="px-2.5 py-1.5 rounded-lg text-sm font-medium transition-all"
+      className="px-2.5 py-1.5 rounded-lg text-[15px] font-semibold transition-all"
       style={{
         background: active ? "var(--primary-light)" : "transparent",
         color: active ? "var(--primary)" : "var(--foreground-secondary)",
@@ -46,7 +46,7 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
   );
 
   return (
-    <div className="rounded-xl border overflow-hidden" style={{ borderColor: "var(--border)" }}>
+    <div className="rounded-xl border-2 overflow-hidden" style={{ borderColor: "var(--border)" }}>
       <div className="flex items-center gap-1 px-3 py-2 border-b flex-wrap" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
         <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")} label="B" title="Bold" />
         <ToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive("italic")} label="I" title="Italic" />
@@ -63,7 +63,7 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
       </div>
       <div className="relative" style={{ background: "var(--background)", minHeight: "200px" }}>
         {editor.isEmpty && placeholder && (
-          <p className="absolute top-4 left-4 text-sm pointer-events-none select-none" style={{ color: "var(--foreground-muted)" }}>{placeholder}</p>
+          <p className="absolute top-4 left-4 text-[15px] pointer-events-none select-none" style={{ color: "var(--foreground-muted)" }}>{placeholder}</p>
         )}
         <EditorContent editor={editor} />
       </div>

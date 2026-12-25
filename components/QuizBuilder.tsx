@@ -287,7 +287,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
   };
 
   if (loading) {
-    return <div className="text-xs" style={{ color: "var(--foreground-muted)" }}>Loading quiz...</div>;
+    return <div className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>Loading quiz...</div>;
   }
 
   const typeHint = QUESTION_TYPES.find((t) => t.value === newType)?.hint;
@@ -296,15 +296,15 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
     <div className="card p-5 mt-4">
       <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
         <div className="flex items-center gap-2">
-          <Notebook size={16} weight="duotone" />
-          <h4 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>{label} Quiz</h4>
-          <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
+          <Notebook size={16} weight="fill" />
+          <h4 className="font-bold text-[15px]" style={{ color: "var(--foreground)" }}>{label} Quiz</h4>
+          <span className="text-[13px] px-2 py-0.5 rounded-full" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
             {questions.length} question{questions.length !== 1 ? "s" : ""}
           </span>
         </div>
         <button
           onClick={() => { cancelEdit(); showForm ? resetForm() : setShowForm(true); }}
-          className="text-xs font-semibold px-3 py-1.5 rounded-lg"
+          className="text-[13px] font-bold px-3 py-1.5 rounded-lg"
           style={{ background: "var(--primary-light)", color: "var(--primary)" }}
         >
           {showForm ? "Cancel" : "+ Add Question"}
@@ -317,19 +317,19 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
             editingId === q.id ? (
               <div key={q.id} className="rounded-xl p-4" style={{ background: "var(--background)", border: "1px solid var(--border)" }}>
                 <div className="mb-3">
-                  <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Question</label>
+                  <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Question</label>
                   <input
                     type="text"
                     value={editQ}
                     onChange={(e) => setEditQ(e.target.value)}
                     placeholder="Enter your question"
-                    className="w-full px-3 py-2 rounded-lg border text-sm"
+                    className="w-full px-3 py-2 rounded-lg border text-[15px]"
                     style={inputStyle}
                   />
                 </div>
 
                 <div className="mb-3">
-                  <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>
+                  <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>
                     Image <span className="font-normal" style={{ color: "var(--foreground-muted)" }}>(optional)</span>
                   </label>
                   {editImage ? (
@@ -348,7 +348,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
                     </div>
                   ) : (
                     <label
-                      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm cursor-pointer"
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[15px] cursor-pointer"
                       style={{ background: "var(--card)", border: "1px dashed var(--border)", color: "var(--foreground-secondary)" }}
                     >
                       <ImageIcon size={15} weight="bold" />
@@ -356,15 +356,15 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
                       <input type="file" accept="image/*" className="hidden" onChange={(e) => handleChooseEditImage(e.target.files?.[0] ?? null)} />
                     </label>
                   )}
-                  {editImageError && <p className="text-xs mt-1" style={{ color: "var(--danger)" }}>{editImageError}</p>}
+                  {editImageError && <p className="text-[13px] mt-1" style={{ color: "var(--danger)" }}>{editImageError}</p>}
                 </div>
 
                 <div className="mb-3">
-                  <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Answer type</label>
+                  <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Answer type</label>
                   <select
                     value={editType}
                     onChange={(e) => changeEditType(e.target.value as QuestionType)}
-                    className="w-full px-3 py-2 rounded-lg border text-sm"
+                    className="w-full px-3 py-2 rounded-lg border text-[15px]"
                     style={inputStyle}
                   >
                     {QUESTION_TYPES.map((t) => (
@@ -375,19 +375,19 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
 
                 {editType === "short_answer" ? (
                   <div className="mb-3">
-                    <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Expected answer</label>
+                    <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Expected answer</label>
                     <input
                       type="text"
                       value={editCorrect}
                       onChange={(e) => setEditCorrect(e.target.value)}
                       placeholder="e.g. fibre"
-                      className="w-full px-3 py-2 rounded-lg border text-sm"
+                      className="w-full px-3 py-2 rounded-lg border text-[15px]"
                       style={inputStyle}
                     />
                   </div>
                 ) : (
                   <div className="mb-3">
-                    <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Options</label>
+                    <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Options</label>
                     <div className="space-y-2">
                       {editOpts.map((opt, oi) => (
                         <div key={oi} className="flex items-center gap-2">
@@ -411,7 +411,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
                             value={opt}
                             onChange={(e) => updateEditOption(oi, e.target.value)}
                             placeholder={`Option ${oi + 1}`}
-                            className="flex-1 px-3 py-1.5 rounded-lg border text-sm"
+                            className="flex-1 px-3 py-1.5 rounded-lg border text-[15px]"
                             style={inputStyle}
                           />
                         </div>
@@ -420,7 +420,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
                     <button
                       type="button"
                       onClick={() => setEditOpts([...editOpts, ""])}
-                      className="text-xs font-semibold mt-1"
+                      className="text-[13px] font-bold mt-1"
                       style={{ color: "var(--primary)" }}
                     >
                       + Add option
@@ -432,11 +432,11 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
                   <button
                     onClick={handleSaveEdit}
                     disabled={saving || !canSaveEdit}
-                    className="px-4 py-2 rounded-lg text-white text-sm font-semibold primary-gradient disabled:opacity-60"
+                    className="px-4 py-2 rounded-lg text-white text-[15px] font-bold primary-gradient disabled:opacity-60"
                   >
                     {saving ? "Saving..." : "Save Question"}
                   </button>
-                  <button onClick={cancelEdit} className="text-xs font-semibold" style={{ color: "var(--foreground-secondary)" }}>
+                  <button onClick={cancelEdit} className="text-[13px] font-bold" style={{ color: "var(--foreground-secondary)" }}>
                     Cancel
                   </button>
                 </div>
@@ -457,17 +457,17 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
                     />
                   )}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-medium" style={{ color: "var(--foreground)" }}>
+                    <p className="text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>
                       {i + 1}. {q.question}
                     </p>
                     <span
-                      className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                      className="text-[13px] font-bold px-2 py-0.5 rounded-full"
                       style={{ background: "var(--accent-blue-light)", color: "var(--accent-blue)" }}
                     >
                       {QUESTION_TYPES.find((t) => t.value === q.question_type)?.label ?? q.question_type}
                     </span>
                   </div>
-                  <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>
+                  <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                     {q.question_type !== "short_answer" && (q.options as string[]).length > 0 && (
                       <>Options: {(q.options as string[]).join(", ")} · </>
                     )}
@@ -475,10 +475,10 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
                   </p>
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
-                  <button onClick={() => startEdit(q)} className="text-xs font-semibold" style={{ color: "var(--primary)" }}>
+                  <button onClick={() => startEdit(q)} className="text-[13px] font-bold" style={{ color: "var(--primary)" }}>
                     Edit
                   </button>
-                  <button onClick={() => handleDeleteQuestion(q.id!)} className="text-xs" style={{ color: "var(--danger)" }}>
+                  <button onClick={() => handleDeleteQuestion(q.id!)} className="text-[13px]" style={{ color: "var(--danger)" }}>
                     Delete
                   </button>
                 </div>
@@ -491,19 +491,19 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
       {showForm && (
         <div className="rounded-xl p-4" style={{ background: "var(--background)", border: "1px solid var(--border)" }}>
           <div className="mb-3">
-            <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Question</label>
+            <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Question</label>
             <input
               type="text"
               value={newQ}
               onChange={(e) => setNewQ(e.target.value)}
               placeholder="Enter your question"
-              className="w-full px-3 py-2 rounded-lg border text-sm"
+              className="w-full px-3 py-2 rounded-lg border text-[15px]"
               style={inputStyle}
             />
           </div>
 
           <div className="mb-3">
-            <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>
+            <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>
               Image <span className="font-normal" style={{ color: "var(--foreground-muted)" }}>(optional)</span>
             </label>
             {newImage ? (
@@ -515,7 +515,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
               </div>
             ) : (
               <label
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[15px] cursor-pointer"
                 style={{ background: "var(--card)", border: "1px dashed var(--border)", color: "var(--foreground-secondary)" }}
               >
                 <ImageIcon size={15} weight="bold" />
@@ -523,15 +523,15 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => handleChooseImage(e.target.files?.[0] ?? null)} />
               </label>
             )}
-            {imageError && <p className="text-xs mt-1" style={{ color: "var(--danger)" }}>{imageError}</p>}
+            {imageError && <p className="text-[13px] mt-1" style={{ color: "var(--danger)" }}>{imageError}</p>}
           </div>
 
           <div className="mb-3">
-            <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Answer type</label>
+            <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Answer type</label>
             <select
               value={newType}
               onChange={(e) => changeType(e.target.value as QuestionType)}
-              className="w-full px-3 py-2 rounded-lg border text-sm"
+              className="w-full px-3 py-2 rounded-lg border text-[15px]"
               style={inputStyle}
             >
               {QUESTION_TYPES.map((t) => (
@@ -539,28 +539,28 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
               ))}
             </select>
             {typeHint && (
-              <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>{typeHint}</p>
+              <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>{typeHint}</p>
             )}
           </div>
 
           {newType === "short_answer" ? (
             <div className="mb-3">
-              <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Expected answer</label>
+              <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Expected answer</label>
               <input
                 type="text"
                 value={newCorrect}
                 onChange={(e) => setNewCorrect(e.target.value)}
                 placeholder="e.g. fibre"
-                className="w-full px-3 py-2 rounded-lg border text-sm"
+                className="w-full px-3 py-2 rounded-lg border text-[15px]"
                 style={inputStyle}
               />
-              <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>
+              <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                 Keep it to a word or two - anything longer is hard to match exactly.
               </p>
             </div>
           ) : (
             <div className="mb-3">
-              <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>
+              <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>
                 Options
               </label>
               <div className="space-y-2">
@@ -586,14 +586,14 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
                       value={opt}
                       onChange={(e) => updateOption(i, e.target.value)}
                       placeholder={`Option ${i + 1}`}
-                      className="flex-1 px-3 py-1.5 rounded-lg border text-sm"
+                      className="flex-1 px-3 py-1.5 rounded-lg border text-[15px]"
                       style={inputStyle}
                     />
                   </div>
                 ))}
               </div>
               <div className="flex items-center justify-between gap-2 mt-1 flex-wrap">
-                <p className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+                <p className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                   {newType === "checkboxes"
                     ? "Tick every option that should count as correct. Blank options are ignored."
                     : "Select the correct answer. Blank options are ignored."}
@@ -601,7 +601,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
                 <button
                   type="button"
                   onClick={() => setNewOpts([...newOpts, ""])}
-                  className="text-xs font-semibold"
+                  className="text-[13px] font-bold"
                   style={{ color: "var(--primary)" }}
                 >
                   + Add option
@@ -613,7 +613,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
           <button
             onClick={handleAddQuestion}
             disabled={adding || !canAdd}
-            className="px-4 py-2 rounded-lg text-white text-sm font-semibold primary-gradient disabled:opacity-60"
+            className="px-4 py-2 rounded-lg text-white text-[15px] font-bold primary-gradient disabled:opacity-60"
           >
             {adding ? "Adding..." : "Add Question"}
           </button>
@@ -621,7 +621,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
       )}
 
       {questions.length === 0 && !showForm && (
-        <p className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+        <p className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
           No questions yet. Click + Add Question to create the first one.
         </p>
       )}

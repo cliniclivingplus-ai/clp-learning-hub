@@ -34,7 +34,7 @@ export default function AssignmentFileLink({
     <button
       onClick={open}
       disabled={loading}
-      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium disabled:opacity-60"
+      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[15px] font-semibold disabled:opacity-60"
       style={{ background: "var(--card-secondary)", border: "1px solid var(--border)", color: "var(--foreground)" }}
     >
       {loading ? <SpinnerGap size={15} className="animate-spin" /> : <Paperclip size={15} weight="bold" />}

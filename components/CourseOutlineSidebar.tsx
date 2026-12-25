@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import ProgressBar from "@/components/ui/ProgressBar";
+import { accentAt, worldStyle } from "@/lib/categoryColor";
 import {
   Check, Lock, PlayCircle, SpeakerHigh, CaretDown, CaretRight,
   ListBullets, X, FileText,
@@ -63,54 +65,45 @@ export default function CourseOutlineSidebar({
 
   const content = (
     <div className="flex flex-col h-full">
-      <div className="p-4 border-b" style={{ borderColor: "var(--border)" }}>
+      <div className="p-5 world-surface">
         <Link
           href={`/learn/${courseSlug}`}
-          className="text-sm font-semibold line-clamp-2 hover:underline"
-          style={{ color: "var(--foreground)" }}
+          className="display text-xl leading-snug line-clamp-2 hover:underline"
         >
           {courseTitle}
         </Link>
         <div className="mt-3">
-          <div className="flex justify-between text-xs mb-1" style={{ color: "var(--foreground-muted)" }}>
-            <span>{completedCount} of {totalLessons} completed</span>
-            <span className="font-mono font-semibold">{pct}%</span>
-          </div>
-          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--primary-light)" }}>
-            <div
-              className="h-full rounded-full transition-all duration-300"
-              style={{ width: `${pct}%`, background: pct === 100 ? "var(--success)" : "var(--primary)" }}
-            />
-          </div>
+          <ProgressBar pct={pct} label="Course progress" onInk />
+          <p className="text-[15px] font-bold mt-2">{completedCount} of {totalLessons} lessons done</p>
         </div>
       </div>
 
-      <div className="overflow-y-auto flex-1 divide-y" style={{ borderColor: "var(--border-light)" }}>
+      <div className="overflow-y-auto flex-1">
         {modules.map((mod, mi) => {
           const isOpen = openModules.has(mod.id);
           const modDone = mod.lessons.filter((l) => l.completed).length;
           return (
-            <div key={mod.id}>
+            <div key={mod.id} className={mi > 0 ? "border-t" : ""} style={{ ...worldStyle(accentAt(mi)), borderColor: "var(--border)" }}>
               <button
                 type="button"
                 onClick={() => toggleModule(mod.id)}
                 className="w-full px-4 py-3 flex items-center gap-2.5 text-left transition-colors"
-                style={{ background: "var(--card-secondary)" }}
               >
-                <span style={{ color: "var(--foreground-muted)" }}>
-                  {isOpen ? <CaretDown size={13} weight="bold" /> : <CaretRight size={13} weight="bold" />}
+                <span className="display w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-white" style={{ background: "var(--deep)" }}>
+                  {mi + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-semibold truncate" style={{ color: "var(--foreground)" }}>
-                    {mi + 1}. {mod.title}
+                  <div className="text-[15px] leading-snug font-extrabold" style={{ color: "var(--foreground)" }}>
+                    {mod.title}
                   </div>
-                  <div className="text-[11px] mt-0.5" style={{ color: mod.locked ? "var(--warning)" : "var(--foreground-muted)" }}>
+                  <div className="text-[13px] mt-0.5" style={{ color: mod.locked ? "var(--warning)" : "var(--foreground-muted)" }}>
                     {mod.locked
                       ? `Unlocks in ${mod.daysRemaining}d (${mod.unlockDateLabel})`
                       : `${modDone}/${mod.lessons.length} lessons`}
                   </div>
                 </div>
-                {mod.locked && <Lock size={13} weight="bold" style={{ color: "var(--warning)" }} />}
+                {mod.locked && <Lock size={15} weight="fill" style={{ color: "var(--warning)" }} />}
+                {isOpen ? <CaretDown size={15} weight="bold" /> : <CaretRight size={15} weight="bold" />}
               </button>
 
               {isOpen && (
@@ -121,11 +114,11 @@ export default function CourseOutlineSidebar({
                       return (
                         <div
                           key={les.id}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-xs cursor-not-allowed"
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-[15px] cursor-not-allowed"
                           style={{ color: "var(--foreground-muted)", borderTop: "1px solid var(--border-light)" }}
                         >
                           <Lock size={12} className="flex-shrink-0" />
-                          <span className="truncate flex-1">{les.title}</span>
+                          <span className="flex-1 leading-snug">{les.title}</span>
                         </div>
                       );
                     }
@@ -134,40 +127,32 @@ export default function CourseOutlineSidebar({
                         key={les.id}
                         href={`/learn/${courseSlug}/${les.slug}`}
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-xs transition-colors"
+                        className="flex items-center gap-2.5 px-4 py-3 text-[15px] transition-colors"
                         style={{
                           borderTop: "1px solid var(--border-light)",
-                          background: isCurrent ? "var(--primary-light)" : "transparent",
-                          color: isCurrent ? "var(--primary)" : les.completed ? "var(--foreground-secondary)" : "var(--foreground)",
-                          fontWeight: isCurrent ? 600 : 400,
+                          background: isCurrent ? "var(--tint)" : "transparent",
+                          color: isCurrent ? "var(--world-text)" : les.completed ? "var(--foreground-secondary)" : "var(--foreground)",
+                          fontWeight: isCurrent ? 800 : 600,
                         }}
                       >
                         <span
-                          className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
+                          className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
                           style={{
-                            background: les.completed
-                              ? "var(--success-light)"
-                              : isCurrent
-                                ? "var(--primary)"
-                                : "var(--card-secondary)",
-                            color: les.completed
-                              ? "var(--success)"
-                              : isCurrent
-                                ? "#fff"
-                                : "var(--foreground-muted)",
+                            background: les.completed || isCurrent ? "var(--deep)" : "var(--tint)",
+                            color: les.completed || isCurrent ? "white" : "var(--world-text)",
                           }}
                         >
                           {les.completed ? (
-                            <Check size={10} weight="bold" />
+                            <Check size={14} weight="bold" />
                           ) : les.hasVideo ? (
-                            <PlayCircle size={11} weight="fill" />
+                            <PlayCircle size={16} weight="fill" />
                           ) : les.hasAudio ? (
-                            <SpeakerHigh size={10} weight="fill" />
+                            <SpeakerHigh size={14} weight="fill" />
                           ) : (
-                            <FileText size={10} />
+                            <FileText size={14} />
                           )}
                         </span>
-                        <span className="truncate flex-1">{les.title}</span>
+                        <span className="flex-1 leading-snug">{les.title}</span>
                       </Link>
                     );
                   })}
@@ -183,16 +168,16 @@ export default function CourseOutlineSidebar({
   return (
     <>
       {/* Mobile outline toggle button */}
-      <div className="lg:hidden mb-4">
+      <div className="lg:hidden w-full mb-4">
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl border text-sm font-semibold"
+          className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl border-2 text-[15px] font-bold"
           style={{ borderColor: "var(--border)", background: "var(--card)", color: "var(--foreground)" }}
         >
           <span className="inline-flex items-center gap-2">
             <ListBullets size={16} weight="bold" style={{ color: "var(--primary)" }} />
-            Course Outline ({completedCount}/{totalLessons})
+            Course outline ({completedCount}/{totalLessons})
           </span>
           {mobileOpen ? <X size={15} weight="bold" /> : <CaretDown size={15} weight="bold" />}
         </button>
@@ -204,8 +189,8 @@ export default function CourseOutlineSidebar({
       </div>
 
       {/* Desktop sticky sidebar */}
-      <aside className="hidden lg:block w-80 flex-shrink-0">
-        <div className="card overflow-hidden sticky top-6 max-h-[calc(100vh-3rem)] flex flex-col">
+      <aside className="hidden lg:block w-[22rem] flex-shrink-0 self-stretch">
+        <div className="card overflow-hidden sticky top-[5.5rem] max-h-[calc(100vh-7rem)] flex flex-col">
           {content}
         </div>
       </aside>

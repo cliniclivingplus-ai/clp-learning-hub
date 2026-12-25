@@ -4,8 +4,7 @@ export default function PrintCertificateButton() {
   return (
     <button
       onClick={() => window.print()}
-      className="text-sm font-semibold px-4 py-2 rounded-xl "
-      style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+      className="text-[15px] font-bold px-4 py-2 rounded-xl primary-gradient"
     >
       Download / Print PDF
     </button>

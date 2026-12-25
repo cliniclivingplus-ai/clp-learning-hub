@@ -25,7 +25,7 @@ export default function Badge({
 }) {
   return (
     <span
-      className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full leading-none"
+      className="inline-flex items-center gap-1 text-[13px] font-bold px-2 py-1 rounded-full leading-none"
       style={style ?? TONES[tone]}
     >
       {icon}

@@ -102,31 +102,31 @@ export default function AssignmentBlock({
   };
 
   return (
-    <div className="card p-6 mt-6">
+    <div className="card p-6">
       <div className="flex items-center gap-2 mb-3">
-        <ClipboardText size={18} weight="duotone" />
-        <h3 className="font-semibold" style={{ color: "var(--foreground)" }}>{title}</h3>
-        <span className="text-xs px-2 py-0.5 rounded-full ml-auto"
+        <ClipboardText size={18} weight="fill" />
+        <h3 className="font-bold" style={{ color: "var(--foreground)" }}>{title}</h3>
+        <span className="text-[13px] px-2 py-0.5 rounded-full ml-auto"
           style={{ background: "var(--secondary-light)", color: "var(--primary)" }}>
           Assignment
         </span>
       </div>
 
       <div className="rounded-xl p-4 mb-4" style={{ background: "var(--card-secondary)", border: "1px solid var(--border)" }}>
-        <p className="text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>Your Task:</p>
-        <p className="text-sm" style={{ color: "var(--foreground-secondary)" }}>{prompt}</p>
+        <p className="text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Your Task:</p>
+        <p className="text-[15px]" style={{ color: "var(--foreground-secondary)" }}>{prompt}</p>
       </div>
 
       {submission && !editing && (
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-semibold" style={{ color: "var(--foreground-secondary)" }}>Your Submission</p>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={statusStyle(submission.status)}>
+            <p className="text-[13px] font-bold" style={{ color: "var(--foreground-secondary)" }}>Your Submission</p>
+            <span className="text-[13px] font-bold px-2 py-0.5 rounded-full" style={statusStyle(submission.status)}>
               {statusLabel(submission.status)}
             </span>
           </div>
           <div className="rounded-xl p-4 mb-3" style={{ background: "var(--background)", border: "1px solid var(--border)" }}>
-            <p className="text-sm whitespace-pre-wrap" style={{ color: "var(--foreground)" }}>{submission.response}</p>
+            <p className="text-[15px] whitespace-pre-wrap" style={{ color: "var(--foreground)" }}>{submission.response}</p>
           </div>
           {submission.file_path && submission.file_name && (
             <div className="mb-3">
@@ -135,12 +135,12 @@ export default function AssignmentBlock({
           )}
           {submission.feedback && (
             <div className="rounded-xl p-4 mb-3" style={{ background: "var(--warning-light)", border: "1px solid var(--warning-light)" }}>
-              <p className="text-xs font-semibold mb-1" style={{ color: "var(--warning)" }}>Feedback from CLP team:</p>
-              <p className="text-sm" style={{ color: "var(--foreground)" }}>{submission.feedback}</p>
+              <p className="text-[13px] font-bold mb-1" style={{ color: "var(--warning)" }}>Feedback from CLP team:</p>
+              <p className="text-[15px]" style={{ color: "var(--foreground)" }}>{submission.feedback}</p>
             </div>
           )}
           {submission.status === "needs_revision" && (
-            <button onClick={() => setEditing(true)} className="text-sm font-semibold" style={{ color: "var(--primary)" }}>
+            <button onClick={() => setEditing(true)} className="text-[15px] font-bold" style={{ color: "var(--primary)" }}>
               Edit and Resubmit
             </button>
           )}
@@ -149,7 +149,7 @@ export default function AssignmentBlock({
 
       {editing && (
         <div>
-          <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>
+          <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>
             Your Response
           </label>
           <textarea
@@ -157,18 +157,18 @@ export default function AssignmentBlock({
             onChange={(e) => setResponse(e.target.value)}
             rows={6}
             placeholder="Type your response here..."
-            className="w-full px-4 py-3 rounded-xl border text-sm resize-none mb-3"
+            className="w-full px-4 py-3 rounded-xl border-2 text-[15px] resize-none mb-3"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
           />
 
-          <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>
+          <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>
             Attachment <span className="font-normal" style={{ color: "var(--foreground-muted)" }}>(optional)</span>
           </label>
 
           {pendingFile ? (
             <div className="flex items-center gap-2 mb-3">
               <span
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[15px]"
                 style={{ background: "var(--primary-light)", color: "var(--primary)" }}
               >
                 <Paperclip size={15} weight="bold" />
@@ -184,7 +184,7 @@ export default function AssignmentBlock({
               <AssignmentFileLink path={currentFile.path} name={currentFile.name} size={currentFile.size} />
               <button
                 onClick={() => setRemoveExistingFile(true)}
-                className="text-xs font-semibold"
+                className="text-[13px] font-bold"
                 style={{ color: "var(--danger)" }}
               >
                 Remove
@@ -194,7 +194,7 @@ export default function AssignmentBlock({
             <button
               onClick={() => fileInputRef.current?.click()}
               type="button"
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium mb-3"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[15px] font-semibold mb-3"
               style={{ background: "var(--card-secondary)", border: "1px dashed var(--border)", color: "var(--foreground-secondary)" }}
             >
               <Paperclip size={15} weight="bold" />
@@ -208,19 +208,19 @@ export default function AssignmentBlock({
             className="hidden"
             onChange={(e) => handleChooseFile(e.target.files?.[0] ?? null)}
           />
-          <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
+          <p className="text-[13px] mb-3" style={{ color: "var(--foreground-muted)" }}>
             PDF, Word, or an image. Up to 20 MB.
           </p>
 
-          {error && <p className="text-xs mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
+          {error && <p className="text-[13px] mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
           <div className="flex gap-2">
             <button onClick={handleSubmit} disabled={loading || !response.trim()}
-              className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient disabled:opacity-60">
+              className="px-5 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60">
               {loading ? "Submitting..." : "Submit Assignment"}
             </button>
             {submission && (
               <button onClick={() => { setEditing(false); setPendingFile(null); setRemoveExistingFile(false); }}
-                className="px-4 py-2 rounded-xl text-sm border"
+                className="px-4 py-2 rounded-xl text-[15px] border"
                 style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
                 Cancel
               </button>

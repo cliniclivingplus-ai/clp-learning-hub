@@ -164,10 +164,10 @@ export default function BunnyVideoPicker({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="px-3.5 py-2 rounded-xl text-xs font-semibold border inline-flex items-center gap-1.5"
+        className="px-3.5 py-2 rounded-xl text-[13px] font-bold border inline-flex items-center gap-1.5"
         style={{ borderColor: "var(--border)", background: "var(--card-secondary)", color: "var(--foreground)" }}
       >
-        <FilmStrip size={15} weight="duotone" style={{ color: "var(--primary)" }} />
+        <FilmStrip size={15} weight="fill" style={{ color: "var(--primary)" }} />
         Upload / Pick Bunny Stream
       </button>
 
@@ -183,10 +183,10 @@ export default function BunnyVideoPicker({
           >
             <div className="px-5 py-4 border-b flex items-center justify-between gap-3" style={{ borderColor: "var(--border)" }}>
               <div>
-                <h3 className="font-semibold text-base" style={{ color: "var(--foreground)" }}>
+                <h3 className="font-bold text-base" style={{ color: "var(--foreground)" }}>
                   Bunny Stream Video
                 </h3>
-                <p className="text-xs mt-0.5" style={{ color: "var(--foreground-muted)" }}>
+                <p className="text-[13px] mt-0.5" style={{ color: "var(--foreground-muted)" }}>
                   Adaptive HLS streaming with private signed playback — zero Vercel bandwidth
                 </p>
               </div>
@@ -203,11 +203,11 @@ export default function BunnyVideoPicker({
             </div>
 
             {configured === false ? (
-              <div className="p-6 text-sm space-y-2" style={{ color: "var(--foreground-secondary)" }}>
-                <p className="font-semibold" style={{ color: "var(--foreground)" }}>
+              <div className="p-6 text-[15px] space-y-2" style={{ color: "var(--foreground-secondary)" }}>
+                <p className="font-bold" style={{ color: "var(--foreground)" }}>
                   Bunny Stream is not configured yet
                 </p>
-                <p className="text-xs leading-relaxed">
+                <p className="text-[13px] leading-relaxed">
                   Add <code className="font-mono">BUNNY_STREAM_LIBRARY_ID</code>, <code className="font-mono">BUNNY_STREAM_API_KEY</code>, and (optional) <code className="font-mono">BUNNY_STREAM_TOKEN_KEY</code> to your environment variables to enable direct Bunny uploads and streaming.
                 </p>
               </div>
@@ -217,7 +217,7 @@ export default function BunnyVideoPicker({
                   <button
                     type="button"
                     onClick={() => setTab("upload")}
-                    className="px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors"
+                    className="px-3.5 py-2 text-[13px] font-bold border-b-2 transition-colors"
                     style={{
                       borderColor: tab === "upload" ? "var(--primary)" : "transparent",
                       color: tab === "upload" ? "var(--primary)" : "var(--foreground-muted)",
@@ -228,7 +228,7 @@ export default function BunnyVideoPicker({
                   <button
                     type="button"
                     onClick={() => { setTab("library"); loadLibrary(search); }}
-                    className="px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors"
+                    className="px-3.5 py-2 text-[13px] font-bold border-b-2 transition-colors"
                     style={{
                       borderColor: tab === "library" ? "var(--primary)" : "transparent",
                       color: tab === "library" ? "var(--primary)" : "var(--foreground-muted)",
@@ -239,7 +239,7 @@ export default function BunnyVideoPicker({
                 </div>
 
                 {error && (
-                  <div className="mx-5 mt-3 px-3.5 py-2 rounded-xl text-xs" style={{ background: "var(--danger-light)", color: "var(--danger)" }}>
+                  <div className="mx-5 mt-3 px-3.5 py-2 rounded-xl text-[13px]" style={{ background: "var(--danger-light)", color: "var(--danger)" }}>
                     {error}
                   </div>
                 )}
@@ -261,24 +261,24 @@ export default function BunnyVideoPicker({
                       className="rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition-colors"
                       style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}
                     >
-                      <CloudArrowUp size={36} weight="duotone" className="mx-auto mb-3" style={{ color: "var(--primary)" }} />
+                      <CloudArrowUp size={36} weight="fill" className="mx-auto mb-3" style={{ color: "var(--primary)" }} />
                       {uploading ? (
                         <div className="space-y-2.5 max-w-sm mx-auto">
-                          <p className="text-xs font-medium" style={{ color: "var(--foreground)" }}>{uploadLabel}</p>
+                          <p className="text-[13px] font-semibold" style={{ color: "var(--foreground)" }}>{uploadLabel}</p>
                           <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--border)" }}>
                             <div
                               className="h-full rounded-full transition-all"
                               style={{ width: `${uploadPct}%`, background: "var(--primary)" }}
                             />
                           </div>
-                          <p className="text-xs font-mono font-semibold" style={{ color: "var(--primary)" }}>{uploadPct}%</p>
+                          <p className="text-[13px] font-mono font-bold" style={{ color: "var(--primary)" }}>{uploadPct}%</p>
                         </div>
                       ) : (
                         <>
-                          <p className="text-sm font-semibold mb-1" style={{ color: "var(--foreground)" }}>
+                          <p className="text-[15px] font-bold mb-1" style={{ color: "var(--foreground)" }}>
                             Click to choose a video file (MP4, MOV, WebM)
                           </p>
-                          <p className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+                          <p className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                             Uploads directly to Bunny Stream with resumable chunks (supports large 1–5 GB classes)
                           </p>
                         </>
@@ -296,7 +296,7 @@ export default function BunnyVideoPicker({
                           onChange={(e) => setSearch(e.target.value)}
                           onKeyDown={(e) => e.key === "Enter" && loadLibrary(search)}
                           placeholder="Search Bunny library…"
-                          className="w-full pl-8 pr-3 py-2 rounded-xl border text-xs"
+                          className="w-full pl-8 pr-3 py-2 rounded-xl border-2 text-[13px]"
                           style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
                         />
                       </div>
@@ -304,7 +304,7 @@ export default function BunnyVideoPicker({
                         type="button"
                         onClick={() => loadLibrary(search)}
                         disabled={loadingList}
-                        className="px-3 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1"
+                        className="px-3 py-2 rounded-xl border-2 text-[13px] font-bold inline-flex items-center gap-1"
                         style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
                       >
                         <ArrowsClockwise size={13} className={loadingList ? "animate-spin" : ""} /> Refresh
@@ -313,12 +313,12 @@ export default function BunnyVideoPicker({
 
                     <div className="overflow-y-auto flex-1 divide-y" style={{ borderColor: "var(--border-light)" }}>
                       {loadingList && (
-                        <div className="p-8 text-center text-xs" style={{ color: "var(--foreground-muted)" }}>
+                        <div className="p-8 text-center text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                           Loading Bunny Stream videos…
                         </div>
                       )}
                       {!loadingList && videos.length === 0 && (
-                        <div className="p-8 text-center text-xs" style={{ color: "var(--foreground-muted)" }}>
+                        <div className="p-8 text-center text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                           No videos in your Bunny Stream library yet. Switch to &ldquo;Upload New Video&rdquo; to upload one.
                         </div>
                       )}
@@ -340,20 +340,20 @@ export default function BunnyVideoPicker({
                               className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
                               style={{ background: "var(--card-secondary)", color: "var(--primary)" }}
                             >
-                              <PlayCircle size={18} weight="duotone" />
+                              <PlayCircle size={18} weight="fill" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="text-xs font-semibold truncate" style={{ color: "var(--foreground)" }}>
+                              <div className="text-[13px] font-bold truncate" style={{ color: "var(--foreground)" }}>
                                 {v.title}
                               </div>
-                              <div className="text-[11px] flex items-center gap-2 mt-0.5" style={{ color: "var(--foreground-muted)" }}>
+                              <div className="text-[13px] flex items-center gap-2 mt-0.5" style={{ color: "var(--foreground-muted)" }}>
                                 <span>{statusLabel}</span>
                                 {v.lengthSeconds > 0 && <span>· {formatDuration(v.lengthSeconds)}</span>}
                                 {v.storageSize > 0 && <span>· {formatSize(v.storageSize)}</span>}
                               </div>
                             </div>
                             {selected && (
-                              <span className="text-xs font-semibold inline-flex items-center gap-1" style={{ color: "var(--primary)" }}>
+                              <span className="text-[13px] font-bold inline-flex items-center gap-1" style={{ color: "var(--primary)" }}>
                                 <Check size={14} weight="bold" /> Selected
                               </span>
                             )}

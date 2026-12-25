@@ -86,7 +86,7 @@ export default function LessonDiscussion({
       <div key={comment.id} className={isReply ? "pl-6 md:pl-11" : ""}>
         <div className="flex gap-3">
           <div
-            className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0"
             style={{
               background: comment.patients?.role === "admin"
                 ? "var(--accent-indigo)"
@@ -100,12 +100,12 @@ export default function LessonDiscussion({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-medium" style={{ color: "var(--foreground)" }}>
+              <span className="text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>
                 {comment.patients?.name || "Learner"}
               </span>
               {isStaff && (
                 <span
-                  className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+                  className="text-[13px] font-bold px-1.5 py-0.5 rounded-full"
                   style={comment.patients?.role === "admin"
                     ? { background: "var(--accent-indigo-light)", color: "var(--accent-indigo)" }
                     : { background: "var(--accent-teal-light)", color: "var(--accent-teal)" }}
@@ -113,18 +113,18 @@ export default function LessonDiscussion({
                   {comment.patients?.role === "admin" ? "CLP Team" : "Instructor"}
                 </span>
               )}
-              <span className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+              <span className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                 {timeAgo(comment.created_at)}
               </span>
             </div>
-            <p className="text-sm mt-1 whitespace-pre-wrap" style={{ color: "var(--foreground-secondary)" }}>
+            <p className="text-[15px] mt-1 whitespace-pre-wrap" style={{ color: "var(--foreground-secondary)" }}>
               {comment.body}
             </p>
             <div className="flex items-center gap-3 mt-2">
               {!isReply && (
                 <button
                   onClick={() => { setReplyTo(replyTo === comment.id ? null : comment.id); setReplyBody(""); }}
-                  className="text-xs font-semibold"
+                  className="text-[13px] font-bold"
                   style={{ color: "var(--primary)" }}
                 >
                   Reply
@@ -134,7 +134,7 @@ export default function LessonDiscussion({
                 <button
                   onClick={() => remove(comment.id)}
                   disabled={busy}
-                  className="text-xs"
+                  className="text-[13px]"
                   style={{ color: "var(--foreground-muted)" }}
                 >
                   Delete
@@ -150,21 +150,21 @@ export default function LessonDiscussion({
                   placeholder="Write a reply…"
                   rows={2}
                   maxLength={4000}
-                  className="w-full px-3 py-2 rounded-xl border text-sm"
+                  className="w-full px-3 py-2 rounded-xl border-2 text-[15px]"
                   style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
                 />
                 <div className="flex gap-2 mt-2">
                   <button
                     onClick={() => post(replyBody, comment.id)}
                     disabled={busy || !replyBody.trim()}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-lg  disabled:opacity-60"
+                    className="text-[13px] font-bold px-3 py-1.5 rounded-lg  disabled:opacity-60"
                     style={{ background: "var(--primary)", color: "var(--on-primary)" }}
                   >
                     {busy ? "Posting…" : "Reply"}
                   </button>
                   <button
                     onClick={() => setReplyTo(null)}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-lg border"
+                    className="text-[13px] font-bold px-3 py-1.5 rounded-lg border"
                     style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
                   >
                     Cancel
@@ -186,9 +186,9 @@ export default function LessonDiscussion({
 
   return (
     <div className="card p-6">
-      <h2 className="font-semibold mb-4" style={{ color: "var(--foreground)" }}>
+      <h2 className="font-bold mb-4" style={{ color: "var(--foreground)" }}>
         Discussion {comments.length > 0 && (
-          <span className="text-sm font-normal" style={{ color: "var(--foreground-muted)" }}>
+          <span className="text-[15px] font-normal" style={{ color: "var(--foreground-muted)" }}>
             ({comments.length})
           </span>
         )}
@@ -201,15 +201,14 @@ export default function LessonDiscussion({
           placeholder="Ask a question about this lesson…"
           rows={3}
           maxLength={4000}
-          className="w-full px-4 py-2.5 rounded-xl border text-sm"
+          className="w-full px-4 py-2.5 rounded-xl border-2 text-[15px]"
           style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
         />
-        {error && <p className="text-xs mt-2" style={{ color: "var(--danger)" }}>{error}</p>}
+        {error && <p className="text-[13px] mt-2" style={{ color: "var(--danger)" }}>{error}</p>}
         <button
           onClick={() => post(body, null)}
           disabled={busy || !body.trim()}
-          className="mt-3 text-sm font-semibold px-4 py-2 rounded-xl  disabled:opacity-60"
-          style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+          className="mt-3 text-[15px] font-bold px-4 py-2 rounded-xl disabled:opacity-60 primary-gradient"
         >
           {busy ? "Posting…" : "Post question"}
         </button>
@@ -218,7 +217,7 @@ export default function LessonDiscussion({
       {roots.length > 0 ? (
         <div className="space-y-6">{roots.map((comment) => renderComment(comment))}</div>
       ) : (
-        <p className="text-sm" style={{ color: "var(--foreground-muted)" }}>
+        <p className="text-[15px]" style={{ color: "var(--foreground-muted)" }}>
           No questions yet. Start the conversation.
         </p>
       )}

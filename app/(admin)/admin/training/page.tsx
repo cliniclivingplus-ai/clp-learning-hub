@@ -9,7 +9,7 @@ import {
   Check, MagnifyingGlass, PencilSimple, Play, PlayCircle, Plus, Trash, VideoCameraSlash, X,
 } from "@phosphor-icons/react";
 
-type Lesson = { id: string; title: string; order: number; drive_file_id: string | null };
+type Lesson = { id: string; title: string; order: number; hasVideo: boolean };
 type Row = Lesson & { moduleTitle?: string };
 type Module = { id: string; title: string; order: number; lessons: Lesson[] };
 
@@ -47,14 +47,24 @@ export default function TrainingPage() {
   };
 
   const fetchData = async () => {
-    const { data: mods } = await supabase
+    // Falls back to the older columns if migration 027 (bunny_video_id) has
+    // not been applied to this database yet.
+    const withBunny = await supabase
       .from("training_modules")
-      .select("id, title, order, training_lessons(id, title, order, drive_file_id)")
+      .select("id, title, order, training_lessons(id, title, order, drive_file_id, bunny_video_id)")
       .order("order");
+    const mods: any[] | null = !withBunny.error
+      ? withBunny.data
+      : (await supabase
+          .from("training_modules")
+          .select("id, title, order, training_lessons(id, title, order, drive_file_id)")
+          .order("order")).data;
 
     const sorted = (mods || []).map((m: any) => ({
       ...m,
-      lessons: (m.training_lessons || []).sort((a: any, b: any) => a.order - b.order),
+      lessons: (m.training_lessons || [])
+        .map((l: any) => ({ id: l.id, title: l.title, order: l.order, hasVideo: Boolean(l.bunny_video_id || l.drive_file_id) }))
+        .sort((a: Lesson, b: Lesson) => a.order - b.order),
     }));
     setModules(sorted);
 
@@ -113,7 +123,7 @@ export default function TrainingPage() {
 
   // The first unwatched lesson that can actually be watched.
   const allRows: Row[] = modules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleTitle: m.title })));
-  const next = allRows.find((l) => l.drive_file_id && !completedIds.has(l.id)) ?? null;
+  const next = allRows.find((l) => l.hasVideo && !completedIds.has(l.id)) ?? null;
 
   // Open on the topic of the next lesson until someone picks another.
   const picked = modules.findIndex((m) => m.id === selectedId);
@@ -310,17 +320,17 @@ export default function TrainingPage() {
                       className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
                       style={done
                         ? { background: "var(--deep)", color: "white" }
-                        : lesson.drive_file_id
+                        : lesson.hasVideo
                           ? { background: "var(--tint)", color: "var(--world-text)" }
                           : { background: "var(--card-secondary)", color: "var(--foreground-muted)" }}
                     >
-                      {done ? <Check size={16} weight="bold" /> : lesson.drive_file_id ? <PlayCircle size={20} weight="fill" /> : <VideoCameraSlash size={16} />}
+                      {done ? <Check size={16} weight="bold" /> : lesson.hasVideo ? <PlayCircle size={20} weight="fill" /> : <VideoCameraSlash size={16} />}
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[15px] font-semibold leading-snug">{lesson.title}</span>
-                      {(term || done || !lesson.drive_file_id) && (
+                      {(term || done || !lesson.hasVideo) && (
                         <span className="block text-[13px]" style={{ color: "var(--foreground-muted)" }}>
-                          {[term && lesson.moduleTitle, done ? "Watched" : !lesson.drive_file_id && "Video not added yet"].filter(Boolean).join(", ")}
+                          {[term && lesson.moduleTitle, done ? "Watched" : !lesson.hasVideo && "Video not added yet"].filter(Boolean).join(", ")}
                         </span>
                       )}
                     </span>

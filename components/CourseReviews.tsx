@@ -70,14 +70,14 @@ export default function CourseReviews({
     <div>
       <div className="flex items-center justify-between gap-4 flex-wrap mb-5">
         <div className="flex items-center gap-3">
-          <h2 className="font-semibold" style={{ color: "var(--foreground)" }}>Reviews</h2>
+          <h2 className="font-bold" style={{ color: "var(--foreground)" }}>Reviews</h2>
           {reviewCount > 0 && (
             <div className="flex items-center gap-2">
               <Stars value={avgRating} />
-              <span className="text-sm font-semibold" style={{ color: "var(--foreground)" }}>
+              <span className="text-[15px] font-bold" style={{ color: "var(--foreground)" }}>
                 {avgRating.toFixed(1)}
               </span>
-              <span className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+              <span className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                 ({reviewCount})
               </span>
             </div>
@@ -87,8 +87,7 @@ export default function CourseReviews({
         {canReview && !open && (
           <button
             onClick={() => setOpen(true)}
-            className="text-sm font-semibold px-4 py-2 rounded-xl "
-            style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+            className="text-[15px] font-bold px-4 py-2 rounded-xl primary-gradient"
           >
             {myReview ? "Edit your review" : "Write a review"}
           </button>
@@ -104,22 +103,21 @@ export default function CourseReviews({
             placeholder="What did you find useful about this course? (optional)"
             rows={4}
             maxLength={2000}
-            className="w-full mt-4 px-4 py-2.5 rounded-xl border text-sm"
+            className="w-full mt-4 px-4 py-2.5 rounded-xl border-2 text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
           />
-          {error && <p className="text-xs mt-2" style={{ color: "var(--danger)" }}>{error}</p>}
+          {error && <p className="text-[13px] mt-2" style={{ color: "var(--danger)" }}>{error}</p>}
           <div className="flex gap-2 mt-4 flex-wrap">
             <button
               onClick={submit}
               disabled={saving}
-              className="text-sm font-semibold px-4 py-2 rounded-xl  disabled:opacity-60"
-              style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+              className="text-[15px] font-bold px-4 py-2 rounded-xl disabled:opacity-60 primary-gradient"
             >
               {saving ? "Saving…" : "Post review"}
             </button>
             <button
               onClick={() => { setOpen(false); setError(null); }}
-              className="text-sm font-semibold px-4 py-2 rounded-xl border"
+              className="text-[15px] font-bold px-4 py-2 rounded-xl border"
               style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
             >
               Cancel
@@ -128,7 +126,7 @@ export default function CourseReviews({
               <button
                 onClick={remove}
                 disabled={saving}
-                className="text-sm font-semibold px-4 py-2 rounded-xl ml-auto"
+                className="text-[15px] font-bold px-4 py-2 rounded-xl ml-auto"
                 style={{ color: "var(--danger)" }}
               >
                 Delete
@@ -144,25 +142,25 @@ export default function CourseReviews({
             <div key={review.id} className="card p-5">
               <div className="flex items-center gap-3 mb-2">
                 <div
-                  className="w-8 h-8 rounded-full flex items-center justify-center  text-xs font-bold flex-shrink-0"
+                  className="w-8 h-8 rounded-full flex items-center justify-center  text-[13px] font-bold flex-shrink-0"
                   style={{ background: "var(--primary)", color: "var(--on-primary)" }}
                 >
                   {(review.patients?.name || "P")[0].toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium" style={{ color: "var(--foreground)" }}>
+                  <p className="text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>
                     {review.patients?.name || "Learner"}
                   </p>
                   <div className="flex items-center gap-2">
                     <Stars value={review.rating} size={12} />
-                    <span className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+                    <span className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                       {new Date(review.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                     </span>
                   </div>
                 </div>
               </div>
               {review.body && (
-                <p className="text-sm whitespace-pre-wrap" style={{ color: "var(--foreground-secondary)" }}>
+                <p className="text-[15px] whitespace-pre-wrap" style={{ color: "var(--foreground-secondary)" }}>
                   {review.body}
                 </p>
               )}
@@ -170,7 +168,7 @@ export default function CourseReviews({
           ))}
         </div>
       ) : (
-        <p className="text-sm" style={{ color: "var(--foreground-muted)" }}>
+        <p className="text-[15px]" style={{ color: "var(--foreground-muted)" }}>
           {canReview ? "No reviews yet — be the first." : "No reviews yet."}
         </p>
       )}

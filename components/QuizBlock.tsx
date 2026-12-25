@@ -87,12 +87,12 @@ export default function QuizBlock({ quizId, title, questions, mode = "live" }: Q
   const pct = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
 
   return (
-    <div className="card p-6 mt-6">
+    <div className="card p-6">
       <div className="flex items-center gap-2 mb-4">
-        <Notebook size={18} weight="duotone" />
-        <h3 className="font-semibold" style={{ color: "var(--foreground)" }}>{title}</h3>
+        <Notebook size={18} weight="fill" />
+        <h3 className="font-bold" style={{ color: "var(--foreground)" }}>{title}</h3>
         <span
-          className="text-xs px-2 py-0.5 rounded-full ml-auto"
+          className="text-[13px] px-2 py-0.5 rounded-full ml-auto"
           style={{ background: "var(--primary-light)", color: "var(--primary)" }}
         >
           {questions.length} question{questions.length !== 1 ? "s" : ""}
@@ -108,7 +108,7 @@ export default function QuizBlock({ quizId, title, questions, mode = "live" }: Q
             <p className="text-2xl font-bold mb-1" style={{ color: pct >= 70 ? "var(--primary)" : "var(--danger)" }}>
               {pct}%
             </p>
-            <p className="text-sm font-semibold" style={{ color: pct >= 70 ? "var(--primary)" : "var(--danger)" }}>
+            <p className="text-[15px] font-bold" style={{ color: pct >= 70 ? "var(--primary)" : "var(--danger)" }}>
               {score} of {questions.length} correct — {pct >= 70 ? "Great job!" : "Keep practicing!"}
             </p>
           </div>
@@ -123,11 +123,11 @@ export default function QuizBlock({ quizId, title, questions, mode = "live" }: Q
                 {q.image_path && (
                   <img src={quizImageUrl(q.image_path)} alt="" className="max-w-full sm:max-w-sm rounded-xl mb-2 border" style={{ borderColor: "var(--border)" }} />
                 )}
-                <p className="text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>{q.question}</p>
+                <p className="text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>{q.question}</p>
 
                 {type === "short_answer" ? (
                   <div
-                    className="px-3 py-2 rounded-lg text-sm"
+                    className="px-3 py-2 rounded-lg text-[15px]"
                     style={{
                       background: right ? "var(--success-light)" : "var(--danger-light)",
                       color: right ? "var(--primary)" : "var(--danger)",
@@ -155,7 +155,7 @@ export default function QuizBlock({ quizId, title, questions, mode = "live" }: Q
                       return (
                         <div
                           key={opt}
-                          className="px-3 py-2 rounded-lg text-sm flex items-center gap-2"
+                          className="px-3 py-2 rounded-lg text-[15px] flex items-center gap-2"
                           style={{
                             background: optIsCorrect
                               ? "var(--success-light)"
@@ -189,7 +189,7 @@ export default function QuizBlock({ quizId, title, questions, mode = "live" }: Q
             );
           })}
 
-          <button onClick={handleRetake} className="text-sm font-semibold" style={{ color: "var(--primary)" }}>
+          <button onClick={handleRetake} className="text-[15px] font-bold" style={{ color: "var(--primary)" }}>
             Retake Quiz
           </button>
         </div>
@@ -204,7 +204,7 @@ export default function QuizBlock({ quizId, title, questions, mode = "live" }: Q
                 {q.image_path && (
                   <img src={quizImageUrl(q.image_path)} alt="" className="max-w-full sm:max-w-sm rounded-xl mb-2 border" style={{ borderColor: "var(--border)" }} />
                 )}
-                <p className="text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>
+                <p className="text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>
                   {qi + 1}. {q.question}
                   {type === "checkboxes" && (
                     <span className="font-normal ml-1" style={{ color: "var(--foreground-muted)" }}>
@@ -219,7 +219,7 @@ export default function QuizBlock({ quizId, title, questions, mode = "live" }: Q
                     value={typeof given === "string" ? given : ""}
                     onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
                     placeholder="Type your answer"
-                    className="w-full px-3 py-2 rounded-lg border text-sm"
+                    className="w-full px-3 py-2 rounded-lg border text-[15px]"
                     style={{
                       borderColor: "var(--border)",
                       background: "var(--card-secondary)",
@@ -239,7 +239,7 @@ export default function QuizBlock({ quizId, title, questions, mode = "live" }: Q
                               : setAnswers({ ...answers, [q.id]: opt })
                           }
                           aria-pressed={selected}
-                          className="w-full text-left px-3 py-2 rounded-lg text-sm transition-all"
+                          className="w-full text-left px-3 py-2 rounded-lg text-[15px] transition-all"
                           style={{
                             background: selected ? "var(--primary-light)" : "var(--card-secondary)",
                             color: selected ? "var(--primary)" : "var(--foreground-secondary)",
@@ -263,12 +263,12 @@ export default function QuizBlock({ quizId, title, questions, mode = "live" }: Q
           <button
             onClick={handleSubmit}
             disabled={loading || !allAnswered}
-            className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient disabled:opacity-60 disabled:cursor-not-allowed"
+            className="px-5 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? "Submitting..." : "Submit Quiz"}
           </button>
           {!allAnswered && (
-            <p className="text-xs mt-2" style={{ color: "var(--foreground-muted)" }}>
+            <p className="text-[13px] mt-2" style={{ color: "var(--foreground-muted)" }}>
               Answered {answeredCount} of {questions.length}
             </p>
           )}

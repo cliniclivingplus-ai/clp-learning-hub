@@ -15,7 +15,7 @@ type Message = { type: "ok" | "err"; text: string } | null;
 function Note({ message }: { message: Message }) {
   if (!message) return null;
   return (
-    <p className="text-xs mt-2" style={{ color: message.type === "ok" ? "var(--success)" : "var(--danger)" }}>
+    <p className="text-[13px] mt-2" style={{ color: message.type === "ok" ? "var(--success)" : "var(--danger)" }}>
       {message.text}
     </p>
   );
@@ -25,8 +25,8 @@ function Note({ message }: { message: Message }) {
 export function AppearanceCard() {
   return (
     <div className="card p-6">
-      <h2 className="font-semibold mb-1" style={{ color: "var(--foreground)" }}>Appearance</h2>
-      <p className="text-sm mb-4" style={{ color: "var(--foreground-secondary)" }}>
+      <h2 className="font-bold mb-1" style={{ color: "var(--foreground)" }}>Appearance</h2>
+      <p className="text-[15px] mb-4" style={{ color: "var(--foreground-secondary)" }}>
         System follows your device setting and changes with it.
       </p>
       <ThemeToggle />
@@ -67,8 +67,8 @@ export function DisplayNameCard({
 
   return (
     <div className="card p-6">
-      <h2 className="font-semibold mb-4" style={{ color: "var(--foreground)" }}>Your details</h2>
-      <label className="block text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>
+      <h2 className="font-bold mb-4" style={{ color: "var(--foreground)" }}>Your details</h2>
+      <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>
         Display name
       </label>
       <div className="flex gap-2 flex-wrap">
@@ -76,19 +76,18 @@ export function DisplayNameCard({
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={100}
-          className="flex-1 min-w-[180px] px-4 py-2.5 rounded-xl border text-sm"
+          className="flex-1 min-w-[180px] px-4 py-2.5 rounded-xl border-2 text-[15px]"
           style={inputStyle}
         />
         <button
           onClick={save}
           disabled={saving || !name.trim() || name === currentName}
-          className="text-sm font-semibold px-4 py-2.5 rounded-xl disabled:opacity-60"
-          style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+          className="text-[15px] font-bold px-4 py-2.5 rounded-xl disabled:opacity-60 primary-gradient"
         >
           {saving ? "Saving…" : "Save"}
         </button>
       </div>
-      {nameHelp && <p className="text-[11px] mt-1.5" style={{ color: "var(--foreground-muted)" }}>{nameHelp}</p>}
+      {nameHelp && <p className="text-[13px] mt-1.5" style={{ color: "var(--foreground-muted)" }}>{nameHelp}</p>}
       <Note message={message} />
     </div>
   );
@@ -127,7 +126,7 @@ export function PasswordCard({ recoveryHint }: { recoveryHint?: string }) {
 
   return (
     <div className="card p-6">
-      <h2 className="font-semibold mb-4" style={{ color: "var(--foreground)" }}>Password</h2>
+      <h2 className="font-bold mb-4" style={{ color: "var(--foreground)" }}>Password</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input
           type="password"
@@ -135,7 +134,7 @@ export function PasswordCard({ recoveryHint }: { recoveryHint?: string }) {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="New password"
           autoComplete="new-password"
-          className="px-4 py-2.5 rounded-xl border text-sm"
+          className="px-4 py-2.5 rounded-xl border-2 text-[15px]"
           style={inputStyle}
         />
         <input
@@ -144,18 +143,18 @@ export function PasswordCard({ recoveryHint }: { recoveryHint?: string }) {
           onChange={(e) => setConfirm(e.target.value)}
           placeholder="Confirm new password"
           autoComplete="new-password"
-          className="px-4 py-2.5 rounded-xl border text-sm"
+          className="px-4 py-2.5 rounded-xl border-2 text-[15px]"
           style={inputStyle}
         />
       </div>
       {recoveryHint && (
-        <p className="text-[11px] mt-2" style={{ color: "var(--foreground-muted)" }}>{recoveryHint}</p>
+        <p className="text-[13px] mt-2" style={{ color: "var(--foreground-muted)" }}>{recoveryHint}</p>
       )}
       <Note message={message} />
       <button
         onClick={save}
         disabled={saving || !password || !confirm}
-        className="mt-3 text-sm font-semibold px-4 py-2.5 rounded-xl border disabled:opacity-60"
+        className="mt-3 text-[15px] font-bold px-4 py-2.5 rounded-xl border-2 disabled:opacity-60"
         style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
       >
         {saving ? "Updating…" : "Update password"}

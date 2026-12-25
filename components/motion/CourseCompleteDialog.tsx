@@ -78,17 +78,17 @@ export default function CourseCompleteDialog({
               animate={{ scale: 1, rotate: 0 }}
               transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 200, damping: 12, delay: 0.1 }}
             >
-              <Certificate size={30} weight="duotone" />
+              <Certificate size={30} weight="fill" />
             </motion.div>
 
             <h2
               id="course-complete-title"
-              className="text-xl font-semibold tracking-tight mb-2"
+              className="text-xl font-bold tracking-tight mb-2"
               style={{ color: "var(--foreground)" }}
             >
               Course complete
             </h2>
-            <p className="text-sm leading-relaxed mb-7" style={{ color: "var(--foreground-secondary)" }}>
+            <p className="text-[15px] leading-relaxed mb-7" style={{ color: "var(--foreground-secondary)" }}>
               You worked through every lesson. Your certificate has been issued and is ready
               whenever you want it.
             </p>
@@ -97,23 +97,21 @@ export default function CourseCompleteDialog({
               {certificateId ? (
                 <Link
                   href={`/certificates/${certificateId}`}
-                  className="inline-flex items-center justify-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl"
-                  style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+                  className="inline-flex items-center justify-center gap-2 text-[15px] font-bold px-4 py-2.5 rounded-xl primary-gradient"
                 >
                   View your certificate <ArrowRight size={14} weight="bold" />
                 </Link>
               ) : (
                 <Link
                   href="/certificates"
-                  className="inline-flex items-center justify-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl"
-                  style={{ background: "var(--primary)", color: "var(--on-primary)" }}
+                  className="inline-flex items-center justify-center gap-2 text-[15px] font-bold px-4 py-2.5 rounded-xl primary-gradient"
                 >
                   Go to certificates <ArrowRight size={14} weight="bold" />
                 </Link>
               )}
               <Link
                 href={`/learn/${courseSlug}`}
-                className="text-sm font-semibold px-4 py-2.5 rounded-xl"
+                className="text-[15px] font-bold px-4 py-2.5 rounded-xl"
                 style={{ color: "var(--foreground-secondary)" }}
               >
                 Back to the course

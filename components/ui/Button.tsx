@@ -5,17 +5,17 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const SIZES: Record<Size, string> = {
-  sm: "text-xs px-3 py-1.5 gap-1.5 rounded-lg",
-  md: "text-sm px-4 py-2.5 gap-2 rounded-xl",
-  lg: "text-sm px-6 py-3 gap-2 rounded-xl",
+  sm: "text-[13px] px-3 py-1.5 gap-1.5 rounded-lg",
+  md: "text-[15px] px-4 py-2.5 gap-2 rounded-xl",
+  lg: "text-[15px] px-6 py-3 gap-2 rounded-xl",
 };
 
 function styleFor(variant: Variant): React.CSSProperties {
   switch (variant) {
     case "primary":
-      return { background: "var(--primary)", color: "var(--on-primary)", boxShadow: "var(--shadow-sm)" };
+      return { background: "var(--primary)", color: "var(--on-primary)", boxShadow: "0 4px 0 var(--primary-edge)" };
     case "secondary":
-      return { background: "var(--card)", color: "var(--foreground-secondary)", border: "1px solid var(--border)" };
+      return { background: "var(--card)", color: "var(--foreground-secondary)", border: "2px solid var(--border)" };
     case "danger":
       return { background: "var(--danger)", color: "#fff" };
     case "ghost":
@@ -24,9 +24,9 @@ function styleFor(variant: Variant): React.CSSProperties {
 }
 
 const BASE =
-  "inline-flex items-center justify-center font-semibold whitespace-nowrap " +
+  "inline-flex items-center justify-center font-extrabold whitespace-nowrap " +
   "transition-[transform,box-shadow,background-color,opacity] duration-200 " +
-  "disabled:opacity-50 disabled:pointer-events-none hover:brightness-[0.97] active:scale-[0.98]";
+  "disabled:opacity-50 disabled:pointer-events-none hover:brightness-[0.97] active:translate-y-0.5";
 
 type BaseProps = {
   variant?: Variant;

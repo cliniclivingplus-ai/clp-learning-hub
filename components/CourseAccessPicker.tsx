@@ -107,7 +107,7 @@ export default function CourseAccessPicker({
 
   if (courses.length === 0) {
     return (
-      <p className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+      <p className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
         {actorRole === "admin" ? "No courses exist yet." : "You do not own any courses to assign."}
       </p>
     );
@@ -118,7 +118,7 @@ export default function CourseAccessPicker({
   return (
     <div>
       {atCap && (
-        <p className="text-[11px] mb-2" style={{ color: "var(--foreground-muted)" }}>
+        <p className="text-[13px] mb-2" style={{ color: "var(--foreground-muted)" }}>
           {maxSelectable === 1 ? "One course picked. Remove it to pick a different course." : `Limit of ${maxSelectable} reached. Remove one to pick another.`}
         </p>
       )}
@@ -131,7 +131,7 @@ export default function CourseAccessPicker({
               key={course.id}
               onClick={() => toggle(course.id)}
               disabled={disabled}
-              className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg border text-left text-sm disabled:opacity-60"
+              className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg border text-left text-[15px] disabled:opacity-60"
               style={{
                 borderColor: isSelected ? "var(--primary)" : "var(--border)",
                 background: isSelected ? "var(--primary-light)" : "var(--card)",
@@ -141,7 +141,7 @@ export default function CourseAccessPicker({
               <span className="min-w-0 truncate">
                 {course.title}
                 {course.category && (
-                  <span className="text-[11px] ml-2" style={{ color: "var(--foreground-muted)" }}>
+                  <span className="text-[13px] ml-2" style={{ color: "var(--foreground-muted)" }}>
                     {course.category}
                   </span>
                 )}
@@ -158,13 +158,13 @@ export default function CourseAccessPicker({
       <button
         onClick={save}
         disabled={saving || !dirty}
-        className="mt-3 text-xs font-semibold px-4 py-2 rounded-lg disabled:opacity-60"
+        className="mt-3 text-[13px] font-bold px-4 py-2 rounded-lg disabled:opacity-60"
         style={{ background: "var(--primary)", color: "var(--on-primary)" }}
       >
         {saving ? "Saving..." : "Save changes"}
       </button>
       {message && (
-        <p className="text-[11px] mt-2" style={{ color: message.type === "ok" ? "var(--success)" : "var(--danger)" }}>
+        <p className="text-[13px] mt-2" style={{ color: message.type === "ok" ? "var(--success)" : "var(--danger)" }}>
           {message.text}
         </p>
       )}

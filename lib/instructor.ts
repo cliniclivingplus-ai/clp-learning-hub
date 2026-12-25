@@ -9,7 +9,7 @@ export async function getManagedCourses(actor: Actor) {
   const supabase = await createClient();
   let query = supabase
     .from("courses")
-    .select(`id, slug, title, category, published, created_at, instructor_id,
+    .select(`id, slug, title, category, thumbnail_url, published, created_at, instructor_id,
              modules (id, lessons!lessons_module_id_fkey (id))`)
     .order("created_at", { ascending: false });
 

@@ -70,8 +70,8 @@ export default function ResourceList({
 
   return (
     <div>
-      <label className="block text-sm font-medium mb-1" style={{ color: "var(--foreground)" }}>{label}</label>
-      <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
+      <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>{label}</label>
+      <p className="text-[13px] mb-3" style={{ color: "var(--foreground-muted)" }}>
         Upload one or more PDFs or images directly - no need to put them on Drive unless a file is over 45 MB.
       </p>
 
@@ -82,9 +82,9 @@ export default function ResourceList({
             return (
               <div key={r.id} className="flex items-center gap-3 px-4 py-3 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
                 {isImage
-                  ? <ImageIcon size={20} weight="duotone" style={{ color: "var(--primary)" }} className="flex-shrink-0" />
-                  : <FilePdf size={20} weight="duotone" style={{ color: "var(--primary)" }} className="flex-shrink-0" />}
-                <a href={r.url} target="_blank" rel="noopener" className="text-sm font-medium truncate flex-1" style={{ color: "var(--primary)" }}>
+                  ? <ImageIcon size={20} weight="fill" style={{ color: "var(--primary)" }} className="flex-shrink-0" />
+                  : <FilePdf size={20} weight="fill" style={{ color: "var(--primary)" }} className="flex-shrink-0" />}
+                <a href={r.url} target="_blank" rel="noopener" className="text-[15px] font-semibold truncate flex-1" style={{ color: "var(--primary)" }}>
                   {r.name}
                 </a>
                 <button type="button" onClick={() => handleRemove(r.id)}
@@ -98,7 +98,7 @@ export default function ResourceList({
       )}
 
       <button type="button" onClick={handlePick} disabled={uploading}
-        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-dashed text-sm font-medium disabled:opacity-60"
+        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed text-[15px] font-semibold disabled:opacity-60"
         style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
         {uploading ? (
           <><Spinner size={16} className="animate-spin" /> Uploading...</>
@@ -116,7 +116,7 @@ export default function ResourceList({
         onChange={(e) => handleFiles(e.target.files)}
       />
 
-      {error && <p className="text-xs mt-2" style={{ color: "var(--danger)" }}>{error}</p>}
+      {error && <p className="text-[13px] mt-2" style={{ color: "var(--danger)" }}>{error}</p>}
     </div>
   );
 }

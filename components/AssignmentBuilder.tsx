@@ -45,39 +45,39 @@ export default function AssignmentBuilder({ lessonId }: AssignmentBuilderProps) 
     setAssignment(null); setTitle(""); setPrompt("");
   };
 
-  if (loading) return <div className="text-xs" style={{ color: "var(--foreground-muted)" }}>Loading assignment...</div>;
+  if (loading) return <div className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>Loading assignment...</div>;
 
   return (
     <div className="card p-5 mt-4">
       <div className="flex items-center gap-2 mb-4">
-        <ClipboardText size={16} weight="duotone" />
-        <h4 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>Lesson Assignment</h4>
-        {assignment && <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: "var(--secondary-light)", color: "var(--primary)" }}>Active</span>}
+        <ClipboardText size={16} weight="fill" />
+        <h4 className="font-bold text-[15px]" style={{ color: "var(--foreground)" }}>Lesson Assignment</h4>
+        {assignment && <span className="text-[13px] px-2 py-0.5 rounded-full" style={{ background: "var(--secondary-light)", color: "var(--primary)" }}>Active</span>}
       </div>
       <div className="space-y-3">
         <div>
-          <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Assignment Title</label>
+          <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Assignment Title</label>
           <input type="text" value={title} onChange={e => setTitle(e.target.value)}
             placeholder="e.g. Gut Health Reflection"
-            className="w-full px-3 py-2 rounded-lg border text-sm"
+            className="w-full px-3 py-2 rounded-lg border text-[15px]"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Prompt / Task for patient</label>
+          <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Prompt / Task for patient</label>
           <textarea value={prompt} onChange={e => setPrompt(e.target.value)} rows={3}
             placeholder="e.g. Describe how your current diet may be affecting your gut health based on what you learned in this lesson."
-            className="w-full px-3 py-2 rounded-lg border text-sm resize-none"
+            className="w-full px-3 py-2 rounded-lg border text-[15px] resize-none"
             style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
         </div>
         <div className="flex items-center gap-3">
           <button onClick={handleSave} disabled={saving || !title || !prompt}
-            className="px-4 py-2 rounded-lg text-white text-sm font-semibold primary-gradient disabled:opacity-60">
+            className="px-4 py-2 rounded-lg text-white text-[15px] font-bold primary-gradient disabled:opacity-60">
             {saving ? "Saving..." : assignment ? "Update Assignment" : "Create Assignment"}
           </button>
           {assignment && (
-            <button onClick={handleDelete} className="text-xs" style={{ color: "var(--danger)" }}>Delete</button>
+            <button onClick={handleDelete} className="text-[13px]" style={{ color: "var(--danger)" }}>Delete</button>
           )}
-          {success && <span className="text-xs" style={{ color: "var(--success)" }}>Saved!</span>}
+          {success && <span className="text-[13px]" style={{ color: "var(--success)" }}>Saved!</span>}
         </div>
       </div>
     </div>

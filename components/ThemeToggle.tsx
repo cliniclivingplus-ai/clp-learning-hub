@@ -35,9 +35,9 @@ export default function ThemeToggle() {
     try {
       stored = localStorage.getItem(THEME_KEY);
     } catch {
-      // Private mode or blocked storage: fall back to following the OS.
+      // Private mode or blocked storage: stay on the light default.
     }
-    setTheme(stored === "light" || stored === "dark" ? stored : "system");
+    setTheme(stored === "system" || stored === "dark" ? stored : "light");
   }, []);
 
   const choose = (next: Theme) => {
@@ -66,7 +66,7 @@ export default function ThemeToggle() {
             role="radio"
             aria-checked={active}
             onClick={() => choose(option.value)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-bold transition-colors"
             style={
               active
                 ? { background: "var(--card)", color: "var(--foreground)", boxShadow: "var(--shadow-sm)" }

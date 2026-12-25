@@ -185,15 +185,15 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
     setEditingId(null);
   };
 
-  if (loading) return <div className="text-xs mt-4" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
+  if (loading) return <div className="text-[13px] mt-4" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
 
   return (
     <div className="card p-5 mt-4" style={{ border: "1px solid var(--secondary)" }}>
       <div className="flex items-center gap-2 mb-4">
-        <Target size={16} weight="duotone" />
-        <h4 className="font-semibold text-sm" style={{ color: "var(--foreground)" }}>Module Quiz</h4>
+        <Target size={16} weight="fill" />
+        <h4 className="font-bold text-[15px]" style={{ color: "var(--foreground)" }}>Module Quiz</h4>
         {assessment && (
-          <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: "var(--warning-light)", color: "var(--warning)" }}>
+          <span className="text-[13px] px-2 py-0.5 rounded-full" style={{ background: "var(--warning-light)", color: "var(--warning)" }}>
             Pass {assessment.pass_threshold}% · {questions.length} question{questions.length !== 1 ? "s" : ""}
           </span>
         )}
@@ -201,33 +201,33 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
 
       {!assessment ? (
         <div>
-          <p className="text-xs mb-3" style={{ color: "var(--foreground-muted)" }}>
+          <p className="text-[13px] mb-3" style={{ color: "var(--foreground-muted)" }}>
             Create a module quiz with a pass mark. Learners must pass to complete this module.
           </p>
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Title</label>
+              <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Title</label>
               <input type="text" value={title} onChange={e => setTitle(e.target.value)}
                 placeholder={`${moduleTitle} Quiz`}
-                className="w-full px-3 py-2 rounded-lg border text-sm"
+                className="w-full px-3 py-2 rounded-lg border text-[15px]"
                 style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Instructions (optional)</label>
+              <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Instructions (optional)</label>
               <textarea value={instructions} onChange={e => setInstructions(e.target.value)} rows={2}
                 placeholder="Instructions for the patient..."
-                className="w-full px-3 py-2 rounded-lg border text-sm resize-none"
+                className="w-full px-3 py-2 rounded-lg border text-[15px] resize-none"
                 style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Pass Threshold (%)</label>
+              <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Pass Threshold (%)</label>
               <input type="number" value={passThreshold} onChange={e => setPassThreshold(Number(e.target.value))}
                 min={1} max={100}
-                className="w-24 px-3 py-2 rounded-lg border text-sm"
+                className="w-24 px-3 py-2 rounded-lg border text-[15px]"
                 style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
             </div>
             <button onClick={handleCreate} disabled={creating || !title}
-              className="px-4 py-2 rounded-lg text-white text-sm font-semibold primary-gradient disabled:opacity-60">
+              className="px-4 py-2 rounded-lg text-white text-[15px] font-bold primary-gradient disabled:opacity-60">
               {creating ? "Creating..." : "Create Module Quiz"}
             </button>
           </div>
@@ -238,16 +238,16 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
             editingId === q.id ? (
               <div key={q.id} className="rounded-xl p-4 mb-2" style={{ background: "var(--background)", border: "1px solid var(--border)" }}>
                 <div className="mb-3">
-                  <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Question</label>
+                  <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Question</label>
                   <input type="text" value={editQ} onChange={e => setEditQ(e.target.value)}
                     placeholder="Enter your question"
-                    className="w-full px-3 py-2 rounded-lg border text-sm"
+                    className="w-full px-3 py-2 rounded-lg border text-[15px]"
                     style={{ borderColor: "var(--border)", background: "var(--card)", color: "var(--foreground)" }} />
                 </div>
                 <div className="mb-3">
-                  <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Answer type</label>
+                  <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Answer type</label>
                   <select value={editType} onChange={e => changeEditType(e.target.value as QuestionType)}
-                    className="w-full px-3 py-2 rounded-lg border text-sm"
+                    className="w-full px-3 py-2 rounded-lg border text-[15px]"
                     style={{ borderColor: "var(--border)", background: "var(--card)", color: "var(--foreground)" }}>
                     {QUESTION_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                   </select>
@@ -255,10 +255,10 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
 
                 {editType === "short_answer" ? (
                   <div className="mb-3">
-                    <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Expected answer</label>
+                    <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Expected answer</label>
                     <input type="text" value={editCorrect} onChange={e => setEditCorrect(e.target.value)}
                       placeholder="e.g. fibre"
-                      className="w-full px-3 py-2 rounded-lg border text-sm"
+                      className="w-full px-3 py-2 rounded-lg border text-[15px]"
                       style={{ borderColor: "var(--border)", background: "var(--card)", color: "var(--foreground)" }} />
                   </div>
                 ) : (
@@ -279,12 +279,12 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
                           }} />
                         <input type="text" value={opt} onChange={e => updateEditOption(oi, e.target.value)}
                           placeholder={`Option ${oi + 1}`}
-                          className="flex-1 px-3 py-1.5 rounded-lg border text-sm"
+                          className="flex-1 px-3 py-1.5 rounded-lg border text-[15px]"
                           style={{ borderColor: "var(--border)", background: "var(--card)", color: "var(--foreground)" }} />
                       </div>
                     ))}
                     <button type="button" onClick={() => setEditOpts([...editOpts, ""])}
-                      className="text-xs font-semibold" style={{ color: "var(--primary)" }}>
+                      className="text-[13px] font-bold" style={{ color: "var(--primary)" }}>
                       + Add option
                     </button>
                   </div>
@@ -292,10 +292,10 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
 
                 <div className="flex items-center gap-3">
                   <button onClick={handleSaveEdit} disabled={savingEdit || !canSaveEdit}
-                    className="px-4 py-2 rounded-lg text-white text-xs font-semibold primary-gradient disabled:opacity-60">
+                    className="px-4 py-2 rounded-lg text-white text-[13px] font-bold primary-gradient disabled:opacity-60">
                     {savingEdit ? "Saving..." : "Save Question"}
                   </button>
-                  <button onClick={cancelEdit} className="text-xs font-semibold" style={{ color: "var(--foreground-secondary)" }}>
+                  <button onClick={cancelEdit} className="text-[13px] font-bold" style={{ color: "var(--foreground-secondary)" }}>
                     Cancel
                   </button>
                 </div>
@@ -304,8 +304,8 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
               <div key={q.id} className="rounded-xl p-3 mb-2 flex items-start justify-between gap-2"
                 style={{ background: "var(--card-secondary)", border: "1px solid var(--border)" }}>
                 <div className="flex-1">
-                  <p className="text-sm font-medium" style={{ color: "var(--foreground)" }}>{i + 1}. {q.question}</p>
-                  <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>
+                  <p className="text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>{i + 1}. {q.question}</p>
+                  <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                     <span className="mr-1">
                       {QUESTION_TYPES.find(t => t.value === (q.question_type ?? "multiple_choice"))?.label}
                     </span>
@@ -317,14 +317,14 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
                   </p>
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
-                  <button onClick={() => startEdit(q)} className="text-xs font-semibold" style={{ color: "var(--primary)" }}>Edit</button>
-                  <button onClick={() => handleDeleteQuestion(q.id)} className="text-xs" style={{ color: "var(--danger)" }}>Delete</button>
+                  <button onClick={() => startEdit(q)} className="text-[13px] font-bold" style={{ color: "var(--primary)" }}>Edit</button>
+                  <button onClick={() => handleDeleteQuestion(q.id)} className="text-[13px]" style={{ color: "var(--danger)" }}>Delete</button>
                 </div>
               </div>
             )
           )}
 
-          <button onClick={() => { cancelEdit(); setShowQuestionForm(!showQuestionForm); }} className="text-xs font-semibold mt-2"
+          <button onClick={() => { cancelEdit(); setShowQuestionForm(!showQuestionForm); }} className="text-[13px] font-bold mt-2"
             style={{ color: "var(--primary)" }}>
             {showQuestionForm ? "Cancel" : "+ Add Question"}
           </button>
@@ -332,32 +332,32 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
           {showQuestionForm && (
             <div className="rounded-xl p-4 mt-3" style={{ background: "var(--background)", border: "1px solid var(--border)" }}>
               <div className="mb-3">
-                <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Question</label>
+                <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Question</label>
                 <input type="text" value={newQ} onChange={e => setNewQ(e.target.value)}
                   placeholder="Enter your question"
-                  className="w-full px-3 py-2 rounded-lg border text-sm"
+                  className="w-full px-3 py-2 rounded-lg border text-[15px]"
                   style={{ borderColor: "var(--border)", background: "var(--card)", color: "var(--foreground)" }} />
               </div>
               <div className="mb-3">
-                <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Answer type</label>
+                <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Answer type</label>
                 <select value={newType} onChange={e => changeType(e.target.value as QuestionType)}
-                  className="w-full px-3 py-2 rounded-lg border text-sm"
+                  className="w-full px-3 py-2 rounded-lg border text-[15px]"
                   style={{ borderColor: "var(--border)", background: "var(--card)", color: "var(--foreground)" }}>
                   {QUESTION_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                 </select>
-                <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>
+                <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                   {QUESTION_TYPES.find(t => t.value === newType)?.hint}
                 </p>
               </div>
 
               {newType === "short_answer" ? (
                 <div className="mb-3">
-                  <label className="block text-xs font-medium mb-1" style={{ color: "var(--foreground)" }}>Expected answer</label>
+                  <label className="block text-[13px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>Expected answer</label>
                   <input type="text" value={newCorrect} onChange={e => setNewCorrect(e.target.value)}
                     placeholder="e.g. fibre"
-                    className="w-full px-3 py-2 rounded-lg border text-sm"
+                    className="w-full px-3 py-2 rounded-lg border text-[15px]"
                     style={{ borderColor: "var(--border)", background: "var(--card)", color: "var(--foreground)" }} />
-                  <p className="text-xs mt-1" style={{ color: "var(--foreground-muted)" }}>
+                  <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
                     Keep it to a word or two - anything longer is hard to match exactly.
                   </p>
                 </div>
@@ -379,18 +379,18 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
                         }} />
                       <input type="text" value={opt} onChange={e => updateOption(i, e.target.value)}
                         placeholder={`Option ${i + 1}`}
-                        className="flex-1 px-3 py-1.5 rounded-lg border text-sm"
+                        className="flex-1 px-3 py-1.5 rounded-lg border text-[15px]"
                         style={{ borderColor: "var(--border)", background: "var(--card)", color: "var(--foreground)" }} />
                     </div>
                   ))}
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <p className="text-xs" style={{ color: "var(--foreground-muted)" }}>
+                    <p className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>
                       {newType === "checkboxes"
                         ? "Tick every option that counts as correct. Blank options are ignored."
                         : "Select the correct answer. Blank options are ignored."}
                     </p>
                     <button type="button" onClick={() => setNewOpts([...newOpts, ""])}
-                      className="text-xs font-semibold" style={{ color: "var(--primary)" }}>
+                      className="text-[13px] font-bold" style={{ color: "var(--primary)" }}>
                       + Add option
                     </button>
                   </div>
@@ -398,7 +398,7 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
               )}
               <button onClick={handleAddQuestion}
                 disabled={addingQ || !canAddQuestion}
-                className="px-4 py-2 rounded-lg text-white text-xs font-semibold primary-gradient disabled:opacity-60">
+                className="px-4 py-2 rounded-lg text-white text-[13px] font-bold primary-gradient disabled:opacity-60">
                 {addingQ ? "Adding..." : "Add Question"}
               </button>
             </div>

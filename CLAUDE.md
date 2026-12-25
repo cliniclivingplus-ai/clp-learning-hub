@@ -91,38 +91,34 @@ Do not conflate the two tables.
 
 ---
 
-## Design Tokens
+## Design Tokens (v3)
 
-White/neutral base with a multi-colour accent system. All tokens live in
-`app/globals.css` (light in `:root`, dark in `.dark`).
+Bright and playful. Violet leads, yellow is the loud button, and every course
+topic owns a hue. All tokens live in `app/globals.css`: light in `:root`, dark in
+`.dark` and again in the prefers-color-scheme block. Change the two dark copies
+together. Light is the default theme; anyone can pick dark or system in Profile.
 
-Base
-  Background:           #f8fafc
-  Card:                 #ffffff
-  Card secondary:       #f1f5f9
-  Border:               #e2e8f0
-  Foreground:           #0f172a
-  Foreground secondary: #64748b
-  Foreground muted:     #94a3b8
+Main colours (light)
+  Primary:    #6633ee (buttons have a solid lower edge, --primary-edge)
+  Ink:        #4a1fc4 violet banner, with --on-ink and --on-ink-muted
+  Highlight:  #ffd233 (.btn-highlight, on coloured surfaces only)
+  Foreground: #1f1733 on #ffffff; staff workspace #f6f4fc; border #e6e1f3
 
-Brand
-  Primary:              #2e7d32
-  Primary hover:        #256a29
-  Primary light:        #dcefd7
-  Secondary:            #a8d5a2
+Hues: blue, purple, teal, rose, amber, indigo. Each has four strengths:
+  --pop-x           vivid artwork and shapes, never behind small text
+  --deep-x          banners and tiles, safe under white text
+  --accent-x        text and icons on the page (changes with the theme)
+  --accent-x-light  soft tint
 
-Status (each has a matching -light background token)
-  Success:              #16a34a
-  Warning:              #d97706
-  Danger:               #dc2626
-  Info:                 #0284c7
+Wrap an area in worldStyle(accentFor(category)) or worldStyle(accentAt(index)) to
+give it a colour; children then use --deep, --pop, --tint and --world-text.
 
-Accents (each has a matching -light token) - used for categories and badges
-  blue #2563eb · purple #7c3aed · teal #0d9488
-  rose #e11d48 · amber #d97706 · indigo #4f46e5
+Radius: buttons 14px (rounded-xl), cards 22px (--radius-card), 2px borders
+Font:   Nunito throughout; h1, h2 and .display are weight 900
+Art:    components/Mosaic (brand), components/CourseCover (courses)
 
-Radius lg:              18px
-Font:                   Inter, ui-sans-serif, system-ui, sans-serif
+Layout: visitors and learners share the top bar (components/ui/SiteHeader).
+Admins and instructors use the sidebar (components/ui/AppShell).
 
 Never hardcode hex in components - always use the CSS variables.
 Course categories get a colour automatically via `lib/categoryColor.ts`, which

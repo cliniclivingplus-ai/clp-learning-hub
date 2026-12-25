@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Star } from "@phosphor-icons/react";
 
-const GOLD = "var(--accent-amber)";
+const GOLD = "var(--pop-amber)";
 const EMPTY = "var(--border)";
 
 /** Read-only rating. Renders partial stars by clipping a filled row over an empty one. */
@@ -70,7 +70,7 @@ export default function StarRating({
         </button>
       ))}
       {shown > 0 && (
-        <span className="ml-2 text-xs font-mono" style={{ color: "var(--foreground-muted)" }}>
+        <span className="ml-2 text-[13px] font-mono" style={{ color: "var(--foreground-muted)" }}>
           {shown}/5
         </span>
       )}

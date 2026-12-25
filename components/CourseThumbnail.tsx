@@ -64,10 +64,10 @@ export default function CourseThumbnail({
         {thumbnailUrl ? (
           <img src={thumbnailUrl} alt="" className="w-full h-full object-cover" />
         ) : (
-          <ImageIcon size={22} weight="duotone" style={{ color: "var(--foreground-muted)" }} />
+          <ImageIcon size={22} weight="fill" style={{ color: "var(--foreground-muted)" }} />
         )}
         <div
-          className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-semibold text-white text-center px-1"
+          className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-[13px] font-bold text-white text-center px-1"
           style={{ background: "rgba(0,0,0,0.55)" }}
         >
           {uploading ? <Spinner size={16} className="animate-spin" /> : (thumbnailUrl ? "Change" : "Upload")}
@@ -80,7 +80,7 @@ export default function CourseThumbnail({
         className="hidden"
         onChange={(e) => handleFile(e.target.files?.[0])}
       />
-      {error && <p className="text-[10px] mt-1 max-w-[80px]" style={{ color: "var(--danger)" }}>{error}</p>}
+      {error && <p className="text-[13px] mt-1 max-w-[80px]" style={{ color: "var(--danger)" }}>{error}</p>}
     </div>
   );
 }

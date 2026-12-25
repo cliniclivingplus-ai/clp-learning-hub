@@ -46,7 +46,7 @@ export default function CertificateReveal({ children }: { children: ReactNode })
             : { type: "spring", stiffness: 220, damping: 13, delay: 0.45 }
         }
       >
-        <SealCheck size={28} weight="duotone" />
+        <SealCheck size={28} weight="fill" />
       </motion.div>
     </div>
   );

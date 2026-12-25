@@ -23,11 +23,11 @@ export default function LessonPreview({
 }) {
   return (
     <div className="card p-5 sticky top-5">
-      <p className="text-[11px] font-semibold uppercase tracking-wide mb-3" style={{ color: "var(--foreground-muted)" }}>
+      <p className="text-[13px] font-bold uppercase tracking-wide mb-3" style={{ color: "var(--foreground-muted)" }}>
         Preview - what the learner sees
       </p>
 
-      <p className="text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: "var(--primary)" }}>Lesson</p>
+      <p className="text-[13px] font-bold mb-2 uppercase tracking-wide" style={{ color: "var(--primary)" }}>Lesson</p>
       <h2 className="text-lg font-bold mb-4 truncate" style={{ color: "var(--foreground)" }}>
         {title || "Untitled lesson"}
       </h2>
@@ -48,23 +48,23 @@ export default function LessonPreview({
       ) : audioFileId ? (
         <div className="rounded-2xl mb-4 p-5 flex flex-col items-center justify-center gap-3"
           style={{ background: "var(--card-secondary)", border: "1px solid var(--border)" }}>
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--foreground-muted)" }}>Audio Lesson</p>
+          <p className="text-[13px] font-bold uppercase tracking-wide" style={{ color: "var(--foreground-muted)" }}>Audio Lesson</p>
           <audio key={audioFileId} src={`/api/admin/preview-drive/${audioFileId}`} controls className="w-full" />
         </div>
       ) : (
         <div className="rounded-2xl mb-4 flex items-center justify-center" style={{ aspectRatio: "16/9", background: "var(--card-secondary)", border: "1px solid var(--border)" }}>
-          <p className="text-sm" style={{ color: "var(--foreground-muted)" }}>No video for this lesson</p>
+          <p className="text-[15px]" style={{ color: "var(--foreground-muted)" }}>No video for this lesson</p>
         </div>
       )}
 
       {notes ? (
         <div>
-          <h3 className="font-semibold mb-2 text-sm" style={{ color: "var(--foreground)" }}>Lesson Notes</h3>
-          <div className="preview-prose text-sm leading-relaxed" style={{ color: "var(--foreground-secondary)" }}
+          <h3 className="font-bold mb-2 text-[15px]" style={{ color: "var(--foreground)" }}>Lesson Notes</h3>
+          <div className="preview-prose text-[15px] leading-relaxed" style={{ color: "var(--foreground-secondary)" }}
             dangerouslySetInnerHTML={{ __html: notes }} />
         </div>
       ) : (
-        <p className="text-xs" style={{ color: "var(--foreground-muted)" }}>No notes added yet.</p>
+        <p className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>No notes added yet.</p>
       )}
 
       <style>{`

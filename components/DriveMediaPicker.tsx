@@ -82,10 +82,10 @@ export default function DriveMediaPicker({ kind, currentFileId, onSelect }: Driv
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="px-3.5 py-2 rounded-xl text-xs font-semibold border inline-flex items-center gap-1.5"
+        className="px-3.5 py-2 rounded-xl text-[13px] font-bold border inline-flex items-center gap-1.5"
         style={{ borderColor: "var(--border)", background: "var(--card-secondary)", color: "var(--foreground)" }}
       >
-        <FolderOpen size={15} weight="duotone" style={{ color: "var(--primary)" }} />
+        <FolderOpen size={15} weight="fill" style={{ color: "var(--primary)" }} />
         Pick {kind} from Google Drive
       </button>
 
@@ -101,10 +101,10 @@ export default function DriveMediaPicker({ kind, currentFileId, onSelect }: Driv
           >
             <div className="px-5 py-4 border-b flex items-center justify-between gap-3" style={{ borderColor: "var(--border)" }}>
               <div>
-                <h3 className="font-semibold text-base" style={{ color: "var(--foreground)" }}>
+                <h3 className="font-bold text-base" style={{ color: "var(--foreground)" }}>
                   Select {kind === "video" ? "Video" : "Audio"} from Google Drive
                 </h3>
-                <p className="text-xs mt-0.5" style={{ color: "var(--foreground-muted)" }}>
+                <p className="text-[13px] mt-0.5" style={{ color: "var(--foreground-muted)" }}>
                   Showing files inside your private lp-learning-hub-videos folder
                 </p>
               </div>
@@ -140,14 +140,14 @@ export default function DriveMediaPicker({ kind, currentFileId, onSelect }: Driv
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={`Search ${files.length} ${kind} files…`}
                   autoFocus
-                  className="w-full pl-8 pr-3 py-2 rounded-xl border text-xs"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl border-2 text-[13px]"
                   style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
                 />
               </div>
               <select
                 value={folder}
                 onChange={(e) => setFolder(e.target.value)}
-                className="px-3 py-2 rounded-xl border text-xs"
+                className="px-3 py-2 rounded-xl border-2 text-[13px]"
                 style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
               >
                 {folders.map((f) => (
@@ -160,17 +160,17 @@ export default function DriveMediaPicker({ kind, currentFileId, onSelect }: Driv
 
             <div className="overflow-y-auto flex-1 divide-y" style={{ borderColor: "var(--border-light)" }}>
               {loading && (
-                <div className="p-8 text-center text-sm" style={{ color: "var(--foreground-muted)" }}>
+                <div className="p-8 text-center text-[15px]" style={{ color: "var(--foreground-muted)" }}>
                   Loading Google Drive files…
                 </div>
               )}
               {!loading && error && (
-                <div className="p-6 text-center text-sm" style={{ color: "var(--danger)" }}>
+                <div className="p-6 text-center text-[15px]" style={{ color: "var(--danger)" }}>
                   {error}
                 </div>
               )}
               {!loading && !error && filtered.length === 0 && (
-                <div className="p-8 text-center text-sm" style={{ color: "var(--foreground-muted)" }}>
+                <div className="p-8 text-center text-[15px]" style={{ color: "var(--foreground-muted)" }}>
                   No matching {kind} files found. Upload to Google Drive and click Refresh.
                 </div>
               )}
@@ -191,20 +191,20 @@ export default function DriveMediaPicker({ kind, currentFileId, onSelect }: Driv
                       className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
                       style={{ background: "var(--card-secondary)", color: "var(--primary)" }}
                     >
-                      {kind === "video" ? <PlayCircle size={18} weight="duotone" /> : <SpeakerHigh size={18} weight="duotone" />}
+                      {kind === "video" ? <PlayCircle size={18} weight="fill" /> : <SpeakerHigh size={18} weight="fill" />}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold truncate" style={{ color: "var(--foreground)" }}>
+                      <div className="text-[13px] font-bold truncate" style={{ color: "var(--foreground)" }}>
                         {file.name}
                       </div>
-                      <div className="text-[11px] flex items-center gap-2 mt-0.5" style={{ color: "var(--foreground-muted)" }}>
+                      <div className="text-[13px] flex items-center gap-2 mt-0.5" style={{ color: "var(--foreground-muted)" }}>
                         <span>{file.folder}</span>
                         {file.durationMs > 0 && <span>· {formatDuration(file.durationMs)}</span>}
                         {file.sizeBytes > 0 && <span>· {formatSize(file.sizeBytes)}</span>}
                       </div>
                     </div>
                     {selected && (
-                      <span className="text-xs font-semibold inline-flex items-center gap-1" style={{ color: "var(--primary)" }}>
+                      <span className="text-[13px] font-bold inline-flex items-center gap-1" style={{ color: "var(--primary)" }}>
                         <Check size={14} weight="bold" /> Selected
                       </span>
                     )}

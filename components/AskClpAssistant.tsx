@@ -82,7 +82,7 @@ export default function AskClpAssistant() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="print-hidden fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full text-white text-sm font-semibold shadow-lg primary-gradient inline-flex items-center gap-2 transition-transform hover:scale-105"
+          className="print-hidden fixed bottom-5 right-5 z-30 px-4 py-3 rounded-full text-white text-[15px] font-bold shadow-lg primary-gradient inline-flex items-center gap-2 transition-transform hover:scale-105"
           aria-label="Open Ask CLP AI Assistant"
         >
           <Sparkle size={17} weight="fill" />
@@ -102,8 +102,8 @@ export default function AskClpAssistant() {
             <div className="flex items-center gap-2 min-w-0">
               <Sparkle size={18} weight="fill" />
               <div className="leading-tight">
-                <div className="text-sm font-semibold">Ask CLP AI</div>
-                <div className="text-[11px] opacity-85">CLP Courses · Dr. Mark Hyman · LP Insight</div>
+                <div className="text-[15px] font-bold">Ask CLP AI</div>
+                <div className="text-[13px] opacity-85">CLP Courses · Dr. Mark Hyman · LP Insight</div>
               </div>
             </div>
             <button
@@ -119,7 +119,7 @@ export default function AskClpAssistant() {
           <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.length === 0 && (
               <div className="space-y-3">
-                <p className="text-xs leading-relaxed" style={{ color: "var(--foreground-secondary)" }}>
+                <p className="text-[13px] leading-relaxed" style={{ color: "var(--foreground-secondary)" }}>
                   Ask any question about functional medicine, plant-based nutrition, or your courses. Answers draw from your CLP courses, Dr. Mark Hyman&apos;s library, and LP Insight research.
                 </p>
                 <div className="space-y-2">
@@ -128,7 +128,7 @@ export default function AskClpAssistant() {
                       key={s}
                       type="button"
                       onClick={() => ask(s)}
-                      className="w-full text-left text-xs px-3 py-2.5 rounded-xl border transition-colors"
+                      className="w-full text-left text-[13px] px-3 py-2.5 rounded-xl border-2 transition-colors"
                       style={{
                         borderColor: "var(--border)",
                         background: "var(--card-secondary)",
@@ -145,7 +145,7 @@ export default function AskClpAssistant() {
             {messages.map((m, idx) => (
               <div key={idx} className={m.role === "user" ? "flex justify-end" : "space-y-2"}>
                 <div
-                  className="rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap max-w-[92%]"
+                  className="rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap max-w-[92%]"
                   style={
                     m.role === "user"
                       ? { background: "var(--primary)", color: "var(--on-primary)" }
@@ -157,7 +157,7 @@ export default function AskClpAssistant() {
 
                 {m.role === "assistant" && m.sources && m.sources.length > 0 && (
                   <div className="space-y-1.5 pl-1">
-                    <div className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: "var(--foreground-muted)" }}>
+                    <div className="text-[13px] font-bold uppercase tracking-wide" style={{ color: "var(--foreground-muted)" }}>
                       Sources referenced ({m.sources.length})
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -175,11 +175,11 @@ export default function AskClpAssistant() {
                               href={src.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] hover:underline max-w-full"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[13px] hover:underline max-w-full"
                               style={chipStyle}
                               title={src.title}
                             >
-                              <span className="font-semibold" style={{ color: "var(--primary)" }}>{src.badge}:</span>
+                              <span className="font-bold" style={{ color: "var(--primary)" }}>{src.badge}:</span>
                               <span className="truncate max-w-[160px]">{src.title}</span>
                               <ArrowSquareOut size={11} className="flex-shrink-0" />
                             </a>
@@ -191,7 +191,7 @@ export default function AskClpAssistant() {
                               key={src.id}
                               href={src.url}
                               onClick={() => setOpen(false)}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] hover:underline max-w-full"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[13px] hover:underline max-w-full"
                               style={chipStyle}
                             >
                               <BookOpen size={11} style={{ color: "var(--primary)" }} />
@@ -202,10 +202,10 @@ export default function AskClpAssistant() {
                         return (
                           <span
                             key={src.id}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] max-w-full"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[13px] max-w-full"
                             style={chipStyle}
                           >
-                            <span className="font-semibold" style={{ color: "var(--primary)" }}>{src.badge}:</span>
+                            <span className="font-bold" style={{ color: "var(--primary)" }}>{src.badge}:</span>
                             <span className="truncate max-w-[160px]">{src.title}</span>
                           </span>
                         );
@@ -217,7 +217,7 @@ export default function AskClpAssistant() {
             ))}
 
             {loading && (
-              <div className="text-xs px-3 py-2 rounded-xl inline-block" style={{ background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>
+              <div className="text-[13px] px-3 py-2 rounded-xl inline-block" style={{ background: "var(--card-secondary)", color: "var(--foreground-muted)" }}>
                 Searching Dr. Hyman, LP Insight &amp; CLP courses…
               </div>
             )}
@@ -236,7 +236,7 @@ export default function AskClpAssistant() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask a clinical or course question…"
-              className="flex-1 px-3.5 py-2 rounded-xl border text-xs"
+              className="flex-1 px-3.5 py-2 rounded-xl border-2 text-[13px]"
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }}
             />
             <button

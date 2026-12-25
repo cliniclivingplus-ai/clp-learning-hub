@@ -21,13 +21,25 @@ const ICONS: Record<string, Icon> = {
   guide: Question,
 };
 
-export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
+/** Each destination keeps its own colour, so the menu can be scanned by hue. */
+const HUES: Record<string, string> = {
+  dashboard: "purple", courses: "blue", learning: "purple", certificates: "amber", profile: "indigo",
+  enrollments: "rose", people: "teal", grading: "amber", published: "teal", training: "indigo", guide: "teal",
+};
+
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: keyof typeof ICONS;
+  /** Starts a new labelled group above this item. */
+  group?: string;
+};
 
 export default function SidebarNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex-1 p-3 space-y-0.5">
+    <nav className="flex-1 px-3 py-2 overflow-y-auto">
       {items.map((item) => {
         // Exact match for index routes, prefix match for their children.
         const isIndex = item.href.split("/").length <= 2;
@@ -35,17 +47,25 @@ export default function SidebarNav({ items }: { items: NavItem[] }) {
         const IconComponent = ICONS[item.icon];
 
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            data-active={active}
-            aria-current={active ? "page" : undefined}
-            className="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium"
-            style={{ color: "var(--foreground-secondary)" }}
-          >
-            <IconComponent size={18} weight={active ? "fill" : "regular"} />
-            <span>{item.label}</span>
-          </Link>
+          <div key={item.href}>
+            {item.group && (
+              <p className="px-3 pt-4 pb-1 text-[13px] font-bold" style={{ color: "var(--foreground-muted)" }}>{item.group}</p>
+            )}
+            <Link
+              href={item.href}
+              data-active={active}
+              aria-current={active ? "page" : undefined}
+              className="nav-item flex items-center gap-3 px-2.5 py-1.5 rounded-xl text-[15px] font-bold"
+            >
+              <span
+                className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-white"
+                style={{ background: `var(--deep-${HUES[item.icon] ?? "purple"})` }}
+              >
+                <IconComponent size={17} weight="fill" />
+              </span>
+              <span>{item.label}</span>
+            </Link>
+          </div>
         );
       })}
     </nav>

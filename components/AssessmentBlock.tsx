@@ -80,16 +80,16 @@ export default function AssessmentBlock({
   return (
     <div className="card p-6 mt-6" style={{ border: "2px solid var(--secondary)" }}>
       <div className="flex items-center gap-2 mb-2">
-        <Target size={18} weight="duotone" />
-        <h3 className="font-semibold" style={{ color: "var(--foreground)" }}>{title}</h3>
-        <span className="text-xs px-2 py-0.5 rounded-full ml-auto font-semibold"
+        <Target size={18} weight="fill" />
+        <h3 className="font-bold" style={{ color: "var(--foreground)" }}>{title}</h3>
+        <span className="text-[13px] px-2 py-0.5 rounded-full ml-auto font-bold"
           style={{ background: "var(--warning-light)", color: "var(--warning)" }}>
           Assessment · Pass {passThreshold}%
         </span>
       </div>
 
       {instructions && (
-        <p className="text-sm mb-4" style={{ color: "var(--foreground-secondary)" }}>{instructions}</p>
+        <p className="text-[15px] mb-4" style={{ color: "var(--foreground-secondary)" }}>{instructions}</p>
       )}
 
       {!taking && displayResult && (
@@ -99,21 +99,21 @@ export default function AssessmentBlock({
             <p className="text-3xl font-bold mb-1" style={{ color: displayResult.passed ? "var(--primary)" : "var(--danger)" }}>
               {displayResult.pct}%
             </p>
-            <p className="font-semibold mb-1" style={{ color: displayResult.passed ? "var(--primary)" : "var(--danger)" }}>
+            <p className="font-bold mb-1" style={{ color: displayResult.passed ? "var(--primary)" : "var(--danger)" }}>
               {displayResult.passed ? "Passed! Well done." : `Not passed yet. You need ${passThreshold}% to pass.`}
             </p>
-            <p className="text-sm" style={{ color: "var(--foreground-secondary)" }}>
+            <p className="text-[15px]" style={{ color: "var(--foreground-secondary)" }}>
               {displayResult.score} of {questions.length} correct
             </p>
           </div>
 
           {!displayResult.passed && (
             <div className="text-center">
-              <p className="text-sm mb-3" style={{ color: "var(--foreground-secondary)" }}>
+              <p className="text-[15px] mb-3" style={{ color: "var(--foreground-secondary)" }}>
                 You can retake this assessment as many times as needed.
               </p>
               <button onClick={handleRetake}
-                className="px-6 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient">
+                className="px-6 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient">
                 Retake Assessment
               </button>
             </div>
@@ -121,7 +121,7 @@ export default function AssessmentBlock({
 
           {displayResult.passed && (
             <div className="text-center">
-              <p className="text-sm font-semibold" style={{ color: "var(--success)" }}>
+              <p className="text-[15px] font-bold" style={{ color: "var(--success)" }}>
                 <span className="inline-flex items-center gap-1.5"><CheckCircle size={14} weight="fill" /> Module unlocked - you can continue to the next module</span>
               </p>
             </div>
@@ -133,7 +133,7 @@ export default function AssessmentBlock({
         <div>
           {questions.sort((a, b) => a.order - b.order).map((q, qi) => (
             <div key={q.id} className="mb-5">
-              <p className="text-sm font-medium mb-2" style={{ color: "var(--foreground)" }}>
+              <p className="text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>
                 {qi + 1}. {q.question}
                 {typeOf(q) === "checkboxes" && (
                   <span className="font-normal ml-1" style={{ color: "var(--foreground-muted)" }}>
@@ -146,7 +146,7 @@ export default function AssessmentBlock({
                   value={typeof answers[q.id] === "string" ? (answers[q.id] as string) : ""}
                   onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
                   placeholder="Type your answer"
-                  className="w-full px-3 py-2 rounded-lg border text-sm"
+                  className="w-full px-3 py-2 rounded-lg border text-[15px]"
                   style={{ borderColor: "var(--border)", background: "var(--card-secondary)", color: "var(--foreground)" }} />
               ) : (
                 <div className="space-y-2">
@@ -159,7 +159,7 @@ export default function AssessmentBlock({
                           ? toggleCheckbox(q.id, opt)
                           : setAnswers({ ...answers, [q.id]: opt })}
                         aria-pressed={selected}
-                        className="w-full text-left px-3 py-2 rounded-lg text-sm transition-all"
+                        className="w-full text-left px-3 py-2 rounded-lg text-[15px] transition-all"
                         style={{
                           background: selected ? "var(--primary-light)" : "var(--card-secondary)",
                           color: selected ? "var(--primary)" : "var(--foreground-secondary)",
@@ -179,11 +179,11 @@ export default function AssessmentBlock({
 
           <button onClick={handleSubmit}
             disabled={loading || !allAnswered}
-            className="px-6 py-2.5 rounded-xl text-white text-sm font-semibold primary-gradient disabled:opacity-60 disabled:cursor-not-allowed">
+            className="px-6 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60 disabled:cursor-not-allowed">
             {loading ? "Submitting..." : "Submit Assessment"}
           </button>
           {!allAnswered && (
-            <p className="text-xs mt-2" style={{ color: "var(--foreground-muted)" }}>
+            <p className="text-[13px] mt-2" style={{ color: "var(--foreground-muted)" }}>
               Answered {answeredCount} of {questions.length}
             </p>
           )}
