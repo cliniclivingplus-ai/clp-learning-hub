@@ -114,7 +114,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
         {/* Second in the source so a phone shows the enrol button before the
             curriculum; on desktop it stays in view beside it. */}
         <aside className="lg:row-span-2 lg:sticky lg:top-20">
-          <div className="card overflow-hidden">
+          <div className="card overflow-hidden sm:grid sm:grid-cols-2 sm:items-center lg:block">
             <CourseCover title={course.title} category={course.category} thumbnailUrl={course.thumbnail_url} />
             <div className="p-5">
               <EnrollButton courseId={course.id} courseSlug={course.slug} isLoggedIn={!!user} alreadyEnrolled={alreadyEnrolled} />
