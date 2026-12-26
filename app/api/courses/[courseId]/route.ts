@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getActor, canManageCourse } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 
 // Only these columns may be set through the API - never spread the raw body
@@ -36,7 +37,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ co
   }
 
   const body = await request.json();
+  const republish = Boolean(body?.republish);
   const { update, rejected } = pickEditable(body, actor.role === "admin");
+  if (republish) {
+    update.published = true;
+  }
 
   if (rejected.length > 0) {
     return NextResponse.json(
@@ -49,14 +54,29 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ co
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("courses").update(update).eq("id", courseId);
+  const { data: updated, error } = await supabase
+    .from("courses")
+    .update(update)
+    .eq("id", courseId)
+    .select("slug, published")
+    .single();
   if (error) {
     if (error.code === "23505") {
       return NextResponse.json({ message: "A course with this slug already exists." }, { status: 409 });
     }
     return NextResponse.json({ message: error.message }, { status: 500 });
   }
-  return NextResponse.json({ success: true });
+
+  // Ensure catalog & learner pages immediately reflect saved/republished edits
+  revalidatePath("/courses");
+  revalidatePath("/my-learning");
+  revalidatePath("/admin/courses");
+  if (updated?.slug) {
+    revalidatePath(`/courses/${updated.slug}`);
+    revalidatePath(`/learn/${updated.slug}`);
+  }
+
+  return NextResponse.json({ success: true, published: updated?.published ?? true });
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ courseId: string }> }) {

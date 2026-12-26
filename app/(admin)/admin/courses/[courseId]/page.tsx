@@ -32,6 +32,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   const [settingsCategory, setSettingsCategory] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsError, setSettingsError] = useState("");
+  const [republishToast, setRepublishToast] = useState("");
   const [deleting, setDeleting] = useState(false);
 
   const fetchData = async () => {
@@ -78,19 +79,22 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
     setModules(prev => prev.map(m => m.id === moduleId ? { ...m, resources } : m));
   };
 
-  const handleSaveSettings = async () => {
+  const handleSaveSettings = async (mode: "draft" | "republish" = "republish") => {
     if (!settingsTitle.trim() || !settingsSlug.trim()) return;
     setSavingSettings(true);
     setSettingsError("");
+    const payload: Record<string, unknown> = {
+      title: settingsTitle.trim(),
+      slug: settingsSlug.trim(),
+      description: settingsDescription.trim() || null,
+      category: settingsCategory.trim() || null,
+      published: mode === "republish",
+      republish: mode === "republish",
+    };
     const res = await fetch(`/api/courses/${courseId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: settingsTitle.trim(),
-        slug: settingsSlug.trim(),
-        description: settingsDescription.trim() || null,
-        category: settingsCategory.trim() || null,
-      }),
+      body: JSON.stringify(payload),
     });
     setSavingSettings(false);
     if (!res.ok) {
@@ -99,10 +103,21 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
       return;
     }
     setCourse((prev: any) => ({
-      ...prev, title: settingsTitle.trim(), slug: settingsSlug.trim(),
-      description: settingsDescription.trim() || null, category: settingsCategory.trim() || null,
+      ...prev,
+      title: settingsTitle.trim(),
+      slug: settingsSlug.trim(),
+      description: settingsDescription.trim() || null,
+      category: settingsCategory.trim() || null,
+      published: mode === "republish",
     }));
     setShowSettings(false);
+    setRepublishToast(
+      mode === "republish"
+        ? "Changes saved and course republished live."
+        : "Changes saved as draft."
+    );
+    setTimeout(() => setRepublishToast(""), 4000);
+    router.refresh();
   };
 
   const handleDeleteCourse = async () => {
@@ -167,6 +182,12 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
         </div>
       </div>
 
+      {republishToast && (
+        <div className="mb-5 px-4 py-3 rounded-xl text-sm font-semibold" style={{ background: "var(--success-light)", color: "var(--success)" }}>
+          {republishToast}
+        </div>
+      )}
+
       {showSettings && (
         <div className="card p-6 mb-6 space-y-4">
           <h3 className="font-bold text-[15px]" style={{ color: "var(--foreground)" }}>Course settings</h3>
@@ -199,11 +220,18 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
               style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground)" }} />
           </div>
           {settingsError && <p className="text-[13px]" style={{ color: "var(--danger)" }}>{settingsError}</p>}
-          <div className="flex items-center justify-between gap-3 pt-2">
-            <button onClick={handleSaveSettings} disabled={savingSettings || !settingsTitle.trim() || !settingsSlug.trim()}
-              className="px-5 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60">
-              {savingSettings ? "Saving..." : "Save changes"}
-            </button>
+          <div className="flex items-center justify-between gap-3 flex-wrap pt-2">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <button onClick={() => handleSaveSettings("republish")} disabled={savingSettings || !settingsTitle.trim() || !settingsSlug.trim()}
+                className="px-5 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60">
+                {savingSettings ? "Saving..." : course?.published ? "Save & Republish" : "Save & Publish"}
+              </button>
+              <button onClick={() => handleSaveSettings("draft")} disabled={savingSettings || !settingsTitle.trim() || !settingsSlug.trim()}
+                className="px-4 py-2.5 rounded-xl text-[15px] font-bold border disabled:opacity-60"
+                style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
+                Save as Draft
+              </button>
+            </div>
             {base === "/admin" && (
               <button onClick={handleDeleteCourse} disabled={deleting}
                 className="px-4 py-2.5 rounded-xl text-[15px] font-bold inline-flex items-center gap-1.5 disabled:opacity-60"

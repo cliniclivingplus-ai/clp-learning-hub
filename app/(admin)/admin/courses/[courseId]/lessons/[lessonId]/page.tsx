@@ -33,7 +33,7 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
+  const [successMsg, setSuccessMsg] = useState("");
 
   const extractYoutubeId = (input: string) => {
     const urlMatch = input.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
@@ -58,8 +58,8 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
     });
   }, [lessonId]);
 
-  const handleSave = async () => {
-    setSaving(true); setError(""); setSuccess(false);
+  const handleSave = async (republishCourse = false) => {
+    setSaving(true); setError(""); setSuccessMsg("");
     const payload: Record<string, unknown> = {
       title, slug, youtube_video_id: extractYoutubeId(youtubeId),
       drive_file_id: parseDriveFileId(driveInput),
@@ -73,9 +73,26 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
       body: JSON.stringify(payload),
     });
     const data = await res.json();
+    if (!res.ok) { setSaving(false); setError(data.message || "Failed to save."); return; }
+
+    if (republishCourse) {
+      const pubRes = await fetch(`/api/courses/${courseId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ published: true, republish: true }),
+      });
+      if (!pubRes.ok) {
+        const pubData = await pubRes.json().catch(() => ({}));
+        setSaving(false);
+        setError(pubData.message || "Lesson saved, but could not republish the course.");
+        return;
+      }
+      router.refresh();
+    }
+
     setSaving(false);
-    if (!res.ok) { setError(data.message || "Failed to save."); return; }
-    setSuccess(true); setTimeout(() => setSuccess(false), 3000);
+    setSuccessMsg(republishCourse ? "Lesson saved and course republished live." : "Saved successfully.");
+    setTimeout(() => setSuccessMsg(""), 4000);
   };
 
   const videoPreviewId = youtubeId ? extractYoutubeId(youtubeId) : "";
@@ -221,14 +238,19 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
         </div>
 
         {error && <p className="text-[13px]" style={{ color: "var(--danger)" }}>{error}</p>}
-        {success && <p className="text-[13px]" style={{ color: "var(--success)" }}>Saved successfully.</p>}
+        {successMsg && <p className="text-[13px] font-semibold" style={{ color: "var(--success)" }}>{successMsg}</p>}
 
-        <div className="flex items-center gap-3">
-          <button onClick={handleSave} disabled={saving}
+        <div className="flex items-center gap-3 flex-wrap">
+          <button onClick={() => handleSave(true)} disabled={saving}
             className="px-6 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60">
-            {saving ? "Saving..." : "Save Changes"}
+            {saving ? "Saving..." : "Save & Republish Course"}
           </button>
-          <Link href={`${base}/courses/${courseId}/lessons`} className="px-6 py-2.5 rounded-xl text-[15px] font-bold border"
+          <button onClick={() => handleSave(false)} disabled={saving}
+            className="px-5 py-2.5 rounded-xl text-[15px] font-bold border disabled:opacity-60"
+            style={{ borderColor: "var(--border)", color: "var(--foreground)" }}>
+            Save Only
+          </button>
+          <Link href={`${base}/courses/${courseId}/lessons`} className="px-5 py-2.5 rounded-xl text-[15px] font-bold border"
             style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
             Back to Lessons
           </Link>
