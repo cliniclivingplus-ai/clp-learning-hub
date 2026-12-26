@@ -9,6 +9,7 @@ import {
   decodeChoices,
 } from "@/lib/questionTypes";
 import { describeImageError, uploadQuizImage, quizImageUrl } from "@/lib/quizImages";
+import QuizAiImporter, { type ExtractedQuizQuestion } from "@/components/QuizAiImporter";
 
 interface Question {
   id?: string;
@@ -51,6 +52,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
   const [newChecked, setNewChecked] = useState<string[]>([]); // checkboxes
   const [adding, setAdding] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [importNotice, setImportNotice] = useState("");
   const [newImage, setNewImage] = useState<File | null>(null);
   const [imageError, setImageError] = useState("");
 
@@ -164,6 +166,33 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
     if (error) { alert("Could not add the question: " + error.message); return; }
     setQuestions([...questions, data as Question]);
     resetForm();
+  };
+
+  const handleBulkImport = async (imported: ExtractedQuizQuestion[]) => {
+    if (imported.length === 0) return;
+    const qid = await ensureQuiz();
+    const rows = imported.map((q) => ({
+      quiz_id: qid,
+      question: q.question.trim(),
+      question_type: q.question_type,
+      options: q.question_type === "short_answer" ? [] : q.options,
+      correct_answer: q.correct_answer,
+      image_path: null,
+    }));
+
+    const { data, error } = await supabase
+      .from("quiz_questions")
+      .insert(rows)
+      .select("id, question, question_type, options, correct_answer, image_path");
+
+    if (error) {
+      throw new Error("Could not import questions: " + error.message);
+    }
+
+    const inserted = (data || []) as Question[];
+    setQuestions((prev) => [...prev, ...inserted]);
+    setImportNotice(`Added ${inserted.length} question${inserted.length !== 1 ? "s" : ""} from file.`);
+    setTimeout(() => setImportNotice(""), 4000);
   };
 
   const handleDeleteQuestion = async (qid: string) => {
@@ -302,14 +331,26 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
             {questions.length} question{questions.length !== 1 ? "s" : ""}
           </span>
         </div>
-        <button
-          onClick={() => { cancelEdit(); showForm ? resetForm() : setShowForm(true); }}
-          className="text-[13px] font-bold px-3 py-1.5 rounded-lg"
-          style={{ background: "var(--primary-light)", color: "var(--primary)" }}
-        >
-          {showForm ? "Cancel" : "+ Add Question"}
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <QuizAiImporter onImport={handleBulkImport} />
+          <button
+            onClick={() => { cancelEdit(); showForm ? resetForm() : setShowForm(true); }}
+            className="text-[13px] font-bold px-3 py-1.5 rounded-lg"
+            style={{ background: "var(--primary-light)", color: "var(--primary)" }}
+          >
+            {showForm ? "Cancel" : "+ Add Question"}
+          </button>
+        </div>
       </div>
+
+      {importNotice && (
+        <div
+          className="text-[13px] font-semibold px-3.5 py-2 rounded-lg mb-3"
+          style={{ background: "var(--success-light)", color: "var(--success)" }}
+        >
+          {importNotice}
+        </div>
+      )}
 
       {questions.length > 0 && (
         <div className="space-y-2 mb-4">

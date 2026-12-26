@@ -4,8 +4,9 @@ import { useStaffBasePath } from "@/lib/useStaffBasePath";
 import Link from "next/link";
 import {
   Copy, Check, Question, Notebook, ClipboardText, FilePdf,
-  GoogleLogo, YoutubeLogo, ArrowRight,
+  GoogleLogo, YoutubeLogo, ArrowRight, DownloadSimple, Sparkle,
 } from "@phosphor-icons/react";
+import { QUIZ_TEMPLATE_TEXT, downloadQuizTemplate } from "@/lib/quizTemplate";
 
 const DRIVE_SERVICE_ACCOUNT = "clp-video-reader@project-5fb2ba69-c1d4-4710-bf9.iam.gserviceaccount.com";
 
@@ -36,6 +37,60 @@ function CopyableEmail() {
       >
         {copied ? <><Check size={14} weight="bold" /> Copied</> : <><Copy size={14} weight="bold" /> Copy</>}
       </button>
+    </div>
+  );
+}
+
+function QuizTemplateCard() {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(QUIZ_TEMPLATE_TEXT);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard access can fail in non-secure contexts
+    }
+  };
+  return (
+    <div className="card p-6" style={{ border: "1px solid var(--border)" }}>
+      <div className="flex items-center justify-between gap-3 mb-2 flex-wrap">
+        <h3 className="font-bold text-[15px] flex items-center gap-2" style={{ color: "var(--foreground)" }}>
+          <Sparkle size={18} weight="fill" style={{ color: "var(--primary)" }} />
+          Quiz Upload Template (for AI Quiz Extractor)
+        </h3>
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="text-[13px] font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 border"
+            style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--foreground-secondary)" }}
+          >
+            {copied ? <><Check size={14} weight="bold" /> Copied</> : <><Copy size={14} weight="bold" /> Copy template</>}
+          </button>
+          <button
+            type="button"
+            onClick={downloadQuizTemplate}
+            className="text-[13px] font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5"
+            style={{ background: "var(--primary-light)", color: "var(--primary)" }}
+          >
+            <DownloadSimple size={14} weight="bold" /> Download .txt template
+          </button>
+        </div>
+      </div>
+      <p className="text-[14px] mb-3" style={{ color: "var(--foreground-secondary)" }}>
+        Instead of typing quiz questions one by one, write them in <strong>Word (.docx)</strong>, <strong>PDF (.pdf)</strong>, or <strong>plain text (.txt)</strong> using the format below, then click <strong>Import from File (AI)</strong> inside any Lesson Quiz or Module Quiz. The AI extracts every question, option, and answer so you can review and add them in one click.
+      </p>
+      <pre
+        className="text-[13px] leading-relaxed p-4 rounded-xl overflow-x-auto font-mono whitespace-pre-wrap"
+        style={{
+          background: "var(--background)",
+          border: "1px solid var(--border)",
+          color: "var(--foreground)",
+        }}
+      >
+        {QUIZ_TEMPLATE_TEXT}
+      </pre>
     </div>
   );
 }
@@ -157,20 +212,22 @@ export default function CourseCreationGuide() {
             A rich-text area shown under the video - links you paste in render in blue automatically.
           </SubItem>
           <SubItem icon={<FilePdf size={18} weight="fill" />} title="Lesson resources">
-            Upload PDFs or images directly (no Drive needed under 45 MB) - a handout, a recipe, a worksheet. Attach as many as the lesson needs, and swap or remove any of them later.
+            Upload any file directly — PDFs, Word, Excel, CSV, PowerPoint, ZIP, or images (no Drive needed under 45 MB). Attach as many as the lesson needs, and swap or remove any of them later.
           </SubItem>
           <SubItem icon={<Notebook size={18} weight="fill" />} title="Lesson Quiz">
-            Add multiple-choice, checkbox, or short-answer questions. Every question stays editable afterward - click Edit on it any time to fix wording or the correct answer.
+            Add multiple-choice, checkbox, or short-answer questions — either manually with <strong>+ Add Question</strong> or in bulk with <strong>Import from File (AI)</strong> by uploading a PDF, Word (.docx), or TXT file. Every question stays editable afterward.
           </SubItem>
           <SubItem icon={<ClipboardText size={18} weight="fill" />} title="Assignment">
             One title + prompt per lesson, for anything you want a written response to.
           </SubItem>
         </Step>
 
+        <QuizTemplateCard />
+
         <Step n={5} title="Module-level extras (optional)">
           <p>Back on the Course content page, each module can also carry:</p>
           <SubItem icon={<FilePdf size={18} weight="fill" />} title="Module resources">
-            PDFs/images relevant to the whole module rather than one lesson.
+            PDFs, spreadsheets, docs, ZIPs, or images relevant to the whole module rather than one lesson.
           </SubItem>
           <SubItem icon={<Notebook size={18} weight="fill" />} title="Module quiz">
             A quiz with a pass threshold, sitting after all the module's lessons - use it as a knowledge check before a learner moves on.
