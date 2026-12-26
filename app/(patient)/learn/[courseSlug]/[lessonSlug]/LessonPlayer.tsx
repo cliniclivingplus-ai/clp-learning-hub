@@ -45,7 +45,7 @@ interface LessonPlayerProps {
   courseSlug: string;
   totalLessons: number;
   currentIndex: number;
-  quiz: { id: string; title: string; questions: any[] } | null;
+  quiz: { id: string; title: string; questions: any[]; attempts?: any[] } | null;
   assignment: { id: string; title: string; prompt: string } | null;
   existingSubmission: any | null;
   /** The course is already finished; this is a re-read, not a first pass. */
@@ -578,7 +578,13 @@ export default function LessonPlayer({
 
       {quiz && quiz.questions.length > 0 && (
         <div role="tabpanel" id="panel-quiz" aria-labelledby="tab-quiz" hidden={activeTab !== "quiz"}>
-          <QuizBlock quizId={quiz.id} title={quiz.title} questions={quiz.questions} patientId={patientId} />
+          <QuizBlock
+            quizId={quiz.id}
+            title={quiz.title}
+            questions={quiz.questions}
+            patientId={patientId}
+            initialAttempts={quiz.attempts || []}
+          />
         </div>
       )}
 

@@ -19,22 +19,58 @@ export async function POST(request: Request) {
 
   if (!questions || !assessment) return NextResponse.json({ message: "Assessment not found" }, { status: 404 });
 
-  // Scored server-side with the same rules the learner's browser used.
   const score = questions.reduce((acc, q) => {
     const type = (q.question_type ?? "multiple_choice") as QuestionType;
     return isCorrect(type, q.correct_answer, answers?.[q.id]) ? acc + 1 : acc;
   }, 0);
-  const pct = Math.round((score / questions.length) * 100);
-  const passed = pct >= assessment.pass_threshold;
+  const total = questions.length;
+  const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+  const threshold = assessment.pass_threshold ?? 70;
+  const passed = pct >= threshold;
 
-  await supabase.from("assessment_attempts").insert({
-    patient_id: patient?.id,
-    assessment_id: assessmentId,
-    enrollment_id: enrollmentId,
+  const fullInsert = await supabase
+    .from("assessment_attempts")
+    .insert({
+      patient_id: patient?.id,
+      assessment_id: assessmentId,
+      enrollment_id: enrollmentId,
+      score,
+      total_questions: total,
+      percentage: pct,
+      passed,
+      answers,
+    })
+    .select("id, attempted_at")
+    .single();
+
+  let attemptRow = fullInsert.data;
+  if (fullInsert.error) {
+    const fallbackInsert = await supabase
+      .from("assessment_attempts")
+      .insert({
+        patient_id: patient?.id,
+        assessment_id: assessmentId,
+        enrollment_id: enrollmentId,
+        score,
+        passed,
+        answers,
+      })
+      .select("id, attempted_at")
+      .single();
+
+    if (fallbackInsert.error) {
+      return NextResponse.json({ message: fallbackInsert.error.message }, { status: 500 });
+    }
+    attemptRow = fallbackInsert.data;
+  }
+
+  return NextResponse.json({
+    id: attemptRow?.id ?? crypto.randomUUID(),
     score,
+    total,
+    pct,
+    percentage: pct,
     passed,
-    answers,
+    attempted_at: attemptRow?.attempted_at ?? new Date().toISOString(),
   });
-
-  return NextResponse.json({ score, total: questions.length, pct, passed });
 }

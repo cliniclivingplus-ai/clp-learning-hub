@@ -100,6 +100,28 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
       .order("attempted_at", { ascending: false }),
   ]);
 
+  const moduleQuizIds = (moduleQuizzes || []).map((q) => q.id);
+  let moduleQuizAttempts: any[] = [];
+  if (moduleQuizIds.length > 0 && patient?.id) {
+    const fullModAttempts = await supabase
+      .from("quiz_attempts")
+      .select("id, quiz_id, score, total_questions, percentage, passed, answers, attempted_at")
+      .eq("patient_id", patient.id)
+      .in("quiz_id", moduleQuizIds)
+      .order("attempted_at", { ascending: false });
+    if (!fullModAttempts.error) {
+      moduleQuizAttempts = fullModAttempts.data || [];
+    } else {
+      const basicModAttempts = await supabase
+        .from("quiz_attempts")
+        .select("id, quiz_id, score, answers, attempted_at")
+        .eq("patient_id", patient.id)
+        .in("quiz_id", moduleQuizIds)
+        .order("attempted_at", { ascending: false });
+      moduleQuizAttempts = basicModAttempts.data || [];
+    }
+  }
+
   const started = completedCount > 0;
   const facts = [
     { icon: Stack, text: `${modules.length} module${modules.length !== 1 ? "s" : ""}` },
@@ -241,6 +263,7 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
                     quizId={modQuiz.id}
                     quizTitle={modQuiz.title}
                     questions={(modQuiz.quiz_questions as any[]) || []}
+                    quizAttempts={moduleQuizAttempts.filter((a) => a.quiz_id === modQuiz.id)}
                     patientId={patient?.id || ""}
                   />
                 </div>

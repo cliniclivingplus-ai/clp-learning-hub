@@ -10,6 +10,7 @@ import AnalyticsBoard, {
   type EnrollmentStatusCategory,
   type LearnerAnalyticsRow,
   type LearnerCourseProgress,
+  type LearnerTestAttempt,
 } from "./AnalyticsBoard";
 
 export const metadata = { title: "Learner Progress & Analytics" };
@@ -24,6 +25,30 @@ export default async function AdminAnalyticsPage() {
 
   const admin = await createAdminClient();
 
+  const quizAttemptsPromise = (async () => {
+    const full = await admin
+      .from("quiz_attempts")
+      .select("id, patient_id, quiz_id, score, total_questions, percentage, passed, attempted_at")
+      .order("attempted_at", { ascending: false });
+    if (!full.error) return full;
+    return admin
+      .from("quiz_attempts")
+      .select("id, patient_id, quiz_id, score, attempted_at")
+      .order("attempted_at", { ascending: false });
+  })();
+
+  const assessmentAttemptsPromise = (async () => {
+    const full = await admin
+      .from("assessment_attempts")
+      .select("id, patient_id, assessment_id, score, total_questions, percentage, passed, attempted_at")
+      .order("attempted_at", { ascending: false });
+    if (!full.error) return full;
+    return admin
+      .from("assessment_attempts")
+      .select("id, patient_id, assessment_id, score, passed, attempted_at")
+      .order("attempted_at", { ascending: false });
+  })();
+
   const [
     { data: patients },
     { data: courses },
@@ -32,8 +57,10 @@ export default async function AdminAnalyticsPage() {
     { data: enrollments },
     { data: progress },
     { data: quizzes },
+    { data: quizQuestions },
     { data: quizAttempts },
     { data: assessments },
+    { data: assessmentQuestions },
     { data: assessmentAttempts },
     { data: assignments },
     { data: assignmentSubmissions },
@@ -45,9 +72,11 @@ export default async function AdminAnalyticsPage() {
     admin.from("enrollments").select("id, patient_id, course_id, status, enrolled_at, completed_at").in("status", ["active", "completed"]),
     admin.from("lesson_progress").select("enrollment_id, lesson_id, completed, completed_at"),
     admin.from("quizzes").select("id, title, lesson_id, module_id"),
-    admin.from("quiz_attempts").select("patient_id, quiz_id, score, passed, attempted_at").order("attempted_at", { ascending: false }),
-    admin.from("assessments").select("id, title, module_id"),
-    admin.from("assessment_attempts").select("patient_id, assessment_id, score, passed, attempted_at").order("attempted_at", { ascending: false }),
+    admin.from("quiz_questions").select("quiz_id"),
+    quizAttemptsPromise,
+    admin.from("assessments").select("id, title, module_id, pass_threshold"),
+    admin.from("assessment_questions").select("assessment_id"),
+    assessmentAttemptsPromise,
     admin.from("assignments").select("id, title, lesson_id"),
     admin.from("assignment_submissions").select("patient_id, assignment_id, status, submitted_at"),
   ]);
@@ -99,35 +128,119 @@ export default async function AdminAnalyticsPage() {
     if (cid) assignToCourse.set(a.id, { courseId: cid, title: a.title });
   }
 
-  // Per-patient latest quiz/assessment/assignment alerts per course
+  // Count questions per quiz and per assessment so we always have accurate percentages
+  const quizQuestionCount = new Map<string, number>();
+  for (const qq of (quizQuestions as any[]) || []) {
+    quizQuestionCount.set(qq.quiz_id, (quizQuestionCount.get(qq.quiz_id) || 0) + 1);
+  }
+  const assessQuestionCount = new Map<string, number>();
+  for (const aq of (assessmentQuestions as any[]) || []) {
+    assessQuestionCount.set(aq.assessment_id, (assessQuestionCount.get(aq.assessment_id) || 0) + 1);
+  }
+
+  // Per-patient full test history + latest failed quiz/assessment/assignment alerts per course
+  const testHistoryByPatient = new Map<string, LearnerTestAttempt[]>();
   const failedQuizAlerts = new Map<string, string[]>(); // `${patientId}:${courseId}` -> alerts
-  const seenQuiz = new Set<string>();
-  for (const qa of quizAttempts || []) {
+
+  // Count total attempts per (patient, quiz) so we can label Attempt #1, #2, ...
+  const quizAttemptTotals = new Map<string, number>();
+  for (const qa of (quizAttempts as any[]) || []) {
     const k = `${qa.patient_id}:${qa.quiz_id}`;
-    if (seenQuiz.has(k)) continue;
-    seenQuiz.add(k);
-    if (qa.passed === false) {
-      const info = quizToCourse.get(qa.quiz_id);
-      if (info) {
-        const ck = `${qa.patient_id}:${info.courseId}`;
-        if (!failedQuizAlerts.has(ck)) failedQuizAlerts.set(ck, []);
-        failedQuizAlerts.get(ck)!.push(`Failed quiz "${info.title}" (${qa.score ?? 0}%)`);
-      }
+    quizAttemptTotals.set(k, (quizAttemptTotals.get(k) || 0) + 1);
+  }
+  const quizAttemptSeen = new Map<string, number>();
+  for (const qa of (quizAttempts as any[]) || []) {
+    const k = `${qa.patient_id}:${qa.quiz_id}`;
+    const seenIdx = quizAttemptSeen.get(k) || 0;
+    quizAttemptSeen.set(k, seenIdx + 1);
+    const totalForPair = quizAttemptTotals.get(k) || 1;
+    const attemptNumber = totalForPair - seenIdx;
+
+    const totalQ = qa.total_questions && qa.total_questions > 0
+      ? qa.total_questions
+      : (quizQuestionCount.get(qa.quiz_id) || 0);
+    const pct =
+      typeof qa.percentage === "number" && qa.total_questions > 0
+        ? qa.percentage
+        : totalQ > 0
+          ? Math.round(((qa.score ?? 0) / totalQ) * 100)
+          : 0;
+    const passed = typeof qa.passed === "boolean" && qa.total_questions > 0 ? qa.passed : pct >= 70;
+    const info = quizToCourse.get(qa.quiz_id);
+    const courseTitle = info ? (courseById.get(info.courseId)?.title || "Course") : "Course";
+
+    if (!testHistoryByPatient.has(qa.patient_id)) testHistoryByPatient.set(qa.patient_id, []);
+    testHistoryByPatient.get(qa.patient_id)!.push({
+      id: qa.id || `qa-${k}-${seenIdx}`,
+      kind: "quiz",
+      title: info?.title || "Quiz",
+      courseId: info?.courseId || "",
+      courseTitle,
+      attemptNumber,
+      score: qa.score ?? 0,
+      total: totalQ,
+      pct,
+      passed,
+      attemptedAt: qa.attempted_at,
+    });
+
+    // Latest attempt failed -> surface alert
+    if (seenIdx === 0 && !passed && info) {
+      const ck = `${qa.patient_id}:${info.courseId}`;
+      if (!failedQuizAlerts.has(ck)) failedQuizAlerts.set(ck, []);
+      failedQuizAlerts.get(ck)!.push(`Quiz below 70%: "${info.title}" (${pct}%)`);
     }
   }
-  const seenAssess = new Set<string>();
-  for (const aa of assessmentAttempts || []) {
+
+  const assessAttemptTotals = new Map<string, number>();
+  for (const aa of (assessmentAttempts as any[]) || []) {
     const k = `${aa.patient_id}:${aa.assessment_id}`;
-    if (seenAssess.has(k)) continue;
-    seenAssess.add(k);
-    if (aa.passed === false) {
-      const info = assessToCourse.get(aa.assessment_id);
-      if (info) {
-        const ck = `${aa.patient_id}:${info.courseId}`;
-        if (!failedQuizAlerts.has(ck)) failedQuizAlerts.set(ck, []);
-        failedQuizAlerts.get(ck)!.push(`Failed assessment "${info.title}" (${aa.score ?? 0}%)`);
-      }
+    assessAttemptTotals.set(k, (assessAttemptTotals.get(k) || 0) + 1);
+  }
+  const assessAttemptSeen = new Map<string, number>();
+  for (const aa of (assessmentAttempts as any[]) || []) {
+    const k = `${aa.patient_id}:${aa.assessment_id}`;
+    const seenIdx = assessAttemptSeen.get(k) || 0;
+    assessAttemptSeen.set(k, seenIdx + 1);
+    const totalForPair = assessAttemptTotals.get(k) || 1;
+    const attemptNumber = totalForPair - seenIdx;
+
+    const totalQ = aa.total_questions && aa.total_questions > 0
+      ? aa.total_questions
+      : (assessQuestionCount.get(aa.assessment_id) || 0);
+    const pct =
+      typeof aa.percentage === "number" && aa.total_questions > 0
+        ? aa.percentage
+        : totalQ > 0
+          ? Math.round(((aa.score ?? 0) / totalQ) * 100)
+          : 0;
+    const passed = Boolean(aa.passed);
+    const info = assessToCourse.get(aa.assessment_id);
+    const courseTitle = info ? (courseById.get(info.courseId)?.title || "Course") : "Course";
+
+    if (!testHistoryByPatient.has(aa.patient_id)) testHistoryByPatient.set(aa.patient_id, []);
+    testHistoryByPatient.get(aa.patient_id)!.push({
+      id: aa.id || `aa-${k}-${seenIdx}`,
+      kind: "assessment",
+      title: info?.title || "Assessment",
+      courseId: info?.courseId || "",
+      courseTitle,
+      attemptNumber,
+      score: aa.score ?? 0,
+      total: totalQ,
+      pct,
+      passed,
+      attemptedAt: aa.attempted_at,
+    });
+
+    if (seenIdx === 0 && !passed && info) {
+      const ck = `${aa.patient_id}:${info.courseId}`;
+      if (!failedQuizAlerts.has(ck)) failedQuizAlerts.set(ck, []);
+      failedQuizAlerts.get(ck)!.push(`Assessment below 70%: "${info.title}" (${pct}%)`);
     }
+  }
+  for (const arr of testHistoryByPatient.values()) {
+    arr.sort((a, b) => new Date(b.attemptedAt).getTime() - new Date(a.attemptedAt).getTime());
   }
   for (const sub of assignmentSubmissions || []) {
     if (sub.status === "needs_revision") {
@@ -314,6 +427,7 @@ export default async function AdminAnalyticsPage() {
       hasStuck,
       overallStatus,
       courses: courseProgressList,
+      testHistory: testHistoryByPatient.get(p.id) || [],
     });
   }
 

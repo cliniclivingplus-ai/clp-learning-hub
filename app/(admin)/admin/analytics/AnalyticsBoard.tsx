@@ -2,8 +2,22 @@
 import { useMemo, useState } from "react";
 import {
   MagnifyingGlass, WarningCircle, CheckCircle, Clock, Lock,
-  CaretDown, CaretRight, DownloadSimple, Fire, BookOpen,
+  CaretDown, CaretRight, DownloadSimple, Fire, BookOpen, Exam,
 } from "@phosphor-icons/react";
+
+export interface LearnerTestAttempt {
+  id: string;
+  kind: "quiz" | "assessment";
+  title: string;
+  courseId: string;
+  courseTitle: string;
+  attemptNumber: number;
+  score: number;
+  total: number;
+  pct: number;
+  passed: boolean;
+  attemptedAt: string;
+}
 
 export type EnrollmentStatusCategory =
   | "stuck"
@@ -41,6 +55,7 @@ export interface LearnerAnalyticsRow {
   hasStuck: boolean;
   overallStatus: EnrollmentStatusCategory;
   courses: LearnerCourseProgress[];
+  testHistory: LearnerTestAttempt[];
 }
 
 export interface CourseBottleneck {
@@ -132,12 +147,15 @@ export default function AnalyticsBoard({ learners, courseBottlenecks }: Analytic
 
   const exportCsv = () => {
     const rows = [
-      ["Learner", "Email", "Course", "Progress %", "Lessons Done", "Total Lessons", "Status", "Current / Stuck Lesson", "Reason / Alert", "Last Activity"],
+      ["Learner", "Email", "Course", "Progress %", "Lessons Done", "Total Lessons", "Tests Taken", "Tests Passed", "Latest Test %", "Status", "Current / Stuck Lesson", "Reason / Alert", "Last Activity"],
     ];
     for (const l of filtered) {
       for (const c of l.courses) {
         if (courseFilter !== "ALL" && c.courseId !== courseFilter) continue;
         if (statusFilter !== "ALL" && c.statusCategory !== statusFilter) continue;
+        const cTests = l.testHistory.filter((t) => t.courseId === c.courseId);
+        const passedTests = cTests.filter((t) => t.passed).length;
+        const latestTestPct = cTests.length > 0 ? `${cTests[0].pct}%` : "—";
         rows.push([
           l.name,
           l.email,
@@ -145,6 +163,9 @@ export default function AnalyticsBoard({ learners, courseBottlenecks }: Analytic
           String(c.pct),
           String(c.completedLessons),
           String(c.totalLessons),
+          String(cTests.length),
+          String(passedTests),
+          latestTestPct,
           STATUS_META[c.statusCategory].label,
           c.currentLessonTitle ? `${c.currentModuleTitle} -> ${c.currentLessonTitle}` : "—",
           c.stuckReason || c.alerts.join("; ") || "—",
@@ -327,6 +348,11 @@ export default function AnalyticsBoard({ learners, courseBottlenecks }: Analytic
                     <div className="text-xs mt-0.5 flex items-center gap-2 flex-wrap" style={{ color: "var(--foreground-muted)" }}>
                       <span>{learner.email}</span>
                       <span>· {shownCourses.length} course{shownCourses.length !== 1 ? "s" : ""}</span>
+                      {learner.testHistory.length > 0 && (
+                        <span>
+                          · {learner.testHistory.length} test{learner.testHistory.length !== 1 ? "s" : ""} ({learner.testHistory.filter((t) => t.passed).length} passed)
+                        </span>
+                      )}
                       <span>· Last active: {formatRelativeDate(learner.lastActivityAt)}</span>
                     </div>
                   </div>
@@ -431,6 +457,59 @@ export default function AnalyticsBoard({ learners, courseBottlenecks }: Analytic
                         </div>
                       );
                     })
+                  )}
+
+                  {/* Saved Quiz & Assessment Attempt History */}
+                  {learner.testHistory.length > 0 && (
+                    <div className="px-5 py-3.5 space-y-2">
+                      <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: "var(--foreground)" }}>
+                        <Exam size={14} weight="fill" style={{ color: "var(--primary)" }} />
+                        Saved Tests &amp; Quiz Attempts ({learner.testHistory.length})
+                      </div>
+                      <div className="space-y-1.5">
+                        {learner.testHistory
+                          .filter((t) => courseFilter === "ALL" || t.courseId === courseFilter)
+                          .map((t) => (
+                            <div
+                              key={t.id}
+                              className="flex items-center justify-between gap-3 flex-wrap text-xs px-3 py-2 rounded-lg border"
+                              style={{ background: "var(--card)", borderColor: "var(--border-light)" }}
+                            >
+                              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                                <span className="font-semibold" style={{ color: "var(--foreground)" }}>
+                                  {t.title}
+                                </span>
+                                <span style={{ color: "var(--foreground-muted)" }}>
+                                  ({t.courseTitle})
+                                </span>
+                                <span
+                                  className="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                                  style={{ background: "var(--card-secondary)", color: "var(--foreground-secondary)" }}
+                                >
+                                  Attempt #{t.attemptNumber}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2 flex-shrink-0">
+                                <span
+                                  className="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                                  style={{
+                                    background: t.passed ? "var(--success-light)" : "var(--danger-light)",
+                                    color: t.passed ? "var(--success)" : "var(--danger)",
+                                  }}
+                                >
+                                  {t.pct}% · {t.passed ? "Passed" : "Below 70%"}
+                                </span>
+                                <span className="font-mono" style={{ color: "var(--foreground-secondary)" }}>
+                                  {t.score}/{t.total}
+                                </span>
+                                <span style={{ color: "var(--foreground-muted)" }}>
+                                  {formatRelativeDate(t.attemptedAt)}
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
                   )}
                 </div>
               )}

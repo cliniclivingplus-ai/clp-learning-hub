@@ -8,6 +8,7 @@ interface Props {
   // quiz props
   quizId?: string;
   quizTitle?: string;
+  quizAttempts?: any[];
   // assessment props
   assessmentId?: string;
   assessmentTitle?: string;
@@ -30,6 +31,7 @@ export default function ModuleAssessmentWrapper(props: Props) {
         title={props.quizTitle!}
         questions={props.questions}
         patientId={props.patientId!}
+        initialAttempts={props.quizAttempts || []}
       />
     );
   }

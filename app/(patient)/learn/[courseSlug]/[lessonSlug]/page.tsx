@@ -162,6 +162,27 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
     existingSubmission = sub;
   }
 
+  let existingQuizAttempts: any[] = [];
+  if (quiz && patient?.id) {
+    const fullAttempts = await adminSupabase
+      .from("quiz_attempts")
+      .select("id, score, total_questions, percentage, passed, answers, attempted_at")
+      .eq("patient_id", patient.id)
+      .eq("quiz_id", quiz.id)
+      .order("attempted_at", { ascending: false });
+    if (!fullAttempts.error) {
+      existingQuizAttempts = fullAttempts.data || [];
+    } else {
+      const basicAttempts = await adminSupabase
+        .from("quiz_attempts")
+        .select("id, score, answers, attempted_at")
+        .eq("patient_id", patient.id)
+        .eq("quiz_id", quiz.id)
+        .order("attempted_at", { ascending: false });
+      existingQuizAttempts = basicAttempts.data || [];
+    }
+  }
+
   return (
     <div className="page-width py-6" style={worldStyle(accentFor(course.category))}>
       <Link href={`/learn/${courseSlug}`} className="text-sm font-medium mb-4 inline-flex items-center gap-1.5 hover:underline" style={{ color: "var(--foreground-secondary)" }}>
@@ -187,7 +208,7 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
             courseSlug={courseSlug}
             totalLessons={allLessons.length}
             currentIndex={currentIndex}
-            quiz={quiz ? { id: quiz.id, title: quiz.title, questions: (quiz.quiz_questions as any[]) || [] } : null}
+            quiz={quiz ? { id: quiz.id, title: quiz.title, questions: (quiz.quiz_questions as any[]) || [], attempts: existingQuizAttempts } : null}
             assignment={assignment ? { id: assignment.id, title: assignment.title, prompt: assignment.prompt } : null}
             existingSubmission={existingSubmission}
             isReviewing={isReviewing}
