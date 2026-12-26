@@ -3,20 +3,16 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const ASSIGNMENT_FILES_BUCKET = "assignment-files";
 
-export const MAX_FILE_BYTES = 20 * 1024 * 1024; // matches the bucket's own limit
+export const MAX_FILE_BYTES = 45 * 1024 * 1024; // 45 MB
 
-export const ALLOWED_TYPES: Record<string, string> = {
-  "application/pdf": "PDF",
-  "image/jpeg": "JPEG",
-  "image/png": "PNG",
-  "image/webp": "WebP",
-  "application/msword": "Word",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "Word",
-};
+const BLOCKED_EXTENSIONS = new Set(["exe", "bat", "cmd", "msi", "sh", "ps1", "vbs", "dll", "scr"]);
 
 export function describeFileError(file: File): string | null {
-  if (file.size > MAX_FILE_BYTES) return "File is larger than 20 MB.";
-  if (!ALLOWED_TYPES[file.type]) return "That file type isn't supported. Use a PDF, Word document, or image.";
+  if (file.size > MAX_FILE_BYTES) return "File is larger than 45 MB.";
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (BLOCKED_EXTENSIONS.has(ext)) {
+    return "Executable files cannot be uploaded. Please upload a PDF, document, spreadsheet, image, or ZIP.";
+  }
   return null;
 }
 

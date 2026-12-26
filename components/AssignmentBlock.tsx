@@ -20,10 +20,12 @@ interface AssignmentBlockProps {
     file_name: string | null;
     file_size: number | null;
   } | null;
+  /** "preview" lets staff test typing & attaching a file without saving to Supabase. */
+  mode?: "live" | "preview";
 }
 
 export default function AssignmentBlock({
-  assignmentId, enrollmentId, title, prompt, existingSubmission,
+  assignmentId, enrollmentId, title, prompt, existingSubmission, mode = "live",
 }: AssignmentBlockProps) {
   const supabase = createClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -53,8 +55,26 @@ export default function AssignmentBlock({
     setRemoveExistingFile(false);
   };
 
+  const hasContent = Boolean(response.trim() || pendingFile || currentFile);
+
   const handleSubmit = async () => {
-    if (!response.trim()) return;
+    if (!hasContent) return;
+
+    if (mode === "preview") {
+      setSubmission({
+        id: "preview",
+        response: response.trim() || (pendingFile ? `Attached file: ${pendingFile.name}` : ""),
+        status: "submitted",
+        feedback: null,
+        submitted_at: new Date().toISOString(),
+        file_path: null,
+        file_name: pendingFile?.name || null,
+        file_size: pendingFile?.size || null,
+      });
+      setEditing(false);
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -204,17 +224,16 @@ export default function AssignmentBlock({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp"
             className="hidden"
             onChange={(e) => handleChooseFile(e.target.files?.[0] ?? null)}
           />
           <p className="text-[13px] mb-3" style={{ color: "var(--foreground-muted)" }}>
-            PDF, Word, or an image. Up to 20 MB.
+            PDF, Word, Excel, CSV, PowerPoint, ZIP, or images — any file up to 45 MB. You can write an answer, attach a file, or both.
           </p>
 
           {error && <p className="text-[13px] mb-2" style={{ color: "var(--danger)" }}>{error}</p>}
           <div className="flex gap-2">
-            <button onClick={handleSubmit} disabled={loading || !response.trim()}
+            <button onClick={handleSubmit} disabled={loading || !hasContent}
               className="px-5 py-2.5 rounded-xl text-white text-[15px] font-bold primary-gradient disabled:opacity-60">
               {loading ? "Submitting..." : "Submit Assignment"}
             </button>

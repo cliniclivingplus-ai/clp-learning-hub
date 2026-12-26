@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Eye, FilePdf, Image as ImageIcon, ClipboardText 
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import QuizBlock from "@/components/QuizBlock";
+import AssignmentBlock from "@/components/AssignmentBlock";
 
 /**
  * The "what a learner sees" view of a single lesson, reached from the
@@ -153,12 +154,15 @@ export default function LessonPreviewPage({ params }: { params: Promise<{ course
       )}
 
       {assignment && (
-        <div className="card p-6 mb-4">
-          <div className="flex items-center gap-2 mb-3">
-            <ClipboardText size={16} weight="fill" />
-            <h2 className="font-bold" style={{ color: "var(--foreground)" }}>{assignment.title}</h2>
-          </div>
-          <p className="text-[15px]" style={{ color: "var(--foreground-secondary)" }}>{assignment.prompt}</p>
+        <div className="mt-6 mb-4">
+          <AssignmentBlock
+            assignmentId={assignment.id}
+            enrollmentId=""
+            title={assignment.title}
+            prompt={assignment.prompt}
+            existingSubmission={null}
+            mode="preview"
+          />
         </div>
       )}
 

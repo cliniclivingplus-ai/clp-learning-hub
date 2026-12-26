@@ -7,7 +7,11 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 
   const { assignmentId, enrollmentId, response, file_path, file_name, file_size } = await request.json();
-  if (!response?.trim()) return NextResponse.json({ message: "Response is required" }, { status: 400 });
+  const cleanResponse = typeof response === "string" ? response.trim() : "";
+  if (!cleanResponse && !file_path) {
+    return NextResponse.json({ message: "Please write an answer or attach a file." }, { status: 400 });
+  }
+  const finalResponse = cleanResponse || (file_name ? `Attached file: ${file_name}` : "File attachment submitted");
 
   const { data: patient } = await supabase.from("patients").select("id").eq("auth_user_id", user.id).single();
 
@@ -33,12 +37,12 @@ export async function POST(request: Request) {
   let submission;
   if (existing) {
     const { data } = await supabase.from("assignment_submissions")
-      .update({ response, status: "submitted", submitted_at: new Date().toISOString(), ...fileFields })
+      .update({ response: finalResponse, status: "submitted", submitted_at: new Date().toISOString(), ...fileFields })
       .eq("id", existing.id).select(columns).single();
     submission = data;
   } else {
     const { data } = await supabase.from("assignment_submissions")
-      .insert({ patient_id: patient?.id, assignment_id: assignmentId, enrollment_id: enrollmentId, response, ...fileFields })
+      .insert({ patient_id: patient?.id, assignment_id: assignmentId, enrollment_id: enrollmentId, response: finalResponse, ...fileFields })
       .select(columns).single();
     submission = data;
   }
