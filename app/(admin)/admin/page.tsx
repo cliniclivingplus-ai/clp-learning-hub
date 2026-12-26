@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { BookOpen, Users, ClipboardText, GraduationCap, Plus, PencilLine, CaretRight } from "@phosphor-icons/react/ssr";
+import { BookOpen, Users, ClipboardText, GraduationCap, Plus, PencilLine, CaretRight, ChartLineUp } from "@phosphor-icons/react/ssr";
 import { accentFor } from "@/lib/categoryColor";
 import StatCard from "@/components/StatCard";
 import PageHeader from "@/components/ui/PageHeader";
@@ -51,7 +51,12 @@ export default async function AdminDashboardPage() {
             ? `Waiting for you: ${pending} enrollment request${pending !== 1 ? "s" : ""} and ${toGrade} assignment${toGrade !== 1 ? "s" : ""} to grade.`
             : "Nothing is waiting for you right now."
         }
-        actions={<ButtonLink href="/admin/courses/new" icon={<Plus size={16} weight="bold" />}>Create course</ButtonLink>}
+        actions={
+          <div className="flex items-center gap-2 flex-wrap">
+            <ButtonLink href="/admin/analytics" variant="secondary" icon={<ChartLineUp size={16} weight="bold" />}>Learner Progress</ButtonLink>
+            <ButtonLink href="/admin/courses/new" icon={<Plus size={16} weight="bold" />}>Create course</ButtonLink>
+          </div>
+        }
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">

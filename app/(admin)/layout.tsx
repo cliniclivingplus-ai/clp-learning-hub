@@ -16,6 +16,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin/courses", label: "Courses", icon: "courses", group: "Content" },
     { href: "/admin/guide", label: "Add a Course", icon: "guide" },
     { href: "/admin/enrollments", label: "Enrollments", icon: "enrollments", group: "Learners" },
+    { href: "/admin/analytics", label: "Learner Progress", icon: "analytics" },
     { href: "/admin/assignments", label: "Grading", icon: "grading" },
     { href: "/admin/certificates", label: "Certificates", icon: "certificates" },
     { href: "/admin/patients", label: "People", icon: "people" },

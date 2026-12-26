@@ -3,12 +3,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ChartPieSlice, BookOpen, GraduationCap, Certificate, UserCircle,
-  ClipboardText, Users, PencilLine, Globe, ChalkboardTeacher, Question,
+  ClipboardText, Users, PencilLine, Globe, ChalkboardTeacher, Question, ChartLineUp,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 
 const ICONS: Record<string, Icon> = {
   dashboard: ChartPieSlice,
+  analytics: ChartLineUp,
   courses: BookOpen,
   learning: GraduationCap,
   certificates: Certificate,
@@ -23,7 +24,7 @@ const ICONS: Record<string, Icon> = {
 
 /** Each destination keeps its own colour, so the menu can be scanned by hue. */
 const HUES: Record<string, string> = {
-  dashboard: "purple", courses: "blue", learning: "purple", certificates: "amber", profile: "indigo",
+  dashboard: "purple", analytics: "blue", courses: "blue", learning: "purple", certificates: "amber", profile: "indigo",
   enrollments: "rose", people: "teal", grading: "amber", published: "teal", training: "indigo", guide: "teal",
 };
 
