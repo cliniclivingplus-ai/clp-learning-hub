@@ -417,11 +417,7 @@ export default function LessonPlayer({
             className="w-full"
           />
         </div>
-      ) : (
-        <div className="rounded-2xl mb-6 flex items-center justify-center" style={{ aspectRatio: "16/9", background: "var(--card-secondary)", border: "1px solid var(--border)" }}>
-          <p className="text-[15px]" style={{ color: "var(--foreground-muted)" }}>No video for this lesson</p>
-        </div>
-      )}
+      ) : null}
 
       {/* Playback speed & quick-skip control bar */}
       {hasAnyMedia && (

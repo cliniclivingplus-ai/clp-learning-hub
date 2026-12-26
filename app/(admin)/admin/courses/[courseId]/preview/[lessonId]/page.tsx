@@ -102,11 +102,7 @@ export default function LessonPreviewPage({ params }: { params: Promise<{ course
           <p className="text-[13px] font-bold uppercase tracking-wide" style={{ color: "var(--foreground-muted)" }}>Audio Lesson</p>
           <audio key={lesson.audio_file_id} src={`/api/admin/preview-drive/${lesson.audio_file_id}`} controls className="w-full" />
         </div>
-      ) : (
-        <div className="rounded-2xl mb-6 flex items-center justify-center" style={{ aspectRatio: "16/9", background: "var(--card-secondary)", border: "1px solid var(--border)" }}>
-          <p className="text-[15px]" style={{ color: "var(--foreground-muted)" }}>No video for this lesson</p>
-        </div>
-      )}
+      ) : null}
 
       <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
         <div className="flex items-center gap-3">

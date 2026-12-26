@@ -6,7 +6,6 @@ import SidebarNav, { type NavItem } from "./SidebarNav";
 import Logo from "./Logo";
 import Avatar from "./Avatar";
 import SignOutButton from "@/components/SignOutButton";
-import AskClpAssistant from "@/components/AskClpAssistant";
 
 type Props = {
   brandHref: string;
@@ -107,9 +106,7 @@ export default function AppShell({
 
       {/* min-w-0 stops a wide child (a table, a long word) forcing the whole
           page to scroll sideways instead of scrolling inside its own box. */}
-      {/* pb-20 keeps the last row clear of the Ask CLP AI button. */}
-      <main className="flex-1 min-w-0 pb-20">{children}</main>
-      <AskClpAssistant />
+      <main className="flex-1 min-w-0">{children}</main>
     </div>
   );
 }

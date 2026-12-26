@@ -1,7 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import SiteHeader from "@/components/ui/SiteHeader";
-import AskClpAssistant from "@/components/AskClpAssistant";
 
 export default async function PatientLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -16,7 +15,6 @@ export default async function PatientLayout({ children }: { children: React.Reac
     <div className="min-h-screen">
       <SiteHeader user={{ name: patient?.name || "Learner", email: patient?.email || "", role: "patient" }} />
       <main>{children}</main>
-      <AskClpAssistant />
     </div>
   );
 }
