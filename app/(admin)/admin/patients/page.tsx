@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Users, UserPlus, MagnifyingGlass, X } from "@phosphor-icons/react";
+import { Users, UserPlus, MagnifyingGlass, X, EnvelopeSimple, Key } from "@phosphor-icons/react";
 import PersonRow, { type Person } from "./PersonRow";
 import { isValidEmail } from "@/lib/validateEmail";
 import { categoryPillStyle } from "@/lib/categoryColor";
@@ -11,6 +11,7 @@ export default function AdminPeoplePage() {
   const [people, setPeople] = useState<Person[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [createMode, setCreateMode] = useState<"invite" | "password">("invite");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -91,15 +92,22 @@ export default function AdminPeoplePage() {
   };
 
   const handleCreate = async () => {
-    if (!name || !email || !password || !isValidEmail(email)) return;
+    if (!name || !email || !isValidEmail(email)) return;
+    if (createMode === "password" && password.length < 8) return;
     setSubmitting(true);
     setFormError("");
     setFormSuccess("");
 
-    const res = await fetch("/api/patients/create", {
+    const endpoint = createMode === "invite" ? "/api/patients/invite" : "/api/patients/create";
+    const payload =
+      createMode === "invite"
+        ? { name, email, role, access_type: accessType }
+        : { name, email, password, role, access_type: accessType };
+
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password, role, access_type: accessType }),
+      body: JSON.stringify(payload),
     });
     const data = await res.json().catch(() => ({}));
 
@@ -127,8 +135,11 @@ export default function AdminPeoplePage() {
     setSubmitting(false);
 
     const coursesGranted = selectedCourseIds.length - grantFailures;
+    const roleLabel = role === "instructor" ? "Instructor" : "Learner";
     setFormSuccess(
-      `${role === "instructor" ? "Instructor" : "Learner"} account created for ${name}. Pass the password on directly.` +
+      (createMode === "invite"
+        ? `Login invitation emailed to ${name} (${email}).`
+        : `${roleLabel} account created for ${name}. Pass the password on directly.`) +
       (coursesGranted > 0 ? ` ${coursesGranted} course${coursesGranted === 1 ? "" : "s"} assigned.` : "") +
       (grantFailures > 0 ? ` ${grantFailures} course assignment${grantFailures === 1 ? "" : "s"} failed - assign from Manage instead.` : "")
     );
@@ -184,7 +195,43 @@ export default function AdminPeoplePage() {
 
       {showForm && (
         <div className="card p-6 mb-8">
-          <h2 className="font-bold mb-5" style={{ color: "var(--foreground)" }}>Create an account</h2>
+          <div className="flex items-center justify-between gap-3 flex-wrap mb-5">
+            <h2 className="font-bold" style={{ color: "var(--foreground)" }}>
+              {createMode === "invite" ? "Send a login invitation" : "Create an account"}
+            </h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => { setCreateMode("invite"); setFormError(""); }}
+                className="text-[13px] font-bold px-3 py-1.5 rounded-lg border inline-flex items-center gap-1.5"
+                style={{
+                  borderColor: createMode === "invite" ? "var(--primary)" : "var(--border)",
+                  background: createMode === "invite" ? "var(--primary-light)" : "var(--card)",
+                  color: createMode === "invite" ? "var(--primary)" : "var(--foreground-secondary)",
+                }}
+              >
+                <EnvelopeSimple size={14} weight="bold" /> Send email invite
+              </button>
+              <button
+                type="button"
+                onClick={() => { setCreateMode("password"); setFormError(""); }}
+                className="text-[13px] font-bold px-3 py-1.5 rounded-lg border inline-flex items-center gap-1.5"
+                style={{
+                  borderColor: createMode === "password" ? "var(--primary)" : "var(--border)",
+                  background: createMode === "password" ? "var(--primary-light)" : "var(--card)",
+                  color: createMode === "password" ? "var(--primary)" : "var(--foreground-secondary)",
+                }}
+              >
+                <Key size={14} weight="bold" /> Set password manually
+              </button>
+            </div>
+          </div>
+
+          {createMode === "invite" && (
+            <p className="text-[14px] mb-4" style={{ color: "var(--foreground-secondary)" }}>
+              We'll email them a 1-click invitation link to log straight into CLP Learning Hub — no password needed. They can also sign in with Google anytime using this email.
+            </p>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
@@ -203,15 +250,17 @@ export default function AdminPeoplePage() {
                 <p className="text-[13px] mt-1" style={{ color: "var(--danger)" }}>That doesn't look like a valid email address.</p>
               )}
             </div>
-            <div>
-              <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Password</label>
-              <input type="text" value={password} onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters" autoComplete="off"
-                className="w-full px-4 py-2.5 rounded-xl border text-[15px] font-mono" style={inputStyle} />
-              <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
-                A temporary password to hand over directly. They can change it later from their profile.
-              </p>
-            </div>
+            {createMode === "password" && (
+              <div>
+                <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Password</label>
+                <input type="text" value={password} onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 8 characters" autoComplete="off"
+                  className="w-full px-4 py-2.5 rounded-xl border text-[15px] font-mono" style={inputStyle} />
+                <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
+                  A temporary password to hand over directly. They can change it later from their profile.
+                </p>
+              </div>
+            )}
             <div>
               <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Role</label>
               <select value={role} onChange={(e) => setRole(e.target.value)}
@@ -282,9 +331,19 @@ export default function AdminPeoplePage() {
 
           {formError && <p className="text-[13px] mb-3" style={{ color: "var(--danger)" }}>{formError}</p>}
 
-          <button onClick={handleCreate} disabled={submitting || !name || !email || !isValidEmail(email) || password.length < 8}
-            className="px-6 py-2.5 rounded-xl text-[15px] font-bold primary-gradient disabled:opacity-60">
-            {submitting ? "Creating…" : "Create account"}
+          <button
+            onClick={handleCreate}
+            disabled={submitting || !name || !email || !isValidEmail(email) || (createMode === "password" && password.length < 8)}
+            className="px-6 py-2.5 rounded-xl text-[15px] font-bold primary-gradient disabled:opacity-60 inline-flex items-center gap-2"
+          >
+            {createMode === "invite" ? (
+              <>
+                <EnvelopeSimple size={16} weight="bold" />
+                {submitting ? "Sending invitation…" : "Send login invitation"}
+              </>
+            ) : (
+              submitting ? "Creating…" : "Create account"
+            )}
           </button>
         </div>
       )}

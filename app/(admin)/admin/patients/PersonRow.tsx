@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { PencilSimple, Key, X, Trash } from "@phosphor-icons/react";
+import { PencilSimple, Key, X, Trash, EnvelopeSimple, LinkSimple, Check } from "@phosphor-icons/react";
 import Avatar from "@/components/ui/Avatar";
 import CourseAccessPicker from "@/components/CourseAccessPicker";
 import { categoryPillStyle } from "@/lib/categoryColor";
@@ -42,6 +42,9 @@ export default function PersonRow({
   const [role, setRole] = useState(person.role);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [inviting, setInviting] = useState<"email" | "link" | null>(null);
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [deleted, setDeleted] = useState(false);
 
@@ -99,6 +102,41 @@ export default function PersonRow({
     }
     setMessage({ type: "ok", text: data.message || "Saved." });
     onChanged();
+  };
+
+  const sendInvite = async (mode: "email" | "link") => {
+    setInviting(mode);
+    setMessage(null);
+    setInviteLink(null);
+    setCopiedLink(false);
+
+    const res = await fetch(`/api/patients/${person.id}/invite`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setInviting(null);
+
+    if (!res.ok) {
+      setMessage({ type: "err", text: data.message || "Could not send login invitation." });
+      return;
+    }
+
+    if (mode === "link" && data.loginUrl) {
+      setInviteLink(data.loginUrl);
+      try {
+        await navigator.clipboard.writeText(data.loginUrl);
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 3000);
+        setMessage({ type: "ok", text: `1-click login link copied to clipboard! Share it with ${person.name || person.email}.` });
+      } catch {
+        setMessage({ type: "ok", text: "1-click login link generated below — copy and share it directly." });
+      }
+      return;
+    }
+
+    setMessage({ type: "ok", text: `Login invitation email sent to ${person.email}.` });
   };
 
   const resetPassword = async () => {
@@ -269,6 +307,47 @@ export default function PersonRow({
               </div>
 
               <div className="space-y-3 md:border-l md:pl-5" style={{ borderColor: "var(--border)" }}>
+                <div className="pb-4" style={{ borderBottom: "1px solid var(--border-light)" }}>
+                  <label className="block text-[13px] font-semibold mb-1.5" style={{ color: "var(--foreground)" }}>
+                    Send login invitation
+                  </label>
+                  <p className="text-[13px] mb-2.5" style={{ color: "var(--foreground-muted)" }}>
+                    Send a 1-click sign-in link to <strong>{person.email}</strong> or copy a link to share on WhatsApp.
+                  </p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => sendInvite("email")}
+                      disabled={busy || inviting !== null}
+                      className="text-[13px] font-bold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 disabled:opacity-60"
+                      style={{ background: "var(--primary-light)", color: "var(--primary)" }}
+                    >
+                      <EnvelopeSimple size={14} weight="bold" />
+                      {inviting === "email" ? "Sending…" : "Email login link"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => sendInvite("link")}
+                      disabled={busy || inviting !== null}
+                      className="text-[13px] font-bold px-3.5 py-2 rounded-xl border inline-flex items-center gap-1.5 disabled:opacity-60"
+                      style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}
+                    >
+                      {copiedLink ? <Check size={14} weight="bold" /> : <LinkSimple size={14} weight="bold" />}
+                      {inviting === "link" ? "Generating…" : copiedLink ? "Copied!" : "Copy 1-click link"}
+                    </button>
+                  </div>
+                  {inviteLink && (
+                    <input
+                      type="text"
+                      readOnly
+                      value={inviteLink}
+                      onFocus={(e) => e.currentTarget.select()}
+                      className="w-full mt-2.5 px-3 py-1.5 rounded-lg border text-[12px] font-mono"
+                      style={inputStyle}
+                    />
+                  )}
+                </div>
+
                 <div>
                   <label className="block text-[13px] font-semibold mb-1.5" style={{ color: "var(--foreground)" }}>
                     Set a new password

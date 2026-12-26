@@ -32,10 +32,41 @@ export default function LoginPage() {
     if (err) {
       setError(
         err === "auth_failed"
-          ? "Google sign-in could not be completed. Please try again."
+          ? "Sign-in link could not be completed. Please try again."
           : err
       );
     }
+
+    // Handle Supabase implicit invite/magic-link redirect (#access_token=...&refresh_token=...)
+    if (window.location.hash && window.location.hash.includes("access_token=")) {
+      const hashParams = new URLSearchParams(window.location.hash.slice(1));
+      const access_token = hashParams.get("access_token");
+      const refresh_token = hashParams.get("refresh_token");
+      if (access_token && refresh_token) {
+        setLoading(true);
+        supabase.auth.setSession({ access_token, refresh_token }).then(async ({ data, error: sessErr }) => {
+          if (sessErr || !data.user) {
+            setLoading(false);
+            setError("That invitation link has expired. Ask your care team for a new one.");
+            return;
+          }
+          const { data: patient } = await supabase
+            .from("patients")
+            .select("role")
+            .eq("auth_user_id", data.user.id)
+            .maybeSingle();
+          const dest =
+            patient?.role === "admin"
+              ? "/admin"
+              : patient?.role === "instructor"
+                ? "/instructor"
+                : "/my-learning";
+          router.replace(dest);
+          router.refresh();
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGoogleLogin = async () => {
