@@ -2,14 +2,27 @@
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { uploadLessonResource, describeResourceError } from "@/lib/lessonResources";
-import { FilePdf, Image as ImageIcon, UploadSimple, X, Spinner } from "@phosphor-icons/react";
+import {
+  FilePdf, Image as ImageIcon, FileXls, FileCsv, FileDoc, FileZip, File as FileIcon,
+  UploadSimple, X, Spinner,
+} from "@phosphor-icons/react";
 
 export type Resource = { id: string; url: string; name: string };
 
+function ResourceFileIcon({ name }: { name: string }) {
+  const props = { size: 20, weight: "fill" as const, style: { color: "var(--primary)" }, className: "flex-shrink-0" };
+  if (/\.(jpe?g|png|webp|gif|svg)$/i.test(name)) return <ImageIcon {...props} />;
+  if (/\.pdf$/i.test(name)) return <FilePdf {...props} />;
+  if (/\.csv$/i.test(name)) return <FileCsv {...props} />;
+  if (/\.(xlsx?|ods)$/i.test(name)) return <FileXls {...props} />;
+  if (/\.(docx?|rtf|odt)$/i.test(name)) return <FileDoc {...props} />;
+  if (/\.(zip|rar|7z|tar|gz)$/i.test(name)) return <FileZip {...props} />;
+  return <FileIcon {...props} />;
+}
+
 /**
- * Upload any number of PDFs/images straight into the public lesson-resources
- * bucket - one lesson or module can carry several attachments (a handout AND
- * a worksheet AND a diagram), each removable on its own.
+ * Upload any number of teaching files (PDF, Excel, CSV, Word, ZIP, images, etc.)
+ * straight into the lesson-resources bucket.
  */
 export default function ResourceList({
   label,
@@ -37,6 +50,7 @@ export default function ResourceList({
   const handleFiles = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     const files = Array.from(fileList);
+    let current = [...resources];
 
     for (const file of files) {
       const problem = describeResourceError(file);
@@ -53,7 +67,8 @@ export default function ResourceList({
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || "Failed to save attachment.");
-        onChange([...resources, { id: data.id, url: data.url, name: data.name }]);
+        current = [...current, { id: data.id, url: data.url, name: data.name }];
+        onChange(current);
       } catch (err: any) {
         setError(err?.message || "Upload failed.");
       } finally {
@@ -72,28 +87,23 @@ export default function ResourceList({
     <div>
       <label className="block text-[15px] font-semibold mb-1" style={{ color: "var(--foreground)" }}>{label}</label>
       <p className="text-[13px] mb-3" style={{ color: "var(--foreground-muted)" }}>
-        Upload one or more PDFs or images directly - no need to put them on Drive unless a file is over 45 MB.
+        Upload any teaching files directly (PDF, Excel, CSV, Word, PowerPoint, ZIP, images, etc.) up to 45 MB each.
       </p>
 
       {resources.length > 0 && (
         <div className="space-y-2 mb-3">
-          {resources.map((r) => {
-            const isImage = /\.(jpe?g|png|webp)$/i.test(r.name);
-            return (
-              <div key={r.id} className="flex items-center gap-3 px-4 py-3 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
-                {isImage
-                  ? <ImageIcon size={20} weight="fill" style={{ color: "var(--primary)" }} className="flex-shrink-0" />
-                  : <FilePdf size={20} weight="fill" style={{ color: "var(--primary)" }} className="flex-shrink-0" />}
-                <a href={r.url} target="_blank" rel="noopener" className="text-[15px] font-semibold truncate flex-1" style={{ color: "var(--primary)" }}>
-                  {r.name}
-                </a>
-                <button type="button" onClick={() => handleRemove(r.id)}
-                  className="p-1.5 rounded-lg flex-shrink-0" style={{ color: "var(--foreground-muted)" }} aria-label={`Remove ${r.name}`}>
-                  <X size={14} weight="bold" />
-                </button>
-              </div>
-            );
-          })}
+          {resources.map((r) => (
+            <div key={r.id} className="flex items-center gap-3 px-4 py-3 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
+              <ResourceFileIcon name={r.name} />
+              <a href={r.url} target="_blank" rel="noopener" className="text-[15px] font-semibold truncate flex-1" style={{ color: "var(--primary)" }}>
+                {r.name}
+              </a>
+              <button type="button" onClick={() => handleRemove(r.id)}
+                className="p-1.5 rounded-lg flex-shrink-0" style={{ color: "var(--foreground-muted)" }} aria-label={`Remove ${r.name}`}>
+                <X size={14} weight="bold" />
+              </button>
+            </div>
+          ))}
         </div>
       )}
 
@@ -103,7 +113,7 @@ export default function ResourceList({
         {uploading ? (
           <><Spinner size={16} className="animate-spin" /> Uploading...</>
         ) : (
-          <><UploadSimple size={16} weight="bold" /> {resources.length > 0 ? "Add another file" : "Upload PDF or image"}</>
+          <><UploadSimple size={16} weight="bold" /> {resources.length > 0 ? "Add another file" : "Upload files (PDF, Excel, CSV, Word, ZIP, images…)"}</>
         )}
       </button>
 
@@ -111,7 +121,6 @@ export default function ResourceList({
         ref={inputRef}
         type="file"
         multiple
-        accept="application/pdf,image/jpeg,image/png,image/webp"
         className="hidden"
         onChange={(e) => handleFiles(e.target.files)}
       />
