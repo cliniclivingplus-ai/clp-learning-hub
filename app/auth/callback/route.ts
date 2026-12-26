@@ -7,6 +7,8 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
+  const rawNext = searchParams.get("next");
+  const safeNext = rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : null;
   const errorDesc = searchParams.get("error_description");
 
   // Prefer the public host behind Vercel's proxy if present
@@ -59,6 +61,12 @@ export async function GET(request: NextRequest) {
       patient = created;
     }
 
+    if (type === "recovery" || safeNext === "/reset-password") {
+      return NextResponse.redirect(`${baseUrl}/reset-password`);
+    }
+    if (safeNext) {
+      return NextResponse.redirect(`${baseUrl}${safeNext}`);
+    }
     if (patient?.role === "admin") {
       return NextResponse.redirect(`${baseUrl}/admin`);
     }
