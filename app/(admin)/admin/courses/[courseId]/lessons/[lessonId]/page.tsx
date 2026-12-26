@@ -272,6 +272,7 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
         youtubeVideoId={videoPreviewId}
         driveFileId={parseDriveFileId(driveInput)}
         audioFileId={parseDriveFileId(audioDriveInput)}
+        bunnyVideoId={bunnyVideoId}
         notes={notes}
       />
       </div>

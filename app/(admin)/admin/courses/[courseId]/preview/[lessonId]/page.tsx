@@ -22,6 +22,7 @@ export default function LessonPreviewPage({ params }: { params: Promise<{ course
   const [resources, setResources] = useState<any[]>([]);
   const [quiz, setQuiz] = useState<any>(null);
   const [assignment, setAssignment] = useState<any>(null);
+  const [bunnyEmbedUrl, setBunnyEmbedUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -29,6 +30,14 @@ export default function LessonPreviewPage({ params }: { params: Promise<{ course
       const { data: lessonData } = await supabase.from("lessons").select("*").eq("id", lessonId).single();
       if (!lessonData) { setLoading(false); return; }
       setLesson(lessonData);
+      if ((lessonData as any).bunny_video_id) {
+        fetch(`/api/admin/bunny/embed?videoId=${encodeURIComponent((lessonData as any).bunny_video_id)}`)
+          .then((r) => (r.ok ? r.json() : { embedUrl: null }))
+          .then((d) => setBunnyEmbedUrl(d.embedUrl || null))
+          .catch(() => setBunnyEmbedUrl(null));
+      } else {
+        setBunnyEmbedUrl(null);
+      }
 
       const [{ data: moduleLessons }, { data: res }, { data: quizData }, { data: assignmentData }] = await Promise.all([
         supabase.from("lessons").select("id, title, order").eq("module_id", lessonData.module_id).order("order"),
@@ -68,7 +77,18 @@ export default function LessonPreviewPage({ params }: { params: Promise<{ course
 
       <h1 className="text-2xl md:text-3xl mb-6" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
 
-      {lesson.drive_file_id ? (
+      {bunnyEmbedUrl ? (
+        <div className="rounded-2xl overflow-hidden mb-6" style={{ aspectRatio: "16/9", background: "#000" }}>
+          <iframe
+            key={lesson.bunny_video_id}
+            src={bunnyEmbedUrl}
+            loading="lazy"
+            className="w-full h-full border-0"
+            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+            allowFullScreen
+          />
+        </div>
+      ) : lesson.drive_file_id ? (
         <div className="rounded-2xl overflow-hidden mb-6" style={{ aspectRatio: "16/9", background: "#000" }}>
           <video key={lesson.drive_file_id} src={`/api/admin/preview-drive/${lesson.drive_file_id}`} controls className="w-full h-full" />
         </div>

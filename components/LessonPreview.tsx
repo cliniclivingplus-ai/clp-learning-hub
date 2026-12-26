@@ -1,38 +1,76 @@
 "use client";
+import { useEffect, useState } from "react";
 
 /**
  * A live "what the learner sees" panel for the lesson editor - fed straight
  * from the form's in-memory state, not from what's saved in the database.
- * Mirrors LessonPlayer's own video/audio/YouTube priority order exactly, so
- * this is never a guess at what will render - it's the same logic, just
- * pointed at an admin-only Drive proxy that streams by raw file id instead
- * of by lesson id (there may be no saved lesson yet to check).
+ * Mirrors LessonPlayer's exact priority order:
+ *   Bunny Stream -> Google Drive -> YouTube -> Audio -> None.
  */
 export default function LessonPreview({
   title,
   youtubeVideoId,
   driveFileId,
   audioFileId,
+  bunnyVideoId,
   notes,
 }: {
   title: string;
   youtubeVideoId: string;
   driveFileId: string | null;
   audioFileId: string | null;
+  bunnyVideoId?: string | null;
   notes: string;
 }) {
+  const cleanBunnyId = (bunnyVideoId || "").trim();
+  const [bunnyEmbedUrl, setBunnyEmbedUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!cleanBunnyId) {
+      setBunnyEmbedUrl(null);
+      return;
+    }
+    fetch(`/api/admin/bunny/embed?videoId=${encodeURIComponent(cleanBunnyId)}`)
+      .then((r) => (r.ok ? r.json() : { embedUrl: null }))
+      .then((d) => { if (active) setBunnyEmbedUrl(d.embedUrl || null); })
+      .catch(() => { if (active) setBunnyEmbedUrl(null); });
+    return () => { active = false; };
+  }, [cleanBunnyId]);
+
   return (
     <div className="card p-5 sticky top-5">
-      <p className="text-[13px] font-bold uppercase tracking-wide mb-3" style={{ color: "var(--foreground-muted)" }}>
-        Preview - what the learner sees
-      </p>
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <p className="text-[13px] font-bold uppercase tracking-wide" style={{ color: "var(--foreground-muted)" }}>
+          Preview - what the learner sees
+        </p>
+        {cleanBunnyId && (
+          <span
+            className="text-[11px] font-bold px-2 py-0.5 rounded-full"
+            style={{ background: "var(--success-light)", color: "var(--success)" }}
+          >
+            Bunny Stream
+          </span>
+        )}
+      </div>
 
       <p className="text-[13px] font-bold mb-2 uppercase tracking-wide" style={{ color: "var(--primary)" }}>Lesson</p>
       <h2 className="text-lg font-bold mb-4 truncate" style={{ color: "var(--foreground)" }}>
         {title || "Untitled lesson"}
       </h2>
 
-      {driveFileId ? (
+      {cleanBunnyId && bunnyEmbedUrl ? (
+        <div className="rounded-2xl overflow-hidden mb-4" style={{ aspectRatio: "16/9", background: "#000" }}>
+          <iframe
+            key={cleanBunnyId}
+            src={bunnyEmbedUrl}
+            loading="lazy"
+            className="w-full h-full border-0"
+            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+            allowFullScreen
+          />
+        </div>
+      ) : driveFileId ? (
         <div className="rounded-2xl overflow-hidden mb-4" style={{ aspectRatio: "16/9", background: "#000" }}>
           <video key={driveFileId} src={`/api/admin/preview-drive/${driveFileId}`} controls className="w-full h-full" />
         </div>
