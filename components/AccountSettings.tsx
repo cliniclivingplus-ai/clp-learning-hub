@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { Eye, EyeSlash } from "@phosphor-icons/react";
 import ThemeToggle from "./ThemeToggle";
 
 const inputStyle = {
@@ -99,6 +100,8 @@ export function PasswordCard({ recoveryHint }: { recoveryHint?: string }) {
   const supabase = createClient();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<Message>(null);
 
@@ -128,24 +131,48 @@ export function PasswordCard({ recoveryHint }: { recoveryHint?: string }) {
     <div className="card p-6">
       <h2 className="font-bold mb-4" style={{ color: "var(--foreground)" }}>Password</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="New password"
-          autoComplete="new-password"
-          className="px-4 py-2.5 rounded-xl border text-[15px]"
-          style={inputStyle}
-        />
-        <input
-          type="password"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          placeholder="Confirm new password"
-          autoComplete="new-password"
-          className="px-4 py-2.5 rounded-xl border text-[15px]"
-          style={inputStyle}
-        />
+        <div className="relative">
+          <input
+            type={showPassword ? "text" : "password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="New password"
+            autoComplete="new-password"
+            className="w-full pl-4 pr-11 py-2.5 rounded-xl border text-[15px]"
+            style={inputStyle}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Hide new password" : "Show new password"}
+            aria-pressed={showPassword}
+            className="absolute right-1 top-1/2 -translate-y-1/2 p-2 rounded-lg"
+            style={{ color: "var(--foreground-muted)" }}
+          >
+            {showPassword ? <EyeSlash size={17} weight="bold" /> : <Eye size={17} weight="bold" />}
+          </button>
+        </div>
+        <div className="relative">
+          <input
+            type={showConfirm ? "text" : "password"}
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            placeholder="Confirm new password"
+            autoComplete="new-password"
+            className="w-full pl-4 pr-11 py-2.5 rounded-xl border text-[15px]"
+            style={inputStyle}
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirm((v) => !v)}
+            aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
+            aria-pressed={showConfirm}
+            className="absolute right-1 top-1/2 -translate-y-1/2 p-2 rounded-lg"
+            style={{ color: "var(--foreground-muted)" }}
+          >
+            {showConfirm ? <EyeSlash size={17} weight="bold" /> : <Eye size={17} weight="bold" />}
+          </button>
+        </div>
       </div>
       {recoveryHint && (
         <p className="text-[13px] mt-2" style={{ color: "var(--foreground-muted)" }}>{recoveryHint}</p>
