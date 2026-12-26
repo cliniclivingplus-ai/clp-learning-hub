@@ -36,6 +36,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   const [settingsDescription, setSettingsDescription] = useState("");
   const [settingsCategory, setSettingsCategory] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [settingsError, setSettingsError] = useState("");
   const [republishToast, setRepublishToast] = useState("");
   const [deleting, setDeleting] = useState(false);
