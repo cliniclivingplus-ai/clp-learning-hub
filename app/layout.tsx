@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: { default: "CLP Learning Hub", template: "%s | CLP Learning Hub" },
   description: "Course-based education from the Clinic Living Plus care team.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://lp-learning-hub.vercel.app"),
+  verification: {
+    google: "LOvSFDKxXPfsndic_jnpOIsXzphxgnGrMP8qA7CNVm4",
+  },
 };
 
 // Runs before first paint so a saved theme is applied without the page flashing
