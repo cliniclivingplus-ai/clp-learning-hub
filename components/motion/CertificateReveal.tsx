@@ -33,7 +33,7 @@ export default function CertificateReveal({ children }: { children: ReactNode })
         aria-hidden="true"
         className="print-hidden absolute -top-3 -right-3 md:-top-4 md:-right-4 w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center"
         style={{
-          background: "var(--card)",
+          background: "var(--background)",
           color: "var(--success)",
           border: "1px solid var(--border)",
           boxShadow: "var(--shadow-md)",

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import QuizBlock from "@/components/QuizBlock";
 import AssignmentBlock from "@/components/AssignmentBlock";
+import { PageLoader } from "@/components/ui/Comet";
 
 /**
  * The "what a learner sees" view of a single lesson, reached from the
@@ -56,7 +57,7 @@ export default function LessonPreviewPage({ params }: { params: Promise<{ course
     })();
   }, [lessonId]);
 
-  if (loading) return <div className="p-8 text-[15px]" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
+  if (loading) return <PageLoader />;
   if (!lesson) return <div className="p-8 text-[15px]" style={{ color: "var(--foreground-muted)" }}>Lesson not found.</div>;
 
   const currentIndex = siblings.findIndex((l) => l.id === lessonId);
@@ -76,7 +77,7 @@ export default function LessonPreviewPage({ params }: { params: Promise<{ course
         <span>Preview mode - nothing here is tracked, graded, or saved.</span>
       </div>
 
-      <h1 className="text-2xl md:text-3xl mb-6" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
+      <h1 className="text-3xl md:text-4xl mb-6" style={{ color: "var(--foreground)" }}>{lesson.title}</h1>
 
       {bunnyEmbedUrl ? (
         <div className="rounded-2xl overflow-hidden mb-6" style={{ aspectRatio: "16/9", background: "#000" }}>

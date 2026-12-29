@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { MagnifyingGlass, X } from "@phosphor-icons/react";
+import { CollapseList } from "@/components/motion/Collapse";
+import Avatar from "@/components/ui/Avatar";
 import EnrollmentActions from "./EnrollmentActions";
 import { categoryPillStyle } from "@/lib/categoryColor";
 
@@ -153,24 +155,19 @@ export default function RequestList({ requests }: { requests: Request[] }) {
             Nothing matches &quot;{search.trim()}&quot; in {FILTERS.find((f) => f.value === status)!.label.toLowerCase()}.
           </p>
         ) : (
-          <div className="text-center py-16 rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+          <div className="card text-center py-16">
             <h3 className="font-bold mb-2" style={{ color: "var(--foreground)" }}>{EMPTY[status].title}</h3>
             <p className="text-[15px]" style={{ color: "var(--foreground-secondary)" }}>{EMPTY[status].body}</p>
           </div>
         )
       ) : (
-        <div className="space-y-3 stagger">
-          {visible.map((req) => (
-            <div key={req.id} className="card p-5">
+        <CollapseList items={visible} getKey={(req) => req.id} gap={12}>
+          {(req) => (
+            <div className="card p-5">
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div className="flex-1 min-w-[240px]">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <div
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-bold flex-shrink-0"
-                      style={{ background: "var(--primary)", color: "var(--on-primary)" }}
-                    >
-                      {(req.patients?.name || req.patients?.email || "P")[0].toUpperCase()}
-                    </div>
+                    <Avatar name={req.patients?.name || req.patients?.email || "P"} size={40} />
                     <div className="min-w-0">
                       <p className="font-bold text-[15px]" style={{ color: "var(--foreground)" }}>
                         {req.patients?.name || "Unknown"}
@@ -197,7 +194,7 @@ export default function RequestList({ requests }: { requests: Request[] }) {
                     </span>
                   </div>
 
-                  <div className="mt-2.5 ml-9">
+                  <div className="mt-2.5 ml-12">
                     <p className="text-[15px] flex items-center gap-2 flex-wrap" style={{ color: "var(--foreground-secondary)" }}>
                       Requested{" "}
                       <strong style={{ color: "var(--foreground)" }}>{req.courses?.title}</strong>
@@ -235,8 +232,8 @@ export default function RequestList({ requests }: { requests: Request[] }) {
                 )}
               </div>
             </div>
-          ))}
-        </div>
+          )}
+        </CollapseList>
       )}
     </>
   );

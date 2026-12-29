@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { BookOpen, Users, ClipboardText, GraduationCap, Plus, PencilLine, CaretRight, ChartLineUp } from "@phosphor-icons/react/ssr";
 import { accentFor } from "@/lib/categoryColor";
 import StatCard from "@/components/StatCard";
+import AvatarFan from "@/components/ui/AvatarFan";
+import Avatar from "@/components/ui/Avatar";
 import PageHeader from "@/components/ui/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 
@@ -59,7 +61,7 @@ export default async function AdminDashboardPage() {
         }
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 stagger">
         <StatCard label="Enrollment requests" value={pending} icon={<ClipboardText size={26} weight="fill" />} accent="rose" highlight={pending > 0} />
         <StatCard label="Active enrollments" value={activeEnrollments ?? 0} icon={<GraduationCap size={26} weight="fill" />} accent="blue" />
         <StatCard label="Learners" value={totalPatients ?? 0} icon={<Users size={26} weight="fill" />} accent="teal" />
@@ -68,13 +70,15 @@ export default async function AdminDashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <section className="card overflow-hidden">
-          <div className="px-5 py-3 flex items-center justify-between gap-3">
-            <h2 className="text-lg">Oldest requests</h2>
-            <Link href="/admin/enrollments" className="text-[15px] font-bold" style={{ color: "var(--primary)" }}>Review all</Link>
+          <div className="px-6 pt-5 pb-4 flex items-center justify-between gap-3">
+            <h2 className="text-xl">Oldest requests</h2>
+            {pending > 1 && <span className="ml-auto hidden xl:block"><AvatarFan names={((requests as any[]) || []).map((r) => r.patients?.name || r.patients?.email || "Learner")} size={30} /></span>}
+            <Link href="/admin/enrollments" className="text-[15px] font-bold whitespace-nowrap" style={{ color: "var(--primary)" }}>Review all</Link>
           </div>
           {((requests as any[]) || []).map((r) => (
-            <Link key={r.id} href="/admin/enrollments" className="flex items-center justify-between gap-4 px-5 py-3.5 border-t hover:bg-card-secondary" style={{ borderColor: "var(--border-light)" }}>
-              <span className="min-w-0">
+            <Link key={r.id} href="/admin/enrollments" className="flex items-center gap-4 px-6 py-3 border-t hover:bg-card-secondary" style={{ borderColor: "var(--border-light)" }}>
+              <Avatar name={r.patients?.name || r.patients?.email || "Learner"} size={38} />
+              <span className="min-w-0 flex-1">
                 <span className="block font-semibold truncate">{r.patients?.name || r.patients?.email || "Learner"}</span>
                 <span className="block text-[15px] truncate" style={{ color: "var(--foreground-secondary)" }}>{r.courses?.title}</span>
               </span>
@@ -86,19 +90,19 @@ export default async function AdminDashboardPage() {
               No open requests. New ones appear here when a learner asks to join a course.
             </p>
           )}
-          <Link href="/admin/assignments" className="flex items-center gap-3 px-5 py-3 border-t text-[15px] font-semibold hover:bg-card-secondary" style={{ borderColor: "var(--border)" }}>
+          <Link href="/admin/assignments" className="flex items-center gap-3 px-6 py-4 border-t text-[15px] font-semibold hover:bg-card-secondary" style={{ borderColor: "var(--border)" }}>
             <PencilLine size={18} /> {toGrade} assignment{toGrade !== 1 ? "s" : ""} to grade
             <CaretRight size={14} weight="bold" className="ml-auto" />
           </Link>
         </section>
 
         <section className="card overflow-hidden">
-          <div className="px-5 py-3 flex items-center justify-between gap-3">
-            <h2 className="text-lg">Learners by course</h2>
+          <div className="px-6 pt-5 pb-4 flex items-center justify-between gap-3">
+            <h2 className="text-xl">Learners by course</h2>
             <Link href="/admin/courses" className="text-[15px] font-bold" style={{ color: "var(--primary)" }}>All courses</Link>
           </div>
           {popularity.map((c) => (
-            <Link key={c.id} href={`/admin/courses/${c.id}`} title={c.title} className="block px-5 py-2.5 border-t hover:bg-card-secondary" style={{ borderColor: "var(--border-light)" }}>
+            <Link key={c.id} href={`/admin/courses/${c.id}`} title={c.title} className="block px-6 py-3 border-t hover:bg-card-secondary" style={{ borderColor: "var(--border-light)" }}>
               <span className="block font-bold text-[15px] truncate">
                 {!c.published && <span style={{ color: "var(--warning)" }}>Draft: </span>}{c.title}
               </span>

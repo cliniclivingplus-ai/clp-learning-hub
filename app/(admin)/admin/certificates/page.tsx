@@ -36,7 +36,7 @@ export default async function AdminCertificatesPage({
     <div className="p-5 sm:p-8 max-w-6xl mx-auto">
       <div className="mb-8 flex items-start justify-between gap-4 flex-wrap">
         <div>
-        <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>
+        <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>
           Certificates
         </h1>
         <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
@@ -77,7 +77,7 @@ export default async function AdminCertificatesPage({
               </thead>
               <tbody>
                 {rows.map((c, i) => (
-                  <tr key={c.id} className="border-b" style={{ borderColor: "var(--border-light)", background: i % 2 === 0 ? "var(--card)" : "var(--background)" }}>
+                  <tr key={c.id} className="border-b" style={{ borderColor: "var(--border-light)", background: i % 2 === 0 ? undefined : "var(--card-secondary)" }}>
                     <td className="px-5 py-3">
                       <div className="font-semibold" style={{ color: "var(--foreground)" }}>
                         {c.enrollments?.patients?.name || "—"}

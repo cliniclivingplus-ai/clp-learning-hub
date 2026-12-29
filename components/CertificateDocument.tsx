@@ -1,3 +1,4 @@
+import DecodeText from "@/components/motion/DecodeText";
 import { DEFAULT_TEMPLATE, type CertificateTemplate } from "@/lib/certificateTemplate";
 
 export type CertificateData = {
@@ -33,7 +34,7 @@ export default function CertificateDocument({
   return (
     <div
       id="certificate-document"
-      className="relative w-full sm:aspect-[1.414/1] py-10 px-6 sm:p-10 md:p-14 flex flex-col items-center justify-center text-center"
+      className="paper relative w-full sm:aspect-[1.414/1] py-10 px-6 sm:p-10 md:p-14 flex flex-col items-center justify-center text-center"
       style={{
         background: "var(--card)",
         border: "1px solid var(--border)",
@@ -131,7 +132,7 @@ export default function CertificateDocument({
                 Certificate No.
               </p>
               <p className="text-sm font-mono font-medium" style={{ color: "var(--foreground)" }}>
-                {certificate.certificateNumber}
+                <DecodeText text={certificate.certificateNumber} />
               </p>
             </div>
           )}

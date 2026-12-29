@@ -2,6 +2,11 @@ import { createClient } from "@/lib/supabase/server";
 import { Certificate, ArrowRight } from "@phosphor-icons/react/ssr";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
+import { ButtonLink } from "@/components/ui/Button";
+import DecodeText from "@/components/motion/DecodeText";
+import { accentFor, worldStyle } from "@/lib/categoryColor";
 import IssueCertificateButton from "./IssueCertificateButton";
 
 export const metadata = { title: "Certificates" };
@@ -31,77 +36,49 @@ export default async function CertificatesPage() {
   }));
 
   return (
-    <div className="page-width pt-8 pb-14 md:pt-10">
-      <div className="mb-6">
-        <h1 className="text-2xl md:text-[2rem]" style={{ color: "var(--foreground)" }}>Certificates</h1>
-        <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
-          Every course you finish earns a verifiable certificate.
-        </p>
-      </div>
+    <div className="page-width pt-10 pb-14">
+      <PageHeader title="Certificates" description="Every course you finish earns a certificate anyone can verify." />
 
       {rows.length > 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="stagger grid grid-cols-1 lg:grid-cols-2 gap-5">
           {rows.map((row) => (
-            <div key={row.enrollmentId} className="card p-5 flex items-center justify-between gap-4 flex-wrap">
-              <div className="flex items-center gap-4 flex-1 min-w-[200px]">
-                <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ background: "var(--accent-amber-light)", color: "var(--accent-amber)" }}
-                >
-                  <Certificate size={24} weight="fill" />
-                </div>
+            <article
+              key={row.enrollmentId}
+              className="world-surface rounded-[26px] overflow-hidden p-6 sm:p-7 min-h-52 flex flex-col justify-between gap-8"
+              style={worldStyle(accentFor(row.course?.category))}
+            >
+              <div className="flex items-start justify-between gap-5">
                 <div className="min-w-0">
-                  {row.course?.category && (
-                    <span
-                      className="text-[13px] font-bold px-2 py-0.5 rounded-full"
-                      style={{ background: "var(--primary-light)", color: "var(--primary)" }}
-                    >
-                      {row.course.category}
-                    </span>
-                  )}
-                  <h2 className="text-base leading-snug mt-1.5" style={{ color: "var(--foreground)" }}>
-                    {row.course?.title}
-                  </h2>
-                  {row.certificate ? (
-                    <p className="text-[13px] mt-1 font-mono" style={{ color: "var(--foreground-muted)" }}>
-                      {row.certificate.certificate_number}
-                    </p>
-                  ) : (
-                    <p className="text-[13px] mt-1" style={{ color: "var(--foreground-muted)" }}>
-                      Ready to issue
-                    </p>
-                  )}
+                  {row.course?.category && <p className="text-sm font-medium mb-1.5" style={{ color: "var(--on-ink-muted)" }}>{row.course.category}</p>}
+                  <h2 className="text-xl sm:text-2xl leading-snug max-w-[22ch]">{row.course?.title}</h2>
                 </div>
+                <span className="glass w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                  <Certificate size={26} weight="fill" />
+                </span>
               </div>
-
-              {row.certificate ? (
-                <Link
-                  href={`/certificates/${row.certificate.id}`}
-                  className="text-[15px] font-bold px-4 py-2 rounded-xl flex-shrink-0 primary-gradient"
-                >
-                  View Certificate
-                </Link>
-              ) : (
-                <IssueCertificateButton enrollmentId={row.enrollmentId} />
-              )}
-            </div>
+              <div className="flex items-center justify-between gap-4 flex-wrap">
+                <p className="text-[15px] font-medium" style={{ color: "var(--on-ink-muted)" }}>
+                  {row.certificate ? <DecodeText text={row.certificate.certificate_number} /> : "Ready to issue"}
+                </p>
+                {row.certificate ? (
+                  <Link href={`/certificates/${row.certificate.id}`} className="btn-highlight text-[15px] px-5 py-2.5 rounded-full inline-flex items-center gap-2">
+                    View certificate <ArrowRight size={15} weight="bold" />
+                  </Link>
+                ) : (
+                  <IssueCertificateButton enrollmentId={row.enrollmentId} />
+                )}
+              </div>
+            </article>
           ))}
         </div>
       ) : (
-        <div
-          className="card text-center px-6 py-16"
-        >
-          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--accent-amber-light)", color: "var(--accent-amber)" }}><Certificate size={22} weight="fill" /></div>
-          <p className="mb-1" style={{ color: "var(--foreground-secondary)" }}>
-            No certificates yet.
-          </p>
-          <p className="text-[15px] mb-6" style={{ color: "var(--foreground-muted)" }}>
-            Finish every lesson in a course and your certificate appears here automatically.
-          </p>
-          <Link href="/my-learning" className="text-[15px] font-bold" style={{ color: "var(--primary)" }}>
-            Back to My Learning
-          </Link>
-        </div>
+        <EmptyState
+          icon={<Certificate size={26} weight="fill" />}
+          title="No certificates yet"
+          description="Finish every lesson in a course and your certificate appears here automatically."
+          action={<ButtonLink href="/my-learning" iconRight={<ArrowRight size={15} weight="bold" />}>Go to my learning</ButtonLink>}
+          tone="var(--deep-amber)"
+        />
       )}
     </div>
   );

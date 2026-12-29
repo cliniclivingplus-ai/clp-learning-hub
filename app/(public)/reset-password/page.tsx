@@ -83,10 +83,11 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="page-width flex items-center justify-center min-h-[calc(100dvh-9rem)] py-10">
-      <div className="card w-full max-w-4xl p-2 grid lg:grid-cols-2">
-        <Mosaic className="hidden lg:grid content-center" />
+      <div className="scene-top" aria-hidden="true" />
+      <div className="card popover rise w-full max-w-5xl p-2.5 grid lg:grid-cols-2">
+        <Mosaic className="hidden lg:block" />
         <div className="w-full max-w-sm mx-auto px-4 sm:px-6 py-8 lg:py-12">
-          <h1 className="text-[1.75rem] mb-1.5">Set a new password</h1>
+          <h1 className="text-3xl mb-2">Set a new password</h1>
           <p className="text-[15px] mb-6" style={{ color: "var(--foreground-secondary)" }}>
             Choose a strong password of at least 8 characters for your CLP Learning Hub account.
           </p>

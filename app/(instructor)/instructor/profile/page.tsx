@@ -16,7 +16,7 @@ export default async function InstructorProfilePage() {
   return (
     <div className="p-5 sm:p-6 md:p-10 max-w-6xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>Profile</h1>
+        <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>Profile</h1>
         <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
           Your account and how the hub looks to you.
         </p>

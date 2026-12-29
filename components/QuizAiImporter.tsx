@@ -7,10 +7,10 @@ import {
   X,
   Check,
   FileText,
-  SpinnerGap,
 } from "@phosphor-icons/react";
 import { type QuestionType, decodeChoices } from "@/lib/questionTypes";
 import { downloadQuizTemplate } from "@/lib/quizTemplate";
+import Comet from "@/components/ui/Comet";
 
 export interface ExtractedQuizQuestion {
   question: string;
@@ -152,12 +152,11 @@ export default function QuizAiImporter({ onImport }: QuizAiImporterProps) {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: "rgba(0,0,0,0.45)" }}
+          className="scrim fixed inset-0 z-50 flex items-center justify-center p-4"
           onClick={handleClose}
         >
           <div
-            className="card w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden"
+            className="card popover w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -450,7 +449,7 @@ export default function QuizAiImporter({ onImport }: QuizAiImporterProps) {
                 >
                   {extracting ? (
                     <>
-                      <SpinnerGap size={16} weight="bold" className="animate-spin" />
+                      <Comet size={16} />
                       Extracting questions...
                     </>
                   ) : (

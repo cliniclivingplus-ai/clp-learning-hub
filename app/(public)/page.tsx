@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, Certificate, HandWaving, CaretDown, PlayCircle, SealCheck, Heartbeat, ForkKnife, Plant, Moon, Brain, FlowerLotus } from "@phosphor-icons/react/ssr";
+import { ArrowRight, Certificate, HandWaving, CaretDown, PlayCircle, SealCheck } from "@phosphor-icons/react/ssr";
 import { createClient } from "@/lib/supabase/server";
 import { getCurriculumCounts } from "@/lib/curriculumCounts";
 import { accentFor, worldStyle } from "@/lib/categoryColor";
 import { categoryIcon } from "@/lib/categoryIcon";
 import CourseCard from "@/components/CourseCard";
+import DepthCarousel from "@/components/motion/DepthCarousel";
 
 const STEPS = [
   { title: "Ask to join", body: "Pick a course and send a request. There is nothing to pay.", icon: HandWaving, hue: "rose" },
@@ -12,8 +13,6 @@ const STEPS = [
   { title: "Watch and try", body: "Short lessons, notes and quizzes. Your place is always saved.", icon: PlayCircle, hue: "blue" },
   { title: "Show it off", body: "Finish every lesson to earn a certificate anyone can verify.", icon: Certificate, hue: "amber" },
 ];
-
-const HERO_ICONS = [Heartbeat, FlowerLotus, Brain, ForkKnife, Moon, Plant];
 
 const FAQS = [
   { q: "Do I have to pay for courses?", a: "No. Courses are part of your care at Clinic Living Plus, and access is given by your care team." },
@@ -36,47 +35,50 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="page-width pt-6">
-        <div className="ink-surface rounded-[20px] overflow-hidden px-6 py-10 sm:px-12 sm:py-14 grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-10 items-center">
-          <div>
-            <h1 className="text-4xl sm:text-5xl leading-[1.08]">Get good at feeling good</h1>
-            <p className="text-base sm:text-lg leading-relaxed max-w-[46ch] mt-4" style={{ color: "var(--on-ink-muted)" }}>
-              Bite-size video courses from the Clinic Living Plus care team. Learn how food, hormones
-              and habits work, then put it into practice.
-            </p>
-            <div className="flex items-center gap-2 flex-wrap mt-7">
-              <Link href="/courses" className="btn-highlight inline-flex items-center gap-2 px-5 py-3 rounded-xl text-[15px]">
-                Find a course <ArrowRight size={16} weight="bold" />
-              </Link>
-              <a href="#how-it-works" className="px-5 py-3 rounded-xl font-semibold text-[15px] hover:underline">How it works</a>
-            </div>
+      <div className="scene-top" aria-hidden="true" />
+
+      <section className="page-width pt-12 pb-12 lg:pt-16 lg:pb-20 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-x-8 gap-y-12 items-center">
+        <div className="rise">
+          <h1 className="text-[2.9rem] sm:text-6xl lg:text-[4.4rem] leading-[0.98]">Get good at feeling good</h1>
+          <p className="text-lg leading-relaxed max-w-[42ch] mt-6 font-medium" style={{ color: "var(--foreground-secondary)" }}>
+            Bite-size video courses from the Clinic Living Plus care team. Learn how food, hormones
+            and habits work, then put it into practice.
+          </p>
+          <div className="flex items-center gap-3 flex-wrap mt-8">
+            <Link href="/courses" className="primary-gradient inline-flex items-center gap-2 h-[3.25rem] px-7 rounded-full text-base">
+              Find a course <ArrowRight size={17} weight="bold" />
+            </Link>
+            <a href="#how-it-works" className="glass inline-flex items-center h-[3.25rem] px-6 rounded-full font-semibold text-base">How it works</a>
           </div>
-          <div className="hidden lg:grid grid-cols-3 gap-3 w-full max-w-sm ml-auto" aria-hidden="true">
-            {HERO_ICONS.map((HeroIcon, i) => (
-              <span key={i} className="glass aspect-square rounded-2xl flex items-center justify-center"><HeroIcon size={40} weight="duotone" /></span>
-            ))}
-          </div>
+        </div>
+        {/* Clipped, so the back cards never widen a phone page, and faded so the cut is soft. */}
+        <div className="min-w-0 -mx-4 lg:-ml-14 px-4 py-3 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_16%,#000_84%,transparent)]">
+          <DepthCarousel
+            courses={courses.map((c) => ({
+              id: c.id, slug: c.slug, title: c.title, category: c.category, thumbnail_url: c.thumbnail_url,
+              lessons: counts.get(c.id)?.lessons ?? 0,
+            }))}
+          />
         </div>
       </section>
 
       {categories.length > 0 && (
-        <section className="page-width pt-12 md:pt-14">
-          <h2 className="text-xl md:text-2xl mb-5">What do you want to work on?</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        <section className="page-width pb-16">
+          <h2 className="text-2xl md:text-[1.75rem] mb-5">What do you want to work on?</h2>
+          <div className="stagger flex gap-3 overflow-x-auto -mx-4 px-4 py-1 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-5 sm:overflow-visible [scrollbar-width:none]">
             {categories.map((category) => {
-              const hue = accentFor(category);
               const TopicIcon = categoryIcon(category);
               return (
                 <Link
                   key={category}
                   href={`/courses?category=${encodeURIComponent(category)}`}
-                  className="card card-hover p-4 flex items-center gap-3"
-                  style={worldStyle(hue)}
+                  className="world-surface card-hover rounded-[26px] overflow-hidden p-5 h-40 w-40 sm:w-auto flex-shrink-0 flex flex-col justify-between"
+                  style={worldStyle(accentFor(category))}
                 >
-                  <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "var(--tint)", color: "var(--world-text)" }}>
-                    <TopicIcon size={20} weight="fill" aria-hidden="true" />
+                  <span className="glass w-12 h-12 rounded-full flex items-center justify-center" aria-hidden="true">
+                    <TopicIcon size={22} weight="fill" />
                   </span>
-                  <span className="text-[15px] font-semibold leading-snug min-w-0">{category}</span>
+                  <span className="display text-lg leading-tight">{category}</span>
                 </Link>
               );
             })}
@@ -85,10 +87,10 @@ export default async function HomePage() {
       )}
 
       {courses.length > 0 && (
-        <section className="page-width py-12 md:py-14">
+        <section className="page-width pb-16">
           <div className="flex items-end justify-between gap-6 flex-wrap mb-5">
-            <h2 className="text-xl md:text-2xl">Fresh from the clinic</h2>
-            <Link href="/courses" className="inline-flex items-center gap-1.5 font-semibold text-[15px]" style={{ color: "var(--primary)" }}>
+            <h2 className="text-2xl md:text-[1.75rem]">Fresh from the clinic</h2>
+            <Link href="/courses" className="inline-flex items-center gap-1.5 font-semibold text-[15px] hover:underline" style={{ color: "var(--primary)" }}>
               See all courses <ArrowRight size={15} weight="bold" />
             </Link>
           </div>
@@ -101,38 +103,44 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section id="how-it-works" className="scroll-mt-16 page-width pb-12 md:pb-14">
-        <h2 className="text-xl md:text-2xl mb-5">How it works</h2>
-        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {STEPS.map((step, i) => {
-            const StepIcon = step.icon;
-            return (
-              <li key={step.title} className="card p-5">
-                <span className="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style={{ background: `var(--accent-${step.hue}-light)`, color: `var(--accent-${step.hue})` }}>
-                  <StepIcon size={20} weight="fill" />
-                </span>
-                <h3 className="text-base font-semibold mb-1">{i + 1}. {step.title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: "var(--foreground-secondary)" }}>{step.body}</p>
-              </li>
-            );
-          })}
-        </ol>
+      <section id="how-it-works" className="scroll-mt-28 page-width pb-16">
+        <div className="card px-6 py-8 sm:p-10">
+          <h2 className="text-2xl md:text-[1.75rem] mb-8">How it works</h2>
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8">
+            {STEPS.map((step, i) => {
+              const StepIcon = step.icon;
+              return (
+                <li key={step.title} className="relative flex lg:block gap-4">
+                  {/* The line that joins one step to the next. */}
+                  {i < STEPS.length - 1 && (
+                    <span className="hidden lg:block absolute top-6 left-16 -right-3 h-0.5 rounded-full" style={{ background: "var(--beige)" }} aria-hidden="true" />
+                  )}
+                  <span className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 text-white" style={{ background: `var(--deep-${step.hue})` }}>
+                    <StepIcon size={22} weight="fill" />
+                  </span>
+                  <span className="block lg:mt-5">
+                    <h3 className="display text-lg mb-1">{step.title}</h3>
+                    <p className="text-[15px] leading-relaxed" style={{ color: "var(--foreground-secondary)" }}>{step.body}</p>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </section>
 
-      <section>
-        <div className="page-width pb-14 grid grid-cols-1 lg:grid-cols-[20rem_minmax(0,1fr)] gap-x-6">
-          <h2 className="text-xl md:text-2xl mb-5">Good questions</h2>
-          <div className="space-y-3">
-            {FAQS.map((f) => (
-              <details key={f.q} className="card px-5">
-                <summary className="flex items-center justify-between gap-4 py-3.5 font-semibold text-[15px]">
-                  {f.q}
-                  <CaretDown size={16} weight="bold" className="caret flex-shrink-0" style={{ color: "var(--primary)" }} />
-                </summary>
-                <p className="pb-4 text-[15px] leading-relaxed max-w-[65ch]" style={{ color: "var(--foreground-secondary)" }}>{f.a}</p>
-              </details>
-            ))}
-          </div>
+      <section className="page-width pb-16 grid grid-cols-1 lg:grid-cols-[20rem_minmax(0,1fr)] gap-x-6">
+        <h2 className="text-2xl md:text-[1.75rem] mb-5">Good questions</h2>
+        <div className="space-y-3">
+          {FAQS.map((f) => (
+            <details key={f.q} className="card px-6">
+              <summary className="flex items-center justify-between gap-4 py-4 font-semibold text-base">
+                {f.q}
+                <CaretDown size={16} weight="bold" className="caret flex-shrink-0" style={{ color: "var(--primary)" }} />
+              </summary>
+              <p className="pb-5 text-[15px] leading-relaxed max-w-[65ch]" style={{ color: "var(--foreground-secondary)" }}>{f.a}</p>
+            </details>
+          ))}
         </div>
       </section>
     </div>

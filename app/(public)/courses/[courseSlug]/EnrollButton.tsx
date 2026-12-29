@@ -76,7 +76,7 @@ export default function EnrollButton({
     return (
       <Link
         href={`/learn/${courseSlug}`}
-        className="block text-center px-6 py-4 rounded-2xl text-lg primary-gradient"
+        className="block text-center px-6 py-3.5 rounded-full text-base w-full primary-gradient"
       >
         Go to course
       </Link>
@@ -117,7 +117,7 @@ export default function EnrollButton({
         <button
           onClick={handleRequest}
           disabled={loading || message?.type === "success"}
-          className="px-6 py-4 rounded-2xl text-lg primary-gradient disabled:opacity-60 disabled:cursor-not-allowed"
+          className="px-6 py-3.5 rounded-full text-base w-full primary-gradient disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {loading ? "Requesting..." : message?.type === "success" ? "Request sent" : isLoggedIn ? "Request to join" : "Sign in to enroll"}
         </button>

@@ -1,4 +1,5 @@
 "use client";
+import { SignOut } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
@@ -12,8 +13,9 @@ export default function SignOutButton() {
     router.refresh();
   };
   return (
-    <button onClick={handleSignOut} className="w-full text-left text-[15px] px-3 py-2 rounded-lg hover:underline">
-      Sign out
+    <button onClick={handleSignOut} aria-label="Sign out" className="nav-item w-full h-11 flex items-center gap-3 px-3 text-[15px] font-semibold">
+      <SignOut size={20} weight="bold" className="flex-shrink-0" />
+      <span className="rail-text">Sign out</span>
     </button>
   );
 }

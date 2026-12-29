@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
+import { CollapseList } from "@/components/motion/Collapse";
 import { useRouter } from "next/navigation";
+import { confirmDialog } from "@/components/ui/Feedback";
 
 export type Comment = {
   id: string;
@@ -71,7 +73,7 @@ export default function LessonDiscussion({
   };
 
   const remove = async (id: string) => {
-    if (!confirm("Delete this comment?")) return;
+    if (!(await confirmDialog({ title: "Delete this comment?", confirmLabel: "Delete comment" }))) return;
     setBusy(true);
     await fetch(`/api/comments/${id}`, { method: "DELETE" });
     setBusy(false);
@@ -215,7 +217,7 @@ export default function LessonDiscussion({
       </div>
 
       {roots.length > 0 ? (
-        <div className="space-y-6">{roots.map((comment) => renderComment(comment))}</div>
+        <CollapseList items={roots} getKey={(c) => c.id} gap={24}>{(comment) => renderComment(comment)}</CollapseList>
       ) : (
         <p className="text-[15px]" style={{ color: "var(--foreground-muted)" }}>
           No questions yet. Start the conversation.

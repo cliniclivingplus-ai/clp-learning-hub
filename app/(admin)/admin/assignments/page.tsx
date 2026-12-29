@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { ClipboardText } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import AssignmentFileLink from "@/components/AssignmentFileLink";
+import { PageLoader } from "@/components/ui/Comet";
 
 type Submission = {
   id: string;
@@ -54,26 +55,20 @@ export default function AdminAssignmentsPage() {
   return (
     <div className="p-5 sm:p-8 max-w-6xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>Assignment Submissions</h1>
+        <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>Assignment Submissions</h1>
         <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>Review and give feedback on patient assignment submissions</p>
       </div>
 
-      <div className="flex gap-2 mb-6">
-        {(["submitted", "approved", "needs_revision"] as const).map((tab) => (
-          <button key={tab} onClick={() => setFilter(tab)}
-            className="px-4 py-2 rounded-xl text-[15px] font-bold capitalize"
-            style={filter === tab
-              ? { background: "var(--primary)", color: "white" }
-              : { background: "var(--card)", color: "var(--foreground-secondary)", border: "1px solid var(--border)" }}>
-            {tab.replace("_", " ")}
-          </button>
+      <div className="segment mb-6 max-w-full overflow-x-auto">
+        {([["submitted", "To grade"], ["approved", "Approved"], ["needs_revision", "Needs revision"]] as const).map(([tab, label]) => (
+          <button key={tab} type="button" onClick={() => setFilter(tab)} aria-pressed={filter === tab}>{label}</button>
         ))}
       </div>
 
-      {loading ? <div className="text-[15px]" style={{ color: "var(--foreground-muted)" }}>Loading...</div>
+      {loading ? <PageLoader />
         : submissions.length === 0 ? (
-          <div className="text-center py-16 rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
-            <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--warning-light)", color: "var(--warning)" }}><ClipboardText size={22} weight="fill" /></div>
+          <div className="card text-center py-16">
+            <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-4" style={{ background: "var(--warning-light)", color: "var(--warning)" }}><ClipboardText size={22} weight="fill" /></div>
             <h3 className="font-bold mb-2" style={{ color: "var(--foreground)" }}>
               {filter === "submitted" ? "Nothing to grade" : filter === "approved" ? "No approved submissions" : "No submissions needing revision"}
             </h3>

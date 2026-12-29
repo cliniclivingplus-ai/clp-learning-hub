@@ -7,6 +7,10 @@ import {
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import Comet from "@/components/ui/Comet";
+import ProgressRing from "@/components/ui/ProgressRing";
+import Odometer from "@/components/motion/Odometer";
+import DrawCheck from "@/components/motion/DrawCheck";
 import CourseCompleteDialog from "@/components/motion/CourseCompleteDialog";
 
 const QuizBlock = dynamic(() => import("@/components/QuizBlock"), { ssr: false });
@@ -473,10 +477,13 @@ export default function LessonPlayer({
       {autoNextSeconds !== null && nextLesson && (
         <div
           className="flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-xl mb-5 text-[15px]"
-          style={{ background: "var(--primary-light)", color: "var(--primary)", border: "1px solid var(--primary)" }}
+          style={{ background: "var(--primary-light)", color: "var(--primary)" }}
         >
-          <span>
-            Up next in <strong className="font-mono">{autoNextSeconds}s</strong>: <strong>{nextLesson.title}</strong>
+          <span className="flex items-center gap-3.5">
+            <ProgressRing pct={(autoNextSeconds / 5) * 100} label={`Next lesson in ${autoNextSeconds} seconds`} size={44} stroke={4}>
+              <span className="display text-base leading-none"><Odometer value={autoNextSeconds} /></span>
+            </ProgressRing>
+            <span>Up next: <strong>{nextLesson.title}</strong></span>
           </span>
           <div className="flex items-center gap-2">
             <Link
@@ -501,7 +508,7 @@ export default function LessonPlayer({
       <div className="flex items-start justify-between gap-x-8 gap-y-4 flex-wrap mb-5">
         <div className="min-w-0 flex-1 basis-72">
           <p className="text-sm font-medium mb-1" style={{ color: "var(--world-text, var(--primary))" }}>{moduleName}, lesson {currentIndex + 1} of {totalLessons}</p>
-          <h1 className="text-2xl md:text-[1.75rem]" style={{ color: "var(--foreground)" }}>{title}</h1>
+          <h1 className="text-3xl md:text-[2.25rem]" style={{ color: "var(--foreground)" }}>{title}</h1>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {prevLesson && (
@@ -521,7 +528,7 @@ export default function LessonPlayer({
           {completed ? (
             <>
               <span className="pop-in inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[15px] font-extrabold" style={{ background: "var(--success-light)", color: "var(--success)" }}>
-                <CheckCircle size={18} weight="fill" /> Completed
+                <DrawCheck size={20} /> Completed
               </span>
               <Link href={nextLesson ? `/learn/${courseSlug}/${nextLesson.slug}` : `/learn/${courseSlug}`}
                 className="px-6 py-2.5 rounded-xl text-[15px] primary-gradient inline-flex items-center gap-1.5">
@@ -530,19 +537,20 @@ export default function LessonPlayer({
             </>
           ) : (
             <button onClick={handleMarkComplete} disabled={marking}
-              className="px-6 py-2.5 rounded-xl text-[15px] primary-gradient disabled:opacity-60">
-              {marking ? "Saving..." : "Mark as complete"}
+              className="px-6 py-2.5 rounded-xl text-[15px] primary-gradient inline-flex items-center gap-2.5">
+              {marking && <Comet size={17} />}
+              {marking ? "Saving" : "Mark as complete"}
             </button>
           )}
         </div>
       </div>
 
-      <div role="tablist" aria-label="Lesson content" className="flex gap-1 mb-6 p-1 rounded-full w-fit max-w-full overflow-x-auto card-flat" style={{ borderRadius: 999 }}>
+      <div role="tablist" aria-label="Lesson content" className="segment mb-6 max-w-full overflow-x-auto">
         {tabs.map((t) => (
           <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`}
             aria-selected={activeTab === t.id} data-active={activeTab === t.id}
             onClick={() => setChosenTab(t.id)}
-            className="tab-link text-sm whitespace-nowrap">
+            className="!text-sm !px-4 !py-2">
             {t.label}
           </button>
         ))}
@@ -552,7 +560,7 @@ export default function LessonPlayer({
           drafted comments survive a look at another tab. */}
       {notes && (
         <div role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" hidden={activeTab !== "notes"}>
-          <div className="prose-content text-base leading-relaxed max-w-[70ch]" style={{ color: "var(--foreground-secondary)" }}
+          <div className="card prose-content text-base leading-relaxed px-6 py-5 sm:px-8 sm:py-7 [&>*]:max-w-[68ch]" style={{ color: "var(--foreground-secondary)" }}
             dangerouslySetInnerHTML={{ __html: notes }} />
         </div>
       )}

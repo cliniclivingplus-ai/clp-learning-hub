@@ -13,6 +13,7 @@ import ResourceList, { type Resource } from "@/components/ResourceList";
 import DriveMediaPicker from "@/components/DriveMediaPicker";
 import BunnyVideoPicker from "@/components/BunnyVideoPicker";
 import { parseDriveFileId } from "@/lib/driveFileId";
+import { PageLoader } from "@/components/ui/Comet";
 
 const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), { ssr: false });
 
@@ -97,7 +98,7 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
 
   const videoPreviewId = youtubeId ? extractYoutubeId(youtubeId) : "";
 
-  if (loading) return <div className="p-8 text-[15px]" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="p-5 sm:p-8 max-w-6xl mx-auto">
@@ -109,7 +110,7 @@ export default function EditLessonPage({ params }: { params: Promise<{ courseId:
         <span className="text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>Edit Lesson</span>
       </div>
 
-      <h1 className="text-2xl md:text-3xl mb-8" style={{ color: "var(--foreground)" }}>Edit Lesson</h1>
+      <h1 className="text-3xl md:text-4xl mb-8" style={{ color: "var(--foreground)" }}>Edit Lesson</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
       <div className="space-y-6 max-w-3xl">

@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { ClipboardText } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
+import { confirmDialog } from "@/components/ui/Feedback";
 
 interface AssignmentBuilderProps {
   lessonId: string;
@@ -40,7 +41,7 @@ export default function AssignmentBuilder({ lessonId }: AssignmentBuilderProps) 
   };
 
   const handleDelete = async () => {
-    if (!assignment || !confirm("Delete this assignment?")) return;
+    if (!assignment || !(await confirmDialog({ title: "Delete this assignment?", confirmLabel: "Delete assignment" }))) return;
     await supabase.from("assignments").delete().eq("id", assignment.id);
     setAssignment(null); setTitle(""); setPrompt("");
   };

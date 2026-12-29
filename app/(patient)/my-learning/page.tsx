@@ -1,13 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
-import { BookOpen, ArrowRight, Check, PlayCircle, Trophy } from "@phosphor-icons/react/ssr";
+import { BookOpen, ArrowRight, PlayCircle, Trophy } from "@phosphor-icons/react/ssr";
 import CourseCover from "@/components/CourseCover";
 import ProgressBar from "@/components/ui/ProgressBar";
+import ProgressRing from "@/components/ui/ProgressRing";
+import Odometer from "@/components/motion/Odometer";
+import DrawCheck from "@/components/motion/DrawCheck";
 import EmptyState from "@/components/ui/EmptyState";
 import { ButtonLink } from "@/components/ui/Button";
 import { getModuleDripStatus } from "@/lib/drip";
 import { accentFor, worldStyle } from "@/lib/categoryColor";
-import { categoryIcon } from "@/lib/categoryIcon";
 
 export const metadata = { title: "My learning" };
 
@@ -72,8 +74,8 @@ function lastSevenDays(enrollments: any[]) {
 function CourseTile({ row }: { row: Row }) {
   const body = (
     <>
-      <CourseCover title={row.title} category={row.category} thumbnailUrl={row.thumbnail} />
-      <div className="p-5 flex flex-col flex-1">
+      <CourseCover title={row.title} category={row.category} thumbnailUrl={row.thumbnail} className="rounded-[18px]" />
+      <div className="px-3 pt-4 pb-3 flex flex-col flex-1">
         <h3 className="display text-lg leading-snug mb-4">{row.title}</h3>
         <div className="mt-auto">
           <ProgressBar pct={row.pct} label={`Progress in ${row.title}`} />
@@ -88,8 +90,8 @@ function CourseTile({ row }: { row: Row }) {
     </>
   );
   return row.slug
-    ? <Link href={`/learn/${row.slug}`} className="card card-hover overflow-hidden flex flex-col" style={worldStyle(accentFor(row.category))}>{body}</Link>
-    : <div className="card overflow-hidden flex flex-col">{body}</div>;
+    ? <Link href={`/learn/${row.slug}`} className="card card-hover p-2.5 flex flex-col" style={worldStyle(accentFor(row.category))}>{body}</Link>
+    : <div className="card p-2.5 flex flex-col">{body}</div>;
 }
 
 export default async function MyLearningPage() {
@@ -116,15 +118,14 @@ export default async function MyLearningPage() {
 
   // The course to resume: one already under way beats one never opened.
   const resume = inProgress.find((r) => r.completed > 0 && r.next) ?? inProgress.find((r) => r.next) ?? null;
-  const ResumeIcon = categoryIcon(resume?.category);
   const week = lastSevenDays((enrollments as any[]) || []);
   const weekTotal = week.reduce((sum, d) => sum + d.lessons, 0);
   const lessonsDone = rows.reduce((sum, r) => sum + r.completed, 0);
   const others = inProgress.filter((r) => r !== resume);
 
   return (
-    <div className="page-width pt-8 pb-14 md:pt-10">
-      <h1 className="text-2xl md:text-[2rem] mb-6">
+    <div className="page-width pt-10 pb-14">
+      <h1 className="text-3xl md:text-[2.75rem] mb-7">
         {firstName ? `Hi ${firstName}, ready to learn?` : "Ready to learn?"}
       </h1>
 
@@ -139,87 +140,78 @@ export default async function MyLearningPage() {
         />
       )}
 
-      {resume?.next && (
-        <section
-          className={`world-surface rounded-[20px] overflow-hidden mb-6 grid ${resume.thumbnail ? "md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" : "md:grid-cols-[minmax(0,1fr)_auto] md:items-center"}`}
-          style={worldStyle(accentFor(resume.category))}
-        >
-          {resume.thumbnail ? (
-            <CourseCover title={resume.title} category={resume.category} thumbnailUrl={resume.thumbnail} className="md:h-full md:w-full" />
-          ) : (
-            <span className="glass hidden md:flex order-2 mr-10 w-28 h-28 rounded-3xl items-center justify-center" aria-hidden="true">
-              <ResumeIcon size={54} weight="duotone" />
-            </span>
-          )}
-          <div className="relative overflow-hidden p-6 sm:p-8 flex flex-col justify-center">
-            <div className="relative">
-              <p className="text-sm font-medium" style={{ color: "var(--on-ink-muted)" }}>{resume.title}</p>
-              <h2 className="text-xl sm:text-2xl mt-1.5 leading-snug">
-                {resume.completed > 0 ? "Up next: " : "Start with: "}{resume.next.title}
-              </h2>
-              <div className="mt-5 mb-6 max-w-md">
-                <ProgressBar pct={resume.pct} label={`Progress in ${resume.title}`} onInk />
-                <p className="text-sm mt-2" style={{ color: "var(--on-ink-muted)" }}>{resume.completed} of {resume.total} lessons done</p>
+      {rows.length > 0 && (
+        <div className={`grid gap-5 mb-12 items-stretch ${resume?.next ? "lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]" : ""}`}>
+          {resume?.next && (
+            <section
+              className="world-surface rise rounded-[26px] overflow-hidden p-6 sm:p-9 min-h-[21rem] flex flex-col justify-between gap-8"
+              style={worldStyle(accentFor(resume.category))}
+            >
+              <div className="flex items-start justify-between gap-6">
+                <div className="min-w-0">
+                  <p className="text-[15px] font-medium" style={{ color: "var(--on-ink-muted)" }}>{resume.title}</p>
+                  <h2 className="text-2xl sm:text-[2.25rem] mt-2 leading-[1.12] max-w-[20ch]">{resume.next.title}</h2>
+                </div>
+                <ProgressRing pct={resume.pct} label={`Progress in ${resume.title}`} size={96} stroke={9} onInk>
+                  <span className="display text-xl leading-none"><Odometer value={`${resume.pct}%`} /></span>
+                </ProgressRing>
               </div>
-              <div className="flex items-center gap-6 flex-wrap">
-                <Link href={`/learn/${resume.slug}/${resume.next.slug}`} className="btn-highlight inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[15px]">
-                  <PlayCircle size={20} weight="fill" /> {resume.completed > 0 ? "Keep going" : "Start lesson"}
+              <div className="flex items-center gap-x-6 gap-y-4 flex-wrap">
+                <Link href={`/learn/${resume.slug}/${resume.next.slug}`} className="btn-highlight inline-flex items-center gap-2 h-[3.25rem] pl-4 pr-6 rounded-full text-base">
+                  <PlayCircle size={26} weight="fill" /> {resume.completed > 0 ? "Keep going" : "Start lesson"}
                 </Link>
                 <Link href={`/learn/${resume.slug}`} className="text-[15px] font-semibold hover:underline">See all lessons</Link>
+                <span className="text-[15px] sm:ml-auto" style={{ color: "var(--on-ink-muted)" }}>{resume.completed} of {resume.total} lessons done</span>
               </div>
-            </div>
-          </div>
-        </section>
-      )}
+            </section>
+          )}
 
-      {rows.length > 0 && (
-        <section className="card p-5 sm:p-6 mb-10 grid lg:grid-cols-[1fr_auto] gap-6 items-center" aria-label="Your last seven days">
-          <div>
-            <h2 className="text-lg">
-              {weekTotal > 0 ? `${weekTotal} lesson${weekTotal !== 1 ? "s" : ""} finished this week` : "Finish a lesson to light up your week"}
-            </h2>
-            <ol className="flex gap-2 sm:gap-4 mt-4">
-              {week.map((d) => (
-                <li key={d.key} className="flex flex-col items-center gap-2">
-                  <span
-                    className="w-9 h-9 rounded-full flex items-center justify-center"
-                    style={d.lessons > 0
-                      ? { background: "var(--primary)", color: "var(--on-primary)" }
-                      : { background: "var(--card-secondary)", border: d.isToday ? "1.5px dashed var(--primary)" : undefined }}
-                  >
-                    {d.lessons > 0 && <Check size={16} weight="bold" />}
-                    <span className="sr-only">{d.lessons} lessons</span>
-                  </span>
-                  <span className="text-[13px] font-medium" style={{ color: d.isToday ? "var(--primary)" : "var(--foreground-muted)" }}>
-                    {d.isToday ? "Today" : d.label}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <dl className="flex gap-6 flex-wrap">
-            {[
-              { label: "Lessons done", value: lessonsDone, hue: "blue", icon: PlayCircle },
-              { label: "Courses finished", value: finished.length, hue: "rose", icon: Trophy },
-            ].map((stat) => (
-              <div key={stat.label} className="flex items-center gap-3 flex-1 lg:pl-6 lg:border-l" style={{ borderColor: "var(--border-light)" }}>
-                <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" aria-hidden="true"
-                  style={{ background: `var(--accent-${stat.hue}-light)`, color: `var(--accent-${stat.hue})` }}>
-                  <stat.icon size={20} weight="fill" />
-                </span>
-                <div className="flex flex-col-reverse">
-                  <dt className="text-[13px] mt-1 whitespace-nowrap" style={{ color: "var(--foreground-secondary)" }}>{stat.label}</dt>
-                  <dd className="display text-2xl leading-none">{stat.value}</dd>
+          <section className="card p-6 sm:p-7 flex flex-col justify-between gap-7" aria-label="Your last seven days">
+            <div>
+              <h2 className="flex items-end gap-3">
+                <span className="text-6xl leading-none"><Odometer value={weekTotal} /></span>
+                <span className="text-base leading-snug tracking-normal pb-0.5">lesson{weekTotal !== 1 ? "s" : ""}<br />this week</span>
+              </h2>
+              <ol className="flex justify-between gap-1 mt-6 max-w-md">
+                {week.map((d) => (
+                  <li key={d.key} className="flex flex-col items-center gap-2">
+                    <span
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center"
+                      style={d.lessons > 0
+                        ? { background: "var(--primary)", color: "var(--on-primary)" }
+                        : { background: "var(--card-secondary)", border: d.isToday ? "1.5px dashed var(--primary)" : undefined }}
+                    >
+                      {d.lessons > 0 && <DrawCheck size={19} />}
+                      <span className="sr-only">{d.lessons} lessons</span>
+                    </span>
+                    <span className="text-[13px] font-medium" style={{ color: d.isToday ? "var(--primary)" : "var(--foreground-muted)" }}>
+                      {d.isToday ? "Today" : d.label}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <dl className="grid grid-cols-2 gap-4 pt-5 border-t" style={{ borderColor: "var(--border-light)" }}>
+              {[
+                { label: "Lessons done", value: lessonsDone, hue: "blue", icon: PlayCircle },
+                { label: "Courses finished", value: finished.length, hue: "rose", icon: Trophy },
+              ].map((stat) => (
+                <div key={stat.label} className="flex flex-col-reverse">
+                  <dt className="text-[13px] mt-1.5" style={{ color: "var(--foreground-secondary)" }}>{stat.label}</dt>
+                  <dd className="display text-[1.75rem] leading-none flex items-center gap-2">
+                    <stat.icon size={22} weight="fill" aria-hidden="true" style={{ color: `var(--accent-${stat.hue})` }} />
+                    <Odometer value={stat.value} />
+                  </dd>
                 </div>
-              </div>
-            ))}
-          </dl>
-        </section>
+              ))}
+            </dl>
+          </section>
+        </div>
       )}
 
       {others.length > 0 && (
         <section className="mb-10">
-          <h2 className="text-xl mb-4">{resume ? "Your other courses" : "Your courses"}</h2>
+          <h2 className="text-2xl mb-5">{resume ? "Your other courses" : "Your courses"}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {others.map((r) => <CourseTile key={r.id} row={r} />)}
           </div>
@@ -229,7 +221,7 @@ export default async function MyLearningPage() {
       {finished.length > 0 && (
         <section className="mb-10">
           <div className="flex items-end justify-between gap-4 mb-5 flex-wrap">
-            <h2 className="text-xl">Completed</h2>
+            <h2 className="text-2xl">Completed</h2>
             <Link href="/certificates" className="font-extrabold" style={{ color: "var(--primary)" }}>View certificates</Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

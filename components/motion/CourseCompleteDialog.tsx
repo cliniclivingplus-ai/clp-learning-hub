@@ -40,21 +40,19 @@ export default function CourseCompleteDialog({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="scrim fixed inset-0 z-50 flex items-center justify-center p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          style={{ background: "color-mix(in srgb, var(--foreground) 45%, transparent)" }}
           onClick={onClose}
           role="dialog"
           aria-modal="true"
           aria-labelledby="course-complete-title"
         >
           <motion.div
-            className="card relative w-full max-w-sm p-8 text-center"
-            style={{ boxShadow: "var(--shadow-lg)" }}
-            onClick={(e) => e.stopPropagation()}
+            className="card popover relative w-full max-w-sm p-8 text-center"
+              onClick={(e) => e.stopPropagation()}
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}

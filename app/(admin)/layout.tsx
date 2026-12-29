@@ -11,13 +11,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     .from("patients").select("name, email, role").eq("auth_user_id", user.id).single();
   if (patient?.role !== "admin") redirect("/my-learning");
 
+  // What is waiting for staff, shown on the rail.
+  const [{ count: requests }, { count: toGrade }] = await Promise.all([
+    supabase.from("enrollment_requests").select("*", { count: "exact", head: true }).eq("status", "requested"),
+    supabase.from("assignment_submissions").select("*", { count: "exact", head: true }).eq("status", "submitted"),
+  ]);
+
   const navItems: NavItem[] = [
     { href: "/admin", label: "Dashboard", icon: "dashboard" },
     { href: "/admin/courses", label: "Courses", icon: "courses", group: "Content" },
     { href: "/admin/guide", label: "Add a Course", icon: "guide" },
-    { href: "/admin/enrollments", label: "Enrollments", icon: "enrollments", group: "Learners" },
+    { href: "/admin/enrollments", label: "Enrollments", icon: "enrollments", group: "Learners", badge: requests ?? 0 },
     { href: "/admin/analytics", label: "Learner Progress", icon: "analytics" },
-    { href: "/admin/assignments", label: "Grading", icon: "grading" },
+    { href: "/admin/assignments", label: "Grading", icon: "grading", badge: toGrade ?? 0 },
     { href: "/admin/certificates", label: "Certificates", icon: "certificates" },
     { href: "/admin/patients", label: "People", icon: "people" },
     { href: "/admin/training", label: "Staff Training", icon: "training", group: "Team" },

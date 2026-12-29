@@ -2,7 +2,8 @@
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { uploadCourseThumbnail, describeThumbnailError } from "@/lib/courseThumbnails";
-import { Image as ImageIcon, Spinner } from "@phosphor-icons/react";
+import { Image as ImageIcon } from "@phosphor-icons/react";
+import Comet from "@/components/ui/Comet";
 
 /**
  * The picture shown on a course's public catalog card. Uploads straight into
@@ -70,7 +71,7 @@ export default function CourseThumbnail({
           className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-[13px] font-bold text-white text-center px-1"
           style={{ background: "rgba(0,0,0,0.55)" }}
         >
-          {uploading ? <Spinner size={16} className="animate-spin" /> : (thumbnailUrl ? "Change" : "Upload")}
+          {uploading ? <Comet size={16} /> : (thumbnailUrl ? "Change" : "Upload")}
         </div>
       </button>
       <input

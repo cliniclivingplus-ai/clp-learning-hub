@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Target } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import { QUESTION_TYPES, type QuestionType, encodeChoices, decodeChoices } from "@/lib/questionTypes";
+import { confirmDialog, toast } from "@/components/ui/Feedback";
 
 interface AssessmentBuilderProps {
   moduleId: string;
@@ -105,13 +106,13 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
       order: questions.length + 1,
     }).select("id, question, question_type, options, correct_answer, order").single();
     setAddingQ(false);
-    if (error) { alert("Could not add the question: " + error.message); return; }
+    if (error) { toast.error("Could not add the question: " + error.message); return; }
     setQuestions([...questions, data]);
     setNewQ(""); setNewOpts(["", "", "", ""]); setNewCorrect(""); setNewChecked([]); setShowQuestionForm(false);
   };
 
   const handleDeleteQuestion = async (qid: string) => {
-    if (!confirm("Delete this question?")) return;
+    if (!(await confirmDialog({ title: "Delete this question?", confirmLabel: "Delete question" }))) return;
     await supabase.from("assessment_questions").delete().eq("id", qid);
     setQuestions(questions.filter(q => q.id !== qid));
   };
@@ -180,7 +181,7 @@ export default function AssessmentBuilder({ moduleId, moduleTitle }: AssessmentB
       .select("id, question, question_type, options, correct_answer, order")
       .single();
     setSavingEdit(false);
-    if (error) { alert("Could not save the question: " + error.message); return; }
+    if (error) { toast.error("Could not save the question: " + error.message); return; }
     setQuestions(questions.map(q => (q.id === editingId ? data : q)));
     setEditingId(null);
   };

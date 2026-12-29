@@ -14,6 +14,7 @@ import { accentAt, worldStyle } from "@/lib/categoryColor";
 import ResourceList, { type Resource } from "@/components/ResourceList";
 import PublishButton from "@/components/PublishButton";
 import CourseThumbnail from "@/components/CourseThumbnail";
+import { confirmDialog, toast } from "@/components/ui/Feedback";
 
 type Lesson = { id: string; title: string; slug: string; order: number; youtube_video_id: string; drive_file_id: string | null };
 type Module = { id: string; title: string; order: number; drip_days: number; resources: Resource[]; lessons: Lesson[] };
@@ -38,7 +39,6 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   const [savingSettings, setSavingSettings] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [settingsError, setSettingsError] = useState("");
-  const [republishToast, setRepublishToast] = useState("");
   const [deleting, setDeleting] = useState(false);
   // Module quizzes stay closed until deliberately opened - they are the last
   // step, and an always-open builder drowns out adding lessons.
@@ -48,6 +48,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   const [quickLessonTitles, setQuickLessonTitles] = useState<Record<string, string>>({});
   const [addingQuickLesson, setAddingQuickLesson] = useState<string | null>(null);
   const [draggedModuleId, setDraggedModuleId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [draggedLesson, setDraggedLesson] = useState<{ moduleId: string; lessonId: string } | null>(null);
 
   const fetchData = async () => {
@@ -86,12 +87,12 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   };
 
   const handleDeleteModule = async (moduleId: string) => {
-    if (!confirm("Delete this module and all its lessons?")) return;
+    if (!(await confirmDialog({ title: "Delete this module?", body: "Every lesson inside it is deleted too. This cannot be undone.", confirmLabel: "Delete module" }))) return;
     await supabase.from("modules").delete().eq("id", moduleId); fetchData();
   };
 
   const handleDeleteLesson = async (lessonId: string) => {
-    if (!confirm("Delete this lesson?")) return;
+    if (!(await confirmDialog({ title: "Delete this lesson?", body: "This cannot be undone.", confirmLabel: "Delete lesson" }))) return;
     await supabase.from("lessons").delete().eq("id", lessonId); fetchData();
   };
 
@@ -109,7 +110,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      alert(data.message || "Could not update drip schedule.");
+      toast.error(data.message || "Could not update drip schedule.");
       fetchData();
     }
   };
@@ -126,7 +127,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      alert(data.message || "Could not rename module.");
+      toast.error(data.message || "Could not rename module.");
       fetchData();
     }
   };
@@ -183,7 +184,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
     setAddingQuickLesson(null);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      alert(data.message || "Could not add lesson.");
+      toast.error(data.message || "Could not add lesson.");
       return;
     }
     setQuickLessonTitles(prev => ({ ...prev, [moduleId]: "" }));
@@ -226,14 +227,13 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
       published: nextPublished,
     }));
     setShowSettings(false);
-    setRepublishToast(
+    toast.success(
       mode === "republish"
         ? "Changes saved and course republished live."
         : mode === "draft"
           ? "Changes saved as draft (hidden from catalog)."
           : "Changes saved."
     );
-    setTimeout(() => setRepublishToast(""), 4000);
     router.refresh();
   };
 
@@ -247,23 +247,22 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
     setPublishing(false);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      alert(data.message || "Could not republish the course.");
+      toast.error(data.message || "Could not republish the course.");
       return;
     }
     setCourse((prev: any) => ({ ...prev, published: true }));
-    setRepublishToast("Course republished — all latest edits are live for learners.");
-    setTimeout(() => setRepublishToast(""), 4000);
+    toast.success("Course republished — all latest edits are live for learners.");
     router.refresh();
   };
 
   const handleDeleteCourse = async () => {
-    if (!confirm(`Delete "${course?.title}"? This permanently removes every module, lesson, quiz, and enrollment for this course. This cannot be undone.`)) return;
+    if (!(await confirmDialog({ title: `Delete "${course?.title}"?`, body: "This permanently removes every module, lesson, quiz and enrollment for this course. It cannot be undone.", confirmLabel: "Delete course" }))) return;
     setDeleting(true);
     const res = await fetch(`/api/courses/${courseId}`, { method: "DELETE" });
     setDeleting(false);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      alert(data.message || "Could not delete the course.");
+      toast.error(data.message || "Could not delete the course.");
       return;
     }
     router.push(`${base}/courses`);
@@ -327,7 +326,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
             onChange={(url) => setCourse((prev: any) => ({ ...prev, thumbnail_url: url }))}
           />
           <div>
-            <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>
+            <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>
               Course content
             </h1>
             <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
@@ -369,16 +368,6 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
           )}
         </div>
       </div>
-
-      {republishToast && (
-        <div
-          className="mb-5 px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-2"
-          style={{ background: "var(--success-light)", color: "var(--success)" }}
-        >
-          <CheckCircle size={16} weight="fill" className="flex-shrink-0" />
-          <span>{republishToast}</span>
-        </div>
-      )}
 
       {showSettings && (
         <div className="card p-6 mb-6 space-y-4">
@@ -469,7 +458,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
       {modules.length === 0 ? (
         <div className="card p-8 text-center">
           <div
-            className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4"
+            className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-4"
             style={{ background: "var(--accent-blue-light)", color: "var(--accent-blue)" }}
           >
             <Stack size={22} weight="fill" />
@@ -491,18 +480,21 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
               return (
                 <div
                   key={mod.id}
-                  className="card overflow-hidden"
+                  className="card overflow-hidden lift"
+                  data-lifted={draggedModuleId === mod.id}
+                  data-target={dropTarget === mod.id}
                   style={worldStyle(accentAt(mi))}
                   draggable
                   onDragStart={() => setDraggedModuleId(mod.id)}
-                  onDragOver={(e) => { if (draggedModuleId && draggedModuleId !== mod.id) e.preventDefault(); }}
+                  onDragOver={(e) => { if (draggedModuleId && draggedModuleId !== mod.id) { e.preventDefault(); setDropTarget(mod.id); } }}
                   onDrop={() => {
                     if (!draggedModuleId || draggedModuleId === mod.id) return;
                     const fromIdx = modules.findIndex(m => m.id === draggedModuleId);
                     if (fromIdx !== -1) moveModule(fromIdx, mi);
                     setDraggedModuleId(null);
+                    setDropTarget(null);
                   }}
-                  onDragEnd={() => setDraggedModuleId(null)}
+                  onDragEnd={() => { setDraggedModuleId(null); setDropTarget(null); }}
                 >
                   <div
                     className="flex items-center justify-between gap-3 px-5 py-4 flex-wrap"

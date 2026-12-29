@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
-import { Paperclip, SpinnerGap } from "@phosphor-icons/react";
+import { Paperclip } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import { signedFileUrl, formatBytes } from "@/lib/assignmentFiles";
+import { toast } from "@/components/ui/Feedback";
+import Comet from "@/components/ui/Comet";
 
 /**
  * A signed URL is fetched only when clicked, and only lives 5 minutes - the
@@ -24,7 +26,7 @@ export default function AssignmentFileLink({
       const url = await signedFileUrl(supabase, path);
       window.open(url, "_blank", "noopener,noreferrer");
     } catch {
-      alert("Could not open the file. It may have been removed.");
+      toast.error("Could not open the file. It may have been removed.");
     } finally {
       setLoading(false);
     }
@@ -37,7 +39,7 @@ export default function AssignmentFileLink({
       className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-[15px] font-semibold disabled:opacity-60"
       style={{ background: "var(--card-secondary)", border: "1px solid var(--border)", color: "var(--foreground)" }}
     >
-      {loading ? <SpinnerGap size={15} className="animate-spin" /> : <Paperclip size={15} weight="bold" />}
+      {loading ? <Comet size={15} /> : <Paperclip size={15} weight="bold" />}
       <span className="truncate max-w-[220px]">{name}</span>
       {size != null && (
         <span style={{ color: "var(--foreground-muted)" }}>· {formatBytes(size)}</span>

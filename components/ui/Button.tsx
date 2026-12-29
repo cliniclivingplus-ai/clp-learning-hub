@@ -15,7 +15,7 @@ function styleFor(variant: Variant): React.CSSProperties {
     case "primary":
       return {}; // .primary-gradient, see classFor
     case "secondary":
-      return { background: "var(--card)", color: "var(--foreground-secondary)", border: "1px solid var(--border)" };
+      return { background: "var(--card)", color: "var(--foreground)", border: "1px solid var(--border)" };
     case "danger":
       return { background: "var(--danger)", color: "#fff" };
     case "ghost":

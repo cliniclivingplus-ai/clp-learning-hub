@@ -80,7 +80,7 @@ export default function TemplateEditor({ initial }: { initial: CertificateTempla
 
       <div className="mb-8 flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>
+          <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>
             Certificate design
           </h1>
           <p className="text-[15px] mt-1 max-w-[60ch]" style={{ color: "var(--foreground-secondary)" }}>

@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { accentFor, worldStyle } from "@/lib/categoryColor";
 import { categoryIcon } from "@/lib/categoryIcon";
-import ProgressBar from "@/components/ui/ProgressBar";
+import ProgressRing from "@/components/ui/ProgressRing";
+import Odometer from "@/components/motion/Odometer";
 import ModuleAssessmentWrapper from "./ModuleAssessmentWrapper";
 import { getModuleDripStatus, formatUnlockDate } from "@/lib/drip";
 
@@ -130,38 +131,41 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
   ];
 
   return (
-    <div className="page-width pt-5 pb-14" style={worldStyle(accentFor(course.category))}>
+    <div className="page-width pt-7 pb-14" style={worldStyle(accentFor(course.category))}>
       <Link href="/my-learning" className="text-sm font-medium mb-4 inline-flex items-center gap-1.5 hover:underline" style={{ color: "var(--foreground-secondary)" }}>
         <ArrowLeft size={14} weight="bold" /> My learning
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] gap-6 items-start">
-        <section className="world-surface rounded-[20px] overflow-hidden px-6 py-7 sm:px-8 sm:py-9 flex items-center justify-between gap-8">
+        <section className="world-surface rounded-[20px] overflow-hidden px-6 py-9 sm:px-10 min-h-64 flex items-end justify-between gap-8">
           <div className="min-w-0">
             {course.category && <p className="text-sm font-medium mb-2" style={{ color: "var(--on-ink-muted)" }}>{course.category}</p>}
-            <h1 className="text-2xl md:text-[2rem] leading-tight max-w-[26ch]">{course.title}</h1>
+            <h1 className="text-3xl md:text-[2.6rem] leading-[1.08] max-w-[20ch]">{course.title}</h1>
             <ul className="flex flex-wrap gap-x-5 gap-y-1.5 mt-4 text-sm" style={{ color: "var(--on-ink-muted)" }}>
               {facts.map((f) => (
                 <li key={f.text} className="inline-flex items-center gap-1.5"><f.icon size={16} /> {f.text}</li>
               ))}
             </ul>
           </div>
-          <span className="glass hidden sm:flex w-24 h-24 rounded-3xl items-center justify-center flex-shrink-0" aria-hidden="true">
-            <TopicIcon size={46} weight="duotone" />
+          <span className="glass hidden sm:flex w-24 h-24 rounded-full self-start items-center justify-center flex-shrink-0" aria-hidden="true">
+            <TopicIcon size={42} weight="fill" />
           </span>
         </section>
 
         {/* Second in the source, so a phone shows it right under the title.
             On a computer it stays in view beside the lesson list. */}
-        <aside className="card p-5 lg:row-span-2 lg:sticky lg:top-20" aria-label="Your progress">
-          <div className="flex items-baseline justify-between gap-3 mb-2.5">
-            <h2 className="text-base">Your progress</h2>
-            <span className="text-sm font-semibold tabular" style={{ color: "var(--world-text)" }}>{pct}%</span>
+        <aside className="card p-5 lg:row-span-2 lg:sticky lg:top-24" aria-label="Your progress">
+          <div className="flex items-center gap-5">
+            <ProgressRing pct={pct} label="Course progress" size={92} stroke={9}>
+              <span className="display text-lg leading-none"><Odometer value={`${pct}%`} /></span>
+            </ProgressRing>
+            <div>
+              <h2 className="text-lg">Your progress</h2>
+              <p className="text-sm mt-1" style={{ color: "var(--foreground-secondary)" }}>
+                {completedCount} of {totalLessons} lessons done{isReviewing || pct === 100 ? ". Every lesson stays open." : ""}
+              </p>
+            </div>
           </div>
-          <ProgressBar pct={pct} label="Course progress" />
-          <p className="text-[13px] mt-2" style={{ color: "var(--foreground-secondary)" }}>
-            {completedCount} of {totalLessons} lessons done{isReviewing || pct === 100 ? ". Every lesson stays open." : ""}
-          </p>
           {firstIncomplete && (
             <div className="mt-5 pt-5 border-t" style={{ borderColor: "var(--border-light)" }}>
               <p className="text-[13px]" style={{ color: "var(--foreground-muted)" }}>{started ? "Up next" : "First lesson"}</p>
@@ -175,7 +179,7 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
         </aside>
 
         <div className="space-y-3 min-w-0">
-        <h2 className="text-lg pt-1">Course content</h2>
+        <h2 className="text-2xl pt-2 pb-1">Course content</h2>
         {modules.map((mod, mi) => {
           const modQuiz = moduleQuizzes?.find(q => q.module_id === mod.id);
           const modAssessment = assessments?.find(a => a.module_id === mod.id);
@@ -189,7 +193,7 @@ export default async function LearnCoursePage({ params }: { params: Promise<{ co
             <details key={mod.id} open={mod.id === currentModuleId} className="card overflow-hidden">
               <summary className="px-4 sm:px-5 py-3.5 flex items-center gap-3.5">
                 <span
-                  className="w-9 h-9 rounded-xl flex items-center justify-center text-[15px] font-semibold flex-shrink-0"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-[15px] font-semibold flex-shrink-0"
                   style={isLocked
                     ? { background: "var(--card-secondary)", color: "var(--foreground-muted)" }
                     : allModLessonsComplete

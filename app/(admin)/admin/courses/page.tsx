@@ -30,7 +30,7 @@ export default async function AdminCoursesPage() {
     <div className="p-5 sm:p-8 max-w-6xl mx-auto">
       <div className="flex items-start justify-between gap-4 flex-wrap mb-5">
         <div>
-          <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>Courses</h1>
+          <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>Courses</h1>
           <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
             Every course on the hub, whoever wrote it.
           </p>
@@ -46,9 +46,9 @@ export default async function AdminCoursesPage() {
       {total > 0 ? (
         <CourseList courses={(courses as any[]) || []} instructors={(instructors as any[]) || []} />
       ) : (
-        <div className="text-center py-20 rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+        <div className="card text-center py-20">
           <div
-            className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4"
+            className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-4"
             style={{ background: "var(--accent-blue-light)", color: "var(--accent-blue)" }}
           >
             <BookOpen size={22} weight="fill" />

@@ -99,23 +99,12 @@ export default function CourseList({
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         )}
-        <div className="flex gap-0.5 p-0.5 rounded-lg border" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
-          {FILTERS.map((f) => {
-            const active = status === f.value;
-            return (
-              <button
-                key={f.value}
-                onClick={() => setStatus(f.value)}
-                aria-pressed={active}
-                className="text-[13px] font-bold px-3 py-1.5 rounded-md"
-                style={active
-                  ? { background: "var(--primary-light)", color: "var(--primary)" }
-                  : { color: "var(--foreground-secondary)" }}
-              >
-                {f.label} {f.count}
-              </button>
-            );
-          })}
+        <div className="segment">
+          {FILTERS.map((f) => (
+            <button key={f.value} type="button" onClick={() => setStatus(f.value)} aria-pressed={status === f.value}>
+              {f.label} <span className="tabular">{f.count}</span>
+            </button>
+          ))}
         </div>
       </div>
 

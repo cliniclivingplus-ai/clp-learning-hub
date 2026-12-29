@@ -81,7 +81,7 @@ export default function TrainingPlayer({
       <div className="mt-5 flex items-start justify-between gap-x-6 gap-y-4 flex-wrap">
         <div className="min-w-0 flex-1 basis-64">
           <p className="text-[15px] font-bold" style={{ color: "var(--world-text)" }}>{context}</p>
-          <h1 className="text-2xl md:text-3xl mt-0.5">{title}</h1>
+          <h1 className="text-3xl md:text-4xl mt-0.5">{title}</h1>
         </div>
         <button
           onClick={toggleComplete}

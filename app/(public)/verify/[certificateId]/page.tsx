@@ -66,7 +66,7 @@ export default async function VerifyCertificatePage({
         <div
           className="card text-center px-6 py-16"
         >
-          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--warning-light)", color: "var(--warning)" }}><WarningCircle size={22} weight="fill" /></div>
+          <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-4" style={{ background: "var(--warning-light)", color: "var(--warning)" }}><WarningCircle size={22} weight="fill" /></div>
           <h1 className="text-xl font-bold mb-2" style={{ color: "var(--foreground)" }}>
             Certificate not found
           </h1>

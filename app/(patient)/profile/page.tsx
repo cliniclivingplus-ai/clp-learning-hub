@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ArrowRight, BookOpen, CheckCircle, PlayCircle, Certificate } from "@phosphor-icons/react/ssr";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import Avatar from "@/components/ui/Avatar";
 import StatCard from "@/components/StatCard";
 import { AppearanceCard, DisplayNameCard, PasswordCard } from "@/components/AccountSettings";
 
@@ -47,9 +48,9 @@ export default async function ProfilePage() {
   ];
 
   return (
-    <div className="page-width pt-8 pb-14 md:pt-10">
+    <div className="page-width pt-10 pb-14">
       <header className="mb-6">
-        <h1 className="text-2xl md:text-[2rem]" style={{ color: "var(--foreground)" }}>
+        <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>
           Profile
         </h1>
         <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
@@ -62,12 +63,7 @@ export default async function ProfilePage() {
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-6 items-start">
         <div className="space-y-6">
           <div className="card p-6 flex items-center gap-4">
-            <div
-              className="w-14 h-14 rounded-full flex items-center justify-center text-lg font-bold flex-shrink-0"
-              style={{ background: "var(--primary)", color: "var(--on-primary)" }}
-            >
-              {(patient?.name || patient?.email || "P")[0].toUpperCase()}
-            </div>
+            <Avatar name={patient?.name || patient?.email || "P"} size={72} />
             <div className="min-w-0">
               <p className="font-bold" style={{ color: "var(--foreground)" }}>
                 {patient?.name || "Learner"}

@@ -10,6 +10,7 @@ import {
 } from "@/lib/questionTypes";
 import { describeImageError, uploadQuizImage, quizImageUrl } from "@/lib/quizImages";
 import QuizAiImporter, { type ExtractedQuizQuestion } from "@/components/QuizAiImporter";
+import { confirmDialog, toast } from "@/components/ui/Feedback";
 
 interface Question {
   id?: string;
@@ -163,7 +164,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
     }).select("id, question, question_type, options, correct_answer, image_path").single();
 
     setAdding(false);
-    if (error) { alert("Could not add the question: " + error.message); return; }
+    if (error) { toast.error("Could not add the question: " + error.message); return; }
     setQuestions([...questions, data as Question]);
     resetForm();
   };
@@ -196,7 +197,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
   };
 
   const handleDeleteQuestion = async (qid: string) => {
-    if (!confirm("Delete this question?")) return;
+    if (!(await confirmDialog({ title: "Delete this question?", confirmLabel: "Delete question" }))) return;
     await supabase.from("quiz_questions").delete().eq("id", qid);
     setQuestions(questions.filter((q) => q.id !== qid));
   };
@@ -291,7 +292,7 @@ export default function QuizBuilder({ lessonId, moduleId, label }: QuizBuilderPr
       .single();
 
     setSaving(false);
-    if (error) { alert("Could not save the question: " + error.message); return; }
+    if (error) { toast.error("Could not save the question: " + error.message); return; }
     setQuestions(questions.map((q) => (q.id === editingId ? (data as Question) : q)));
     setEditingId(null);
   };

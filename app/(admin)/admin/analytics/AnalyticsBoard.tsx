@@ -197,7 +197,7 @@ export default function AnalyticsBoard({ learners, courseBottlenecks }: Analytic
             </p>
           </div>
         </div>
-        <div className="divide-y" style={{ borderColor: "var(--border-light)" }}>
+        <div className="divide-y divide-[var(--border-light)]" style={{ borderColor: "var(--border-light)" }}>
           {courseBottlenecks.map((cb) => (
             <div key={cb.courseId} className="px-5 py-3.5 flex items-center justify-between gap-4 flex-wrap">
               <div className="min-w-0 flex-1">
@@ -377,7 +377,7 @@ export default function AnalyticsBoard({ learners, courseBottlenecks }: Analytic
               </button>
 
               {isOpen && (
-                <div className="border-t divide-y" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
+                <div className="border-t divide-y divide-[var(--border)]" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
                   {shownCourses.length === 0 ? (
                     <div className="px-5 py-4 text-xs" style={{ color: "var(--foreground-muted)" }}>
                       Not enrolled in any courses yet.

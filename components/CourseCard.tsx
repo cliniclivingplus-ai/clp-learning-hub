@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { PlayCircle, Stack } from "@phosphor-icons/react/ssr";
 import CourseCover from "@/components/CourseCover";
 import { Stars } from "@/components/StarRating";
 import { accentFor, worldStyle } from "@/lib/categoryColor";
@@ -23,29 +22,24 @@ export default function CourseCard({
   return (
     <Link
       href={`/courses/${course.slug}`}
-      className="card card-hover flex flex-col overflow-hidden h-full"
+      className="card card-hover flex flex-col p-2.5 h-full"
       style={worldStyle(accentFor(course.category))}
     >
-      <CourseCover title={course.title} category={course.category} thumbnailUrl={course.thumbnail_url} />
-      <div className="p-5 flex flex-col flex-1">
+      <CourseCover title={course.title} category={course.category} thumbnailUrl={course.thumbnail_url} className="rounded-[18px]" />
+      <div className="px-3 pt-4 pb-3 flex flex-col flex-1">
         {course.category && (
-          <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold mb-2" style={{ color: "var(--world-text)" }}>
+          <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold mb-1.5" style={{ color: "var(--world-text)" }}>
             <TopicIcon size={15} weight="fill" /> {course.category}
           </p>
         )}
-        <h3 className="display text-lg leading-snug" style={{ color: "var(--foreground)" }}>{course.title}</h3>
+        <h3 className="display text-xl leading-snug" style={{ color: "var(--foreground)" }}>{course.title}</h3>
         {course.description && (
-          <p className="text-sm line-clamp-2 leading-relaxed mt-2" style={{ color: "var(--foreground-secondary)" }}>
+          <p className="text-[15px] line-clamp-2 leading-relaxed mt-2" style={{ color: "var(--foreground-secondary)" }}>
             {course.description}
           </p>
         )}
-        <div className="mt-auto pt-4 flex items-center gap-4 flex-wrap text-[13px]" style={{ color: "var(--foreground-muted)" }}>
-          <span className="inline-flex items-center gap-1.5">
-            <Stack size={16} /> {modules} module{modules !== 1 ? "s" : ""}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <PlayCircle size={16} /> {lessons} lesson{lessons !== 1 ? "s" : ""}
-          </span>
+        <div className="mt-auto pt-4 flex items-center justify-between gap-3 flex-wrap text-[13px] font-medium" style={{ color: "var(--foreground-muted)" }}>
+          <span>{modules} module{modules !== 1 ? "s" : ""}, {lessons} lesson{lessons !== 1 ? "s" : ""}</span>
           {(course.review_count ?? 0) > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <Stars value={rating} size={14} /> {rating.toFixed(1)}

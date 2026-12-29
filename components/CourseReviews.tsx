@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import StarRating, { Stars } from "./StarRating";
+import { confirmDialog } from "@/components/ui/Feedback";
 
 export type Review = {
   id: string;
@@ -56,7 +57,7 @@ export default function CourseReviews({
   };
 
   const remove = async () => {
-    if (!confirm("Delete your review?")) return;
+    if (!(await confirmDialog({ title: "Delete your review?", confirmLabel: "Delete review" }))) return;
     setSaving(true);
     await fetch(`/api/reviews?courseId=${courseId}`, { method: "DELETE" });
     setSaving(false);
@@ -70,7 +71,7 @@ export default function CourseReviews({
     <div>
       <div className="flex items-center justify-between gap-4 flex-wrap mb-5">
         <div className="flex items-center gap-3">
-          <h2 className="font-bold" style={{ color: "var(--foreground)" }}>Reviews</h2>
+          <h2 className="text-2xl" style={{ color: "var(--foreground)" }}>Reviews</h2>
           {reviewCount > 0 && (
             <div className="flex items-center gap-2">
               <Stars value={avgRating} />

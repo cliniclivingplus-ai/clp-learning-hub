@@ -39,7 +39,7 @@ export default function EnrollmentCounts({ enrollments }: { enrollments: Enrollm
   const totalEnrolled = enrollments.length;
 
   return (
-    <div className="card px-5 py-4 mb-6 max-w-2xl">
+    <div className="card p-6 mb-7">
       <div className="flex items-center justify-between gap-3 mb-3">
         <div>
           <h2 className="font-bold text-[15px]" style={{ color: "var(--foreground)" }}>Enrolled learners</h2>
@@ -47,19 +47,9 @@ export default function EnrollmentCounts({ enrollments }: { enrollments: Enrollm
             {totalEnrolled} active or completed, including course passes
           </p>
         </div>
-        <div className="flex gap-0.5 p-0.5 rounded-lg flex-shrink-0" style={{ background: "var(--card-secondary)" }}>
+        <div className="segment flex-shrink-0">
           {(["course", "category"] as const).map((v) => (
-            <button
-              key={v}
-              onClick={() => setView(v)}
-              aria-pressed={view === v}
-              className="text-[13px] font-bold px-2.5 py-1 rounded-md"
-              style={
-                view === v
-                  ? { background: "var(--card)", color: "var(--foreground)", boxShadow: "0 1px 2px rgba(0,0,0,0.06)" }
-                  : { color: "var(--foreground-muted)" }
-              }
-            >
+            <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}>
               {v === "course" ? "Course" : "Category"}
             </button>
           ))}
@@ -82,7 +72,7 @@ export default function EnrollmentCounts({ enrollments }: { enrollments: Enrollm
                 )}
               </div>
               <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "var(--card-secondary)" }}>
-                <div className="h-full rounded-full" style={{ width: `${(row.count / max) * 100}%`, background: `var(--pop-${accentFor(row.category ?? categoryOf.get(row.label))})` }} />
+                <div className="bar-value h-full rounded-full" style={{ width: `${(row.count / max) * 100}%`, background: `var(--pop-${accentFor(row.category ?? categoryOf.get(row.label))})` }} />
               </div>
               <span className="w-6 text-right text-[13px] font-mono font-bold flex-shrink-0" style={{ color: "var(--foreground)" }}>
                 {row.count}

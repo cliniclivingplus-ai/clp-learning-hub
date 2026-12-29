@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { toast } from "@/components/ui/Feedback";
 import ThemeToggle from "./ThemeToggle";
 
 const inputStyle = {
@@ -62,7 +63,7 @@ export function DisplayNameCard({
       setMessage({ type: "err", text: data.message || "Could not save" });
       return;
     }
-    setMessage({ type: "ok", text: "Name updated." });
+    toast.success("Name updated.");
     router.refresh();
   };
 

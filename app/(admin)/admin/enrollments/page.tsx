@@ -33,7 +33,7 @@ export default async function AdminEnrollmentsPage() {
   return (
     <div className="p-5 sm:p-8 max-w-6xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>
+        <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>
           Enrollment requests
         </h1>
         <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
@@ -46,9 +46,9 @@ export default async function AdminEnrollmentsPage() {
       {total > 0 ? (
         <RequestList requests={(requests as any[]) || []} />
       ) : (
-        <div className="text-center py-16 rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+        <div className="card text-center py-16">
           <div
-            className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4"
+            className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-4"
             style={{ background: "var(--warning-light)", color: "var(--warning)" }}
           >
             <ClipboardText size={22} weight="fill" />

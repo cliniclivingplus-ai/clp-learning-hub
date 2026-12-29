@@ -246,8 +246,9 @@ export default function LoginPage() {
 
   return (
     <div className="page-width flex items-center justify-center min-h-[calc(100dvh-9rem)] py-10">
-      <div className="card w-full max-w-4xl p-2 grid lg:grid-cols-2">
-        <Mosaic className="hidden lg:grid content-center" />
+      <div className="scene-top" aria-hidden="true" />
+      <div className="card popover rise w-full max-w-5xl p-2.5 grid lg:grid-cols-2">
+        <Mosaic className="hidden lg:block" />
         <div className="w-full max-w-sm mx-auto px-4 sm:px-6 py-8 lg:py-10">
           {mode === "forgot" ? (
             <>
@@ -259,7 +260,7 @@ export default function LoginPage() {
               >
                 <ArrowLeft size={14} weight="bold" /> Back to Sign in
               </button>
-              <h1 className="text-[1.65rem] mb-1.5">Reset your password</h1>
+              <h1 className="text-3xl mb-2">Reset your password</h1>
               <p className="text-[14px] mb-5" style={{ color: "var(--foreground-secondary)" }}>
                 Enter your account email and we'll send you a reset link and verification code.
               </p>
@@ -360,7 +361,7 @@ export default function LoginPage() {
             </>
           ) : (
             <>
-              <h1 className="text-[1.75rem] mb-1.5">Welcome back</h1>
+              <h1 className="text-4xl mb-2">Welcome back</h1>
               <p className="text-[15px] mb-5" style={{ color: "var(--foreground-secondary)" }}>
                 Sign in to continue your learning journey.
               </p>
@@ -388,33 +389,12 @@ export default function LoginPage() {
               </div>
 
               {/* Password vs Email Code switcher */}
-              <div
-                className="grid grid-cols-2 gap-1 p-1 rounded-xl mb-5 border"
-                style={{ background: "var(--background)", borderColor: "var(--border)" }}
-              >
-                <button
-                  type="button"
-                  onClick={() => switchMode("password")}
-                  className="py-1.5 rounded-lg text-[13px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
-                  style={
-                    mode === "password"
-                      ? { background: "var(--card)", color: "var(--primary)", boxShadow: "0 1px 2px rgba(0,0,0,0.06)" }
-                      : { color: "var(--foreground-muted)" }
-                  }
-                >
-                  <Key size={14} weight="bold" /> Password
+              <div className="segment w-full mb-5" role="group" aria-label="How to sign in">
+                <button type="button" className="flex-1" aria-pressed={mode === "password"} onClick={() => switchMode("password")}>
+                  <Key size={15} weight="bold" /> Password
                 </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode("otp")}
-                  className="py-1.5 rounded-lg text-[13px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
-                  style={
-                    mode === "otp"
-                      ? { background: "var(--card)", color: "var(--primary)", boxShadow: "0 1px 2px rgba(0,0,0,0.06)" }
-                      : { color: "var(--foreground-muted)" }
-                  }
-                >
-                  <EnvelopeSimple size={14} weight="bold" /> Email code
+                <button type="button" className="flex-1" aria-pressed={mode === "otp"} onClick={() => switchMode("otp")}>
+                  <EnvelopeSimple size={15} weight="bold" /> Email code
                 </button>
               </div>
 

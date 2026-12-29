@@ -138,7 +138,7 @@ export default function CourseCreationGuide() {
   return (
     <div className="p-5 sm:p-8 max-w-3xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl md:text-3xl mb-2" style={{ color: "var(--foreground)" }}>Adding a Course</h1>
+        <h1 className="text-3xl md:text-4xl mb-2" style={{ color: "var(--foreground)" }}>Adding a Course</h1>
         <p className="text-[15px]" style={{ color: "var(--foreground-secondary)" }}>
           Everything you need to build a course from nothing to published, without asking anyone else.
         </p>

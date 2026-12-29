@@ -61,7 +61,7 @@ export default function NewCoursePage() {
         <span style={{ color: "var(--foreground-muted)" }}>/</span>
         <span className="text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>New Course</span>
       </div>
-      <h1 className="text-2xl md:text-3xl mb-8" style={{ color: "var(--foreground)" }}>Create New Course</h1>
+      <h1 className="text-3xl md:text-4xl mb-8" style={{ color: "var(--foreground)" }}>Create New Course</h1>
       <div className="card p-6 space-y-5">
         <div>
           <label className="block text-[15px] font-semibold mb-2" style={{ color: "var(--foreground)" }}>Course Title *</label>

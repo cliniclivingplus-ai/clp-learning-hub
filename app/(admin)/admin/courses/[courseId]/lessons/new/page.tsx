@@ -96,7 +96,7 @@ export default function NewLessonPage({ params }: { params: Promise<{ courseId: 
         </div>
       )}
 
-      <h1 className="text-2xl md:text-3xl mb-8" style={{ color: "var(--foreground)" }}>Add New Lesson</h1>
+      <h1 className="text-3xl md:text-4xl mb-8" style={{ color: "var(--foreground)" }}>Add New Lesson</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
       <div className="space-y-6 max-w-3xl">

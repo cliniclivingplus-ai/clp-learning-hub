@@ -15,13 +15,14 @@ export default async function PublicLayout({ children }: { children: React.React
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    // The bottom padding keeps the last line clear of the phone dock.
+    <div className="min-h-screen flex flex-col pb-28 md:pb-6">
       <SiteHeader user={headerUser} />
       <main className="flex-1">{children}</main>
-      <footer className="print-hidden border-t" style={{ borderColor: "var(--border)" }}>
-        <div className="page-width py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <Logo href="/" sub="Clinic Living Plus" />
-          <nav className="flex gap-6 text-[15px]" style={{ color: "var(--foreground-secondary)" }} aria-label="Footer">
+      <footer className="print-hidden page-width">
+        <div className="card-flat px-6 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <Logo href="/" />
+          <nav className="flex gap-6 text-[15px] font-medium" style={{ color: "var(--foreground-secondary)" }} aria-label="Footer">
             <Link href="/courses" className="hover:underline">Courses</Link>
             <Link href="/about" className="hover:underline">About</Link>
             {!headerUser && <Link href="/login" className="hover:underline">Sign in</Link>}

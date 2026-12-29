@@ -10,6 +10,8 @@ import AssessmentBuilder from "@/components/AssessmentBuilder";
 import ResourceList, { type Resource } from "@/components/ResourceList";
 import PublishButton from "@/components/PublishButton";
 import CourseThumbnail from "@/components/CourseThumbnail";
+import { PageLoader } from "@/components/ui/Comet";
+import { confirmDialog, toast } from "@/components/ui/Feedback";
 
 type Lesson = { id: string; title: string; slug: string; order: number; youtube_video_id: string };
 type Module = { id: string; title: string; order: number; resources: Resource[]; lessons: Lesson[] };
@@ -32,7 +34,6 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   const [settingsCategory, setSettingsCategory] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsError, setSettingsError] = useState("");
-  const [republishToast, setRepublishToast] = useState("");
   const [deleting, setDeleting] = useState(false);
 
   const fetchData = async () => {
@@ -66,12 +67,12 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
   };
 
   const handleDeleteModule = async (moduleId: string) => {
-    if (!confirm("Delete this module and all its lessons?")) return;
+    if (!(await confirmDialog({ title: "Delete this module?", body: "Every lesson inside it is deleted too. This cannot be undone.", confirmLabel: "Delete module" }))) return;
     await supabase.from("modules").delete().eq("id", moduleId); fetchData();
   };
 
   const handleDeleteLesson = async (lessonId: string) => {
-    if (!confirm("Delete this lesson?")) return;
+    if (!(await confirmDialog({ title: "Delete this lesson?", body: "This cannot be undone.", confirmLabel: "Delete lesson" }))) return;
     await supabase.from("lessons").delete().eq("id", lessonId); fetchData();
   };
 
@@ -111,30 +112,29 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
       published: mode === "republish",
     }));
     setShowSettings(false);
-    setRepublishToast(
+    toast.success(
       mode === "republish"
         ? "Changes saved and course republished live."
         : "Changes saved as draft."
     );
-    setTimeout(() => setRepublishToast(""), 4000);
     router.refresh();
   };
 
   const handleDeleteCourse = async () => {
-    if (!confirm(`Delete "${course?.title}"? This permanently removes every module, lesson, quiz, and enrollment for this course. This cannot be undone.`)) return;
+    if (!(await confirmDialog({ title: `Delete "${course?.title}"?`, body: "This permanently removes every module, lesson, quiz and enrollment for this course. It cannot be undone.", confirmLabel: "Delete course" }))) return;
     setDeleting(true);
     const res = await fetch(`/api/courses/${courseId}`, { method: "DELETE" });
     setDeleting(false);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      alert(data.message || "Could not delete the course.");
+      toast.error(data.message || "Could not delete the course.");
       return;
     }
     router.push(`${base}/courses`);
     router.refresh();
   };
 
-  if (loading) return <div className="p-8 text-[15px]" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="p-5 sm:p-8 max-w-3xl mx-auto">
@@ -151,7 +151,7 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
             onChange={(url) => setCourse((prev: any) => ({ ...prev, thumbnail_url: url }))}
           />
           <div>
-            <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>Lessons</h1>
+            <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>Lessons</h1>
             <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>Add modules, lessons, quizzes and assessments</p>
           </div>
         </div>
@@ -181,12 +181,6 @@ export default function LessonsPage({ params }: { params: Promise<{ courseId: st
           )}
         </div>
       </div>
-
-      {republishToast && (
-        <div className="mb-5 px-4 py-3 rounded-xl text-sm font-semibold" style={{ background: "var(--success-light)", color: "var(--success)" }}>
-          {republishToast}
-        </div>
-      )}
 
       {showSettings && (
         <div className="card p-6 mb-6 space-y-4">

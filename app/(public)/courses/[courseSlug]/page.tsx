@@ -84,20 +84,20 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
   const hasReviews = (course.review_count ?? 0) > 0;
 
   return (
-    <div className="page-width pt-5 pb-14" style={worldStyle(accentFor(course.category))}>
+    <div className="page-width pt-7 pb-14" style={worldStyle(accentFor(course.category))}>
       <Link href="/courses" className="text-sm font-medium mb-4 inline-flex items-center gap-1.5 hover:underline" style={{ color: "var(--foreground-secondary)" }}>
         <ArrowLeft size={14} weight="bold" /> All courses
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_21rem] gap-6 items-start">
-        <section className="world-surface rounded-[20px] overflow-hidden px-6 py-7 sm:px-8 sm:py-9">
+        <section className="world-surface rounded-[20px] overflow-hidden px-6 py-9 sm:px-10 sm:py-12 min-h-72 flex flex-col justify-end">
           {course.category && (
             <p className="flex items-center gap-1.5 text-sm font-medium mb-2" style={{ color: "var(--on-ink-muted)" }}>
               <TopicIcon size={17} weight="fill" /> {course.category}
             </p>
           )}
-          <h1 className="text-2xl md:text-[2rem] leading-tight max-w-[28ch]">{course.title}</h1>
-          <p className="text-[15px] leading-relaxed mt-3 max-w-[64ch]" style={{ color: "var(--on-ink-muted)" }}>
+          <h1 className="text-3xl md:text-[2.75rem] leading-[1.08] max-w-[20ch]">{course.title}</h1>
+          <p className="text-base leading-relaxed mt-4 max-w-[58ch]" style={{ color: "var(--on-ink-muted)" }}>
             {course.description}
           </p>
           {hasReviews && (
@@ -113,10 +113,10 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
 
         {/* Second in the source so a phone shows the enrol button before the
             curriculum; on desktop it stays in view beside it. */}
-        <aside className="lg:row-span-2 lg:sticky lg:top-20">
-          <div className="card overflow-hidden sm:grid sm:grid-cols-2 sm:items-center lg:block">
-            <CourseCover title={course.title} category={course.category} thumbnailUrl={course.thumbnail_url} />
-            <div className="p-5">
+        <aside className="lg:row-span-2 lg:sticky lg:top-24">
+          <div className="card p-2.5 sm:grid sm:grid-cols-2 sm:items-center lg:block">
+            <CourseCover title={course.title} category={course.category} thumbnailUrl={course.thumbnail_url} className="rounded-[18px]" />
+            <div className="p-4 pt-5">
               <EnrollButton courseId={course.id} courseSlug={course.slug} isLoggedIn={!!user} alreadyEnrolled={alreadyEnrolled} />
               <ul className="mt-5 space-y-2.5 text-sm">
                 <li className="flex items-center gap-2.5"><Stack size={18} style={{ color: "var(--world-text)" }} /> {modules.length} module{modules.length !== 1 ? "s" : ""}</li>
@@ -131,14 +131,14 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ c
         <div className="min-w-0">
           {modules.length > 0 && (
             <section>
-              <h2 className="text-lg mb-3">What you will learn</h2>
+              <h2 className="text-2xl mb-4">What you will learn</h2>
               <div className="space-y-3">
                 {modules.map((mod, i) => {
                   const lessons = (mod.lessons || []).sort((a: any, b: any) => a.order - b.order);
                   return (
                     <details key={mod.id} open={i === 0} className="card overflow-hidden">
                       <summary className="flex items-center gap-3.5 px-4 sm:px-5 py-3.5">
-                        <span className="text-[15px] font-semibold w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "var(--tint)", color: "var(--world-text)" }}>{i + 1}</span>
+                        <span className="text-[15px] font-semibold w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: "var(--tint)", color: "var(--world-text)" }}>{i + 1}</span>
                         <span className="flex-1 min-w-0">
                           <span className="block font-semibold text-base leading-snug">{mod.title}</span>
                           <span className="block text-[13px] mt-0.5" style={{ color: "var(--foreground-muted)" }}>

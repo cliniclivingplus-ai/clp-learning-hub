@@ -49,8 +49,8 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
   const hasFilters = Boolean(query || activeCategory || activeSort !== "newest");
 
   return (
-    <div className="mb-6 space-y-3" style={{ opacity: isPending ? 0.6 : 1 }}>
-      <div className="flex gap-3 flex-wrap">
+    <div className="mb-7 space-y-4" style={{ opacity: isPending ? 0.6 : 1 }}>
+      <div className="card flex gap-1 flex-wrap p-1.5">
         <div className="relative flex-1 min-w-[220px]">
           <MagnifyingGlass
             size={20}
@@ -72,8 +72,8 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
             onChange={(e) => setQuery(e.target.value)}
             placeholder="What do you want to learn?"
             aria-label="Search courses"
-            className="w-full pl-12 pr-10 py-2.5 rounded-xl text-[15px] border transition-shadow"
-            style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
+            className="w-full h-12 pl-12 pr-10 rounded-[19px] text-base border border-transparent"
+            style={{ background: "transparent", color: "var(--foreground)" }}
           />
         </div>
 
@@ -81,8 +81,8 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
           value={activeSort}
           onChange={(e) => push({ sort: e.target.value === "newest" ? "" : e.target.value })}
           aria-label="Sort courses"
-          className="px-3 py-2.5 rounded-xl text-[15px] border"
-          style={{ background: "var(--card)", borderColor: "var(--border)", color: "var(--foreground)" }}
+          className="h-12 px-4 rounded-[19px] text-[15px] font-semibold border border-transparent flex-1 sm:flex-none"
+          style={{ background: "var(--card-secondary)", color: "var(--foreground)" }}
         >
           {SORTS.map((sort) => (
             <option key={sort.value} value={sort.value}>{sort.label}</option>
@@ -95,7 +95,7 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
           <button
             onClick={() => push({ category: "" })}
             aria-pressed={!activeCategory}
-            className="text-sm font-medium pl-2.5 pr-3.5 py-1.5 rounded-full border inline-flex items-center gap-2"
+            className="text-[15px] font-semibold pl-3 pr-4 h-10 rounded-full border inline-flex items-center gap-2"
             style={
               !activeCategory
                 ? { background: "var(--foreground)", borderColor: "var(--foreground)", color: "var(--background)" }
@@ -113,7 +113,7 @@ export default function CourseFilters({ categories }: { categories: string[] }) 
                 key={category}
                 onClick={() => push({ category: active ? "" : category })}
                 aria-pressed={active}
-                className="text-sm font-medium pl-2.5 pr-3.5 py-1.5 rounded-full border inline-flex items-center gap-2"
+                className="text-[15px] font-semibold pl-3 pr-4 h-10 rounded-full border inline-flex items-center gap-2"
                 style={
                   active
                     ? { background: `var(--deep-${hue})`, borderColor: `var(--deep-${hue})`, color: "white" }

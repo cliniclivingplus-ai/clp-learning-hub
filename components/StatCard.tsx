@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Odometer from "@/components/motion/Odometer";
 
 export type StatAccent =
   | "blue" | "purple" | "teal" | "rose" | "amber" | "indigo"
@@ -9,7 +10,7 @@ const HUE: Partial<Record<StatAccent, string>> = {
   success: "teal", warning: "amber", danger: "rose", info: "blue", primary: "purple",
 };
 
-/** One number with its icon and label. */
+/** One number with its icon and label. The digits roll into place. */
 export default function StatCard({
   label, value, icon, accent = "blue", highlight = false,
 }: {
@@ -23,19 +24,19 @@ export default function StatCard({
   const hue = HUE[accent] ?? accent;
   return (
     <div
-      className="card p-4 flex items-center gap-3.5"
-      style={highlight ? { boxShadow: `0 0 0 2px var(--accent-${hue}), var(--shadow-md)` } : undefined}
+      className="card relative overflow-hidden p-4 sm:p-5 flex flex-col justify-between gap-5 min-h-[7.75rem]"
+      style={{
+        backgroundImage: `radial-gradient(9rem 7rem at 100% 0%, color-mix(in srgb, var(--pop-${hue}) 30%, transparent), transparent 75%)`,
+        ...(highlight ? { borderColor: `var(--accent-${hue})` } : null),
+      }}
     >
-      <span
-        className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 [&_svg]:w-5 [&_svg]:h-5"
-        style={{ background: `var(--accent-${hue}-light)`, color: `var(--accent-${hue})` }}
-        aria-hidden="true"
-      >
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <div className="display text-2xl leading-none tabular">{value}</div>
-        <div className="text-[13px] mt-1 leading-snug" style={{ color: "var(--foreground-secondary)" }}>{label}</div>
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-sm font-semibold leading-snug" style={{ color: "var(--foreground-secondary)" }}>{label}</span>
+        <span className="flex-shrink-0 [&_svg]:w-[22px] [&_svg]:h-[22px]" style={{ color: `var(--accent-${hue})` }} aria-hidden="true">{icon}</span>
+      </div>
+      <div className="flex items-end gap-2.5">
+        <span className="display text-[2.5rem] leading-none"><Odometer value={value} /></span>
+        {highlight && <span className="lamp mb-1.5" aria-hidden="true" />}
       </div>
     </div>
   );

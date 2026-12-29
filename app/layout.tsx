@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
-import Script from "next/script";
+import { Instrument_Sans } from "next/font/google";
+import Feedback from "@/components/ui/Feedback";
 import "./globals.css";
 
-const appFont = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-app", display: "swap" });
+const appFont = Instrument_Sans({ subsets: ["latin"], variable: "--font-app", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "CLP Learning Hub", template: "%s | CLP Learning Hub" },
@@ -14,14 +14,17 @@ export const metadata: Metadata = {
   },
 };
 
-// Runs before first paint so a saved theme is applied without the page flashing
-// the wrong one. "system" stores nothing and lets the CSS media query decide.
+// Runs before first paint so a saved theme and a collapsed staff rail are
+// applied without the page flashing the wrong one. "system" stores nothing and
+// lets the CSS media query decide.
 const THEME_SCRIPT = `
 (function () {
+  var root = document.documentElement;
   try {
     var t = localStorage.getItem("clp-theme");
-    if (t !== "system") document.documentElement.classList.add(t === "dark" ? "dark" : "light");
-  } catch (e) { document.documentElement.classList.add("light"); }
+    if (t !== "system") root.classList.add(t === "dark" ? "dark" : "light");
+    if (localStorage.getItem("clp-rail") === "collapsed") root.dataset.rail = "collapsed";
+  } catch (e) { root.classList.add("light"); }
 })();
 `;
 
@@ -29,13 +32,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={appFont.variable} suppressHydrationWarning>
       <head>
-        {/* next/script rather than a raw tag: React 19 warns that scripts
-            rendered inside a component are not executed on the client. */}
-        <Script id="theme-init" strategy="beforeInteractive">
-          {THEME_SCRIPT}
-        </Script>
+        {/* A raw tag on purpose: next/script queues this until its own runtime
+            loads, which is after first paint, so the wrong theme flashed. */}
+        <script id="theme-init" dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Feedback />
+      </body>
     </html>
   );
 }

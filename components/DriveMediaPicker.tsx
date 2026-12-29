@@ -91,12 +91,11 @@ export default function DriveMediaPicker({ kind, currentFileId, onSelect }: Driv
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: "rgba(15, 23, 42, 0.55)" }}
+          className="scrim fixed inset-0 z-50 flex items-center justify-center p-4"
           onClick={() => setOpen(false)}
         >
           <div
-            className="card w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden"
+            className="card popover w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-5 py-4 border-b flex items-center justify-between gap-3" style={{ borderColor: "var(--border)" }}>
@@ -158,7 +157,7 @@ export default function DriveMediaPicker({ kind, currentFileId, onSelect }: Driv
               </select>
             </div>
 
-            <div className="overflow-y-auto flex-1 divide-y" style={{ borderColor: "var(--border-light)" }}>
+            <div className="overflow-y-auto flex-1 divide-y divide-[var(--border-light)]" style={{ borderColor: "var(--border-light)" }}>
               {loading && (
                 <div className="p-8 text-center text-[15px]" style={{ color: "var(--foreground-muted)" }}>
                   Loading Google Drive files…

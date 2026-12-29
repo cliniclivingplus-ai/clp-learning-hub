@@ -179,8 +179,8 @@ export default function GradingQueue({
           ))}
         </div>
       ) : (
-        <div className="text-center py-16 rounded-2xl border" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
-          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-4" style={{ background: "var(--warning-light)", color: "var(--warning)" }}><PencilLine size={22} weight="fill" /></div>
+        <div className="card text-center py-16">
+          <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-4" style={{ background: "var(--warning-light)", color: "var(--warning)" }}><PencilLine size={22} weight="fill" /></div>
           <h3 className="font-bold mb-2" style={{ color: "var(--foreground)" }}>Nothing here</h3>
           <p className="text-[15px] max-w-md mx-auto" style={{ color: "var(--foreground-secondary)" }}>
             No submissions with this status in your courses.

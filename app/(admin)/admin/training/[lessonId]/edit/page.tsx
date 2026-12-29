@@ -7,6 +7,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { createClient } from "@/lib/supabase/client";
 import { parseDriveFileId } from "@/lib/driveFileId";
+import { PageLoader } from "@/components/ui/Comet";
 
 const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), { ssr: false });
 
@@ -48,7 +49,7 @@ export default function EditTrainingLessonPage({ params }: { params: Promise<{ l
     setSuccess(true); setTimeout(() => setSuccess(false), 3000);
   };
 
-  if (loading) return <div className="p-8 text-[15px]" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="p-5 sm:p-8 max-w-3xl mx-auto">
@@ -58,7 +59,7 @@ export default function EditTrainingLessonPage({ params }: { params: Promise<{ l
         <span className="text-[15px] font-semibold" style={{ color: "var(--foreground)" }}>Edit Lesson</span>
       </div>
 
-      <h1 className="text-2xl md:text-3xl mb-8" style={{ color: "var(--foreground)" }}>Edit Lesson</h1>
+      <h1 className="text-3xl md:text-4xl mb-8" style={{ color: "var(--foreground)" }}>Edit Lesson</h1>
 
       <div className="space-y-6">
         <div className="card p-6">

@@ -4,6 +4,7 @@ import { MagnifyingGlass, BookOpen } from "@phosphor-icons/react/ssr";
 import CourseFilters from "./CourseFilters";
 import CourseCard from "@/components/CourseCard";
 import { getCurriculumCounts } from "@/lib/curriculumCounts";
+import PageHeader from "@/components/ui/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
 import { ButtonLink } from "@/components/ui/Button";
 
@@ -72,13 +73,8 @@ export default async function CoursesPage({
 
   return (
     <div>
-      <div className="page-width pt-8 pb-14 md:pt-10">
-      <header className="mb-6">
-        <h1 className="text-2xl md:text-[2rem]">Find your next course</h1>
-        <p className="text-[15px] mt-1.5" style={{ color: "var(--foreground-secondary)" }}>
-          Pick one and ask to join. Your care team approves each request.
-        </p>
-      </header>
+      <div className="page-width pt-10 pb-14">
+      <PageHeader title="Find your next course" description="Pick one and ask to join. Your care team approves each request." />
       <Suspense fallback={<div className="mb-8 h-24" />}>
         <CourseFilters categories={categories as string[]} />
       </Suspense>

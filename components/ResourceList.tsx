@@ -1,11 +1,13 @@
 "use client";
 import { useRef, useState } from "react";
+import { CollapseList } from "@/components/motion/Collapse";
 import { createClient } from "@/lib/supabase/client";
 import { uploadLessonResource, describeResourceError } from "@/lib/lessonResources";
 import {
   FilePdf, Image as ImageIcon, FileXls, FileCsv, FileDoc, FileZip, File as FileIcon,
-  UploadSimple, X, Spinner,
+  UploadSimple, X,
 } from "@phosphor-icons/react";
+import Comet from "@/components/ui/Comet";
 
 export type Resource = { id: string; url: string; name: string };
 
@@ -91,9 +93,9 @@ export default function ResourceList({
       </p>
 
       {resources.length > 0 && (
-        <div className="space-y-2 mb-3">
-          {resources.map((r) => (
-            <div key={r.id} className="flex items-center gap-3 px-4 py-3 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
+        <CollapseList items={resources} getKey={(r) => r.id} gap={8} className="mb-1">
+          {(r) => (
+            <div className="flex items-center gap-3 px-4 py-3 rounded-xl border" style={{ borderColor: "var(--border)", background: "var(--card-secondary)" }}>
               <ResourceFileIcon name={r.name} />
               <a href={r.url} target="_blank" rel="noopener" className="text-[15px] font-semibold truncate flex-1" style={{ color: "var(--primary)" }}>
                 {r.name}
@@ -103,15 +105,15 @@ export default function ResourceList({
                 <X size={14} weight="bold" />
               </button>
             </div>
-          ))}
-        </div>
+          )}
+        </CollapseList>
       )}
 
       <button type="button" onClick={handlePick} disabled={uploading}
         className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-dashed text-[15px] font-semibold disabled:opacity-60"
         style={{ borderColor: "var(--border)", color: "var(--foreground-secondary)" }}>
         {uploading ? (
-          <><Spinner size={16} className="animate-spin" /> Uploading...</>
+          <><Comet size={16} /> Uploading...</>
         ) : (
           <><UploadSimple size={16} weight="bold" /> {resources.length > 0 ? "Add another file" : "Upload files (PDF, Excel, CSV, Word, ZIP, images…)"}</>
         )}

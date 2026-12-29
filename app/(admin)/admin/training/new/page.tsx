@@ -61,7 +61,7 @@ export default function NewTrainingLessonPage() {
         </div>
       )}
 
-      <h1 className="text-2xl md:text-3xl mb-8" style={{ color: "var(--foreground)" }}>Add New Lesson</h1>
+      <h1 className="text-3xl md:text-4xl mb-8" style={{ color: "var(--foreground)" }}>Add New Lesson</h1>
 
       <div className="space-y-6">
         <div className="card p-6">

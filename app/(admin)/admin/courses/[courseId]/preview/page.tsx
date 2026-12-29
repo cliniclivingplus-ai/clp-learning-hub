@@ -4,6 +4,7 @@ import { useStaffBasePath } from "@/lib/useStaffBasePath";
 import { ArrowLeft, Eye, FilePdf, Image as ImageIcon, PlayCircle, MusicNote } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
+import { PageLoader } from "@/components/ui/Comet";
 
 type Resource = { id: string; url: string; name: string; order_index: number };
 type Lesson = {
@@ -46,7 +47,7 @@ export default function CoursePreviewPage({ params }: { params: Promise<{ course
     })();
   }, [courseId]);
 
-  if (loading) return <div className="p-8 text-[15px]" style={{ color: "var(--foreground-muted)" }}>Loading...</div>;
+  if (loading) return <PageLoader />;
 
   const totalLessons = modules.reduce((acc, m) => acc + m.lessons.length, 0);
 
@@ -65,7 +66,7 @@ export default function CoursePreviewPage({ params }: { params: Promise<{ course
 
       <div className="card p-6 mb-6">
         <div className="flex items-center gap-2 mb-2 flex-wrap">
-          <h1 className="text-2xl md:text-3xl" style={{ color: "var(--foreground)" }}>{course?.title}</h1>
+          <h1 className="text-3xl md:text-4xl" style={{ color: "var(--foreground)" }}>{course?.title}</h1>
           <span className="text-[13px] font-bold px-2 py-0.5 rounded-full"
             style={{ background: course?.published ? "var(--success-light)" : "var(--warning-light)", color: course?.published ? "var(--success)" : "var(--warning)" }}>
             {course?.published ? "Published" : "Draft"}

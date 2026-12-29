@@ -91,20 +91,26 @@ Do not conflate the two tables.
 
 ---
 
-## Design Tokens (v4, glass)
+## Design Tokens (v5, glass over a landscape)
 
-Panes of frosted glass over a soft field of colour (`body::before`). Violet leads
-and every course topic owns a hue. All tokens live in `app/globals.css`: light in
-`:root`, dark in `.dark` and again in the prefers-color-scheme block. Change the
-two dark copies together. Light is the default theme; anyone can pick dark or
-system in Profile.
+One lake scene sits behind every page: pale dusk by day, lamp-lit at night. Dark
+mode is the same place after sunset. A blurred copy is painted by `body::before`;
+the sharp one appears on the home hero and sign-in. Files: `public/scenes/`.
+All tokens live in `app/globals.css`: light in `:root`, dark in `.dark` and again
+in the prefers-color-scheme block. Change the two dark copies together. Light is
+the default theme.
 
 Surfaces:
-  .card           a pane in the page (translucent, 1px edge, soft shadow)
-  .glass          blurs what is behind it: top bar, tiles on a coloured banner
-  .popover        nearly solid, for menus and dialogs over other text
-  .world-surface  gradient banner in the topic's colour, white text
+  .card           a pane in the page. It has no backdrop-filter on purpose: that
+                  would trap the `fixed` dialogs opened inside it
+  .glass          really blurs what is behind it: header, rail, phone dock
+  .popover        nearly solid, for menus, toasts and dialogs
+  .scrim          the backdrop behind a dialog
+  .world-surface  banner in the topic's colour over the night scene, white text
   .ink-surface    the same in brand violet
+  .segment        segmented control; .lens is its active pill, also used in nav
+  .lamp           amber dot meaning "something is waiting"
+  .paper          always light, for certificates
   --card          stays solid, for form fields
 
 Hues: blue, purple, teal, rose, amber, indigo. Each has four strengths:
@@ -116,16 +122,21 @@ Hues: blue, purple, teal, rose, amber, indigo. Each has four strengths:
 Wrap an area in worldStyle(accentFor(category)) to give it a colour; children
 then use --deep, --pop, --tint and --world-text. One hue per course page.
 
-Type:   Plus Jakarta Sans. Page title 24/32px, section title 18-20px, rows 15px,
-        details 13-14px. Weights: 450 body, 600 emphasis, 700 titles.
-Width:  learner and public pages use .page-width (76rem), same as the header, so
-        content lines up with the logo. Staff pages use max-w-6xl, forms max-w-3xl.
-        Course pages are a list plus a 20rem side card that stays in view.
-Radius: buttons 14px (rounded-xl), cards 20px (--radius-card), 1px borders.
+Type:   Instrument Sans. Page titles text-3xl md:text-4xl, sections 18-20px,
+        rows 15px, details 13-14px.
+Width:  learner and public pages use .page-width (76rem), same as the header.
+        Staff pages use max-w-6xl, forms max-w-3xl.
 Buttons: .primary-gradient; .btn-highlight (white) on coloured banners only.
 
-Layout: visitors and learners share the top bar (components/ui/SiteHeader).
-Admins and instructors use the sidebar (components/ui/AppShell).
+Motion (all respect prefers-reduced-motion): components/motion has Odometer,
+DrawCheck, DecodeText, Collapse and DepthCarousel. Loading is Comet / PageLoader
+or .skeleton. ThemeToggle wipes between day and night.
+Messages: use toast.success / toast.error and `await confirmDialog({...})` from
+components/ui/Feedback. Never alert() or confirm().
+
+Layout: visitors and learners share components/ui/SiteHeader (top pill, plus a
+bottom dock on phones). Admins and instructors use components/ui/AppShell (a rail
+that collapses to icons, Ctrl+K page search).
 
 Never hardcode hex in components - always use the CSS variables.
 Course categories get a colour automatically via `lib/categoryColor.ts`, which

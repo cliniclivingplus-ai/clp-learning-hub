@@ -80,7 +80,7 @@ export default async function LessonPage({ params }: { params: Promise<{ courseS
           <ArrowLeft size={14} weight="bold" /> Back to {course.title}
         </Link>
         <div className="card p-8 text-center">
-          <div className="w-12 h-12 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: "var(--warning-light)", color: "var(--warning)" }}>
+          <div className="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center" style={{ background: "var(--warning-light)", color: "var(--warning)" }}>
             <Lock size={24} weight="fill" />
           </div>
           <p className="text-[13px] font-bold uppercase tracking-wide mb-2" style={{ color: "var(--warning)" }}>{lesson.moduleName}</p>

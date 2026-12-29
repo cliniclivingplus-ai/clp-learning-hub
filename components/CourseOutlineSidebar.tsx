@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ProgressBar from "@/components/ui/ProgressBar";
 import {
@@ -51,6 +51,25 @@ export default function CourseOutlineSidebar({
   const [openModules, setOpenModules] = useState<Set<string>>(initialOpen);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const asideRef = useRef<HTMLElement>(null);
+
+  // The list stays mounted while moving between lessons, so open the new
+  // lesson's module and bring the lesson into view inside the list.
+  const currentModuleId = modules.find((m) => m.lessons.some((l) => l.id === currentLessonId))?.id;
+  useEffect(() => {
+    if (currentModuleId) setOpenModules((prev) => (prev.has(currentModuleId) ? prev : new Set(prev).add(currentModuleId)));
+    const frame = requestAnimationFrame(() => {
+      const list = asideRef.current?.querySelector<HTMLElement>("[data-outline-list]");
+      const row = list?.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!list || !row) return;
+      const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (offset < 0 || offset + row.offsetHeight > list.clientHeight) {
+        list.scrollTop += offset - list.clientHeight / 3;
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [currentLessonId, currentModuleId]);
+
   const pct = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
   const toggleModule = (id: string) => {
@@ -63,8 +82,10 @@ export default function CourseOutlineSidebar({
   };
 
   const content = (
-    <div className="flex flex-col h-full">
-      <div className="p-5 world-surface">
+    // min-h-0 on both levels lets the list shrink inside its frame and scroll.
+    // Without it the list grows past the frame and the last modules are cut off.
+    <div className="flex flex-col flex-1 min-h-0">
+      <div className="p-5 world-surface flex-shrink-0">
         <Link
           href={`/learn/${courseSlug}`}
           className="display text-base leading-snug line-clamp-2 hover:underline"
@@ -77,7 +98,7 @@ export default function CourseOutlineSidebar({
         </div>
       </div>
 
-      <div className="overflow-y-auto flex-1">
+      <div data-outline-list className="overflow-y-auto overscroll-contain flex-1 min-h-0">
         {modules.map((mod, mi) => {
           const isOpen = openModules.has(mod.id);
           const modDone = mod.lessons.filter((l) => l.completed).length;
@@ -86,9 +107,10 @@ export default function CourseOutlineSidebar({
               <button
                 type="button"
                 onClick={() => toggleModule(mod.id)}
+                aria-expanded={isOpen}
                 className="w-full px-4 py-3 flex items-center gap-2.5 text-left transition-colors"
               >
-                <span className="w-8 h-8 rounded-lg text-sm font-semibold flex items-center justify-center flex-shrink-0" style={{ background: "var(--tint)", color: "var(--world-text)" }}>
+                <span className="w-8 h-8 rounded-full text-sm font-semibold flex items-center justify-center flex-shrink-0" style={{ background: "var(--tint)", color: "var(--world-text)" }}>
                   {mi + 1}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -126,6 +148,7 @@ export default function CourseOutlineSidebar({
                         key={les.id}
                         href={`/learn/${courseSlug}/${les.slug}`}
                         onClick={() => setMobileOpen(false)}
+                        aria-current={isCurrent ? "page" : undefined}
                         className="flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors"
                         style={{
                           borderTop: "1px solid var(--border-light)",
@@ -188,8 +211,8 @@ export default function CourseOutlineSidebar({
       </div>
 
       {/* Desktop sticky sidebar */}
-      <aside className="hidden lg:block w-80 flex-shrink-0 self-stretch">
-        <div className="card overflow-hidden sticky top-20 max-h-[calc(100vh-6.5rem)] flex flex-col">
+      <aside ref={asideRef} className="hidden lg:block w-80 flex-shrink-0 self-stretch">
+        <div className="card overflow-hidden sticky top-24 max-h-[calc(100dvh-8.5rem)] flex flex-col">
           {content}
         </div>
       </aside>

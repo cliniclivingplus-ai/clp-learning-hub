@@ -5,10 +5,10 @@ export default function EmptyState({
   icon, title, description, action, tone = "var(--deep-purple)",
 }: { icon: ReactNode; title: string; description?: string; action?: ReactNode; tone?: string }) {
   return (
-    <div className="card rise flex flex-col items-center text-center px-6 py-14">
+    <div className="card rise flex flex-col items-center text-center px-6 py-16">
       <span
-        className="w-14 h-14 mb-5 rounded-2xl flex items-center justify-center text-white [&_svg]:w-7 [&_svg]:h-7"
-        style={{ background: tone, boxShadow: `0 14px 28px -14px ${tone}` }}
+        className="w-16 h-16 mb-6 rounded-full flex items-center justify-center text-white [&_svg]:w-7 [&_svg]:h-7"
+        style={{ background: tone, boxShadow: `0 0 0 9px color-mix(in srgb, ${tone} 15%, transparent), 0 20px 34px -14px ${tone}` }}
         aria-hidden="true"
       >
         {icon}

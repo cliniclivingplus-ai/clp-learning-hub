@@ -149,7 +149,7 @@ export default function TrainingPage() {
     <div className="p-5 sm:p-8 max-w-6xl mx-auto">
       <div className="flex items-center justify-between gap-4 flex-wrap mb-5">
         <div>
-          <h1 className="text-2xl md:text-3xl">Staff Training</h1>
+          <h1 className="text-3xl md:text-4xl">Staff Training</h1>
           <p className="text-[15px] mt-1" style={{ color: "var(--foreground-secondary)" }}>
             How we use our own tools. Only staff can see this.
           </p>
